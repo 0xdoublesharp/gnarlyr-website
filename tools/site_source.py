@@ -10,7 +10,9 @@ FIRMWARE = Path(os.environ.get("SITE_SOURCE_ROOT", LOCAL if LOCAL.exists() else 
 if not (FIRMWARE / "tools/firmware.py").is_file():
     raise RuntimeError("Set SITE_SOURCE_ROOT to the Gnarlyr firmware checkout (including Git release tags)")
 
-sys.path.insert(0, str(FIRMWARE / "tools"))
+# Older firmware tags also carry a copy of the website tools.
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(1, str(FIRMWARE / "tools"))
 from common import parse_players_config, release_aliases, setting_titles
 from echo_debug import IDENTITY, png_bytes
 

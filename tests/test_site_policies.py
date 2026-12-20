@@ -11,6 +11,14 @@ FW_DIR = FIRMWARE / "firmware"
 BANNED_PUBLIC_JARGON = ("SNOWSKY ECHO", "Unicorn", "SARADC", "Loader escape")
 
 class SitePolicyTests(unittest.TestCase):
+    def test_pre_split_firmware_cannot_override_website_tools(self):
+        import publish_site
+        import site_guide
+        import site_screenshots
+
+        for module in (publish_site, site_guide, site_screenshots):
+            self.assertEqual(Path(module.__file__).resolve().parent, ROOT / "tools")
+
     def test_public_site_avoids_banned_jargon(self):
         violations = []
         for path in sorted((ROOT / "site").glob("*.html")):

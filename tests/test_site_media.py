@@ -1,8 +1,10 @@
 from pathlib import Path
 import re
 import struct
+import subprocess
 import sys
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -71,6 +73,17 @@ class PublicationMediaTests(unittest.TestCase):
             suffix = "-portrait" if player["id"] == "fosi-neo" else ""
             self.assertEqual({key: int(n) for key, n in stops},
                              {key + suffix: n for n, key in enumerate(player_tour.SCENES)})
+
+    def test_release_tour_identifies_the_firmware_checkout(self):
+        commit = subprocess.check_output(["git", "-C", site.FIRMWARE, "rev-parse", "HEAD"], text=True).strip()
+        output = mock.Mock()
+        with (mock.patch.object(media, "capture", return_value=self.frames),
+              mock.patch.object(site, "public_files", return_value=self.frames),
+              mock.patch.object(site, "add_player_paths"),
+              mock.patch.object(media, "check_previews")):
+            site.build_site(tour_output=output)
+        html = output.write_bytes.call_args.args[0]
+        self.assertIn(f'content="{site.tour_version()}@{commit}"'.encode(), html)
 
     def test_comparison_preserves_each_native_capture_and_orientation(self):
         models = player_tour.tour_data(self.players, self.frames)

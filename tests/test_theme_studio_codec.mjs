@@ -153,12 +153,13 @@ test('Gallery filters distinguish shared art from full themes for each player', 
   assert.equal(matchesFilters({ ...entry, screens: undefined }, filters), false);
 });
 
-test('the theme gallery uses the repository catalog, previews and Studio sources', async (t) => {
+test('the gallery falls back to the website repository and keeps firmware example sources', async (t) => {
   const listing = { ...galleryListing, downloadUrl: 'themes/packs/new.gtheme' };
   const manifest = readFileSync(new URL(`examples/themes/${listing.id}/theme.json`, firmwareUrl), 'utf8');
   const requests = [];
   t.mock.method(globalThis, 'fetch', async (url) => {
     requests.push(String(url));
+    if (String(url).startsWith('file:')) return new Response(null, { status: 503 });
     return String(url).endsWith('/theme.json')
       ? new Response(manifest)
       : Response.json({ ...galleryFixture, themes: [listing] });
@@ -172,12 +173,13 @@ test('the theme gallery uses the repository catalog, previews and Studio sources
   const source = await fetchManifest(theme);
   assert.equal(source.manifest.palette.length, 20);
   assert.deepEqual(requests, [
+    new URL('../themes-catalog.json', studio).href,
     new URL('site/themes-catalog.json', galleryRaw).href,
     new URL(`examples/themes/${listing.id}/theme.json`, firmwareRaw).href,
   ]);
 });
 
-test('the published catalog remains usable when GitHub is unavailable', async (t) => {
+test('the gallery reads the deployed catalog before requesting anything from GitHub', async (t) => {
   const requests = [];
   t.mock.method(globalThis, 'fetch', async (url) => {
     requests.push(String(url));
@@ -192,7 +194,6 @@ test('the published catalog remains usable when GitHub is unavailable', async (t
   assert.equal(catalog.themes[0].previewUrl, new URL(`../${galleryListing.previewUrl}`, studio).href);
   assert.equal(catalog.themes[0].downloadUrl, galleryListing.downloadUrl);
   assert.deepEqual(requests, [
-    new URL('site/themes-catalog.json', galleryRaw).href,
     new URL('../themes-catalog.json', studio).href,
   ]);
 });
@@ -832,6 +833,8 @@ async function openStudio(address, { files = new Map() } = {}) {
     fetch: async (url) => {
       if (String(url).startsWith(firmwareRaw.href)) return new Response(readFileSync(new URL(String(url).slice(firmwareRaw.href.length), firmwareUrl)));
       const path = String(url).replace(galleryRaw.href, '');
+      const examples = new URL('examples/', studio).href;
+      if (path.startsWith(examples)) return new Response(readFileSync(new URL('examples/themes/' + path.slice(examples.length), firmwareUrl)));
       if (path.startsWith('file:')) return new Response(readFileSync(new URL(url)));
       const body = files.get(path) ?? readFileSync(new URL('../' + path, import.meta.url));
       return new Response(body);

@@ -69,8 +69,8 @@ async function readCatalog(url) {
 }
 
 export function fetchCatalog() {
-  catalog ??= readCatalog(localPreview ? publishedCatalog : repositoryCatalog)
-    .catch(() => readCatalog(localPreview ? repositoryCatalog : publishedCatalog))
+  catalog ??= readCatalog(publishedCatalog)
+    .catch(() => readCatalog(repositoryCatalog))
     .catch(() => {
       catalog = undefined;
       throw new Error('The theme gallery is unavailable.');

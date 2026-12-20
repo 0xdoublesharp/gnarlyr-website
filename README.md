@@ -21,6 +21,6 @@ The check captures each display, builds the search index and validates the publi
 
 ## Publish
 
-Follow the [deployment runbook](docs/deployment.md). Only the manual publisher talks to DoublePaaS. The public repository requires no hosting credentials. Companion and Theme Studio read the [catalog](site/themes-catalog.json) and its previews directly from this repository’s main branch. Verify pack URLs and checksums before merging catalog changes.
+Follow the [deployment runbook](docs/deployment.md). Only the manual publisher talks to DoublePaaS. The public repository requires no hosting credentials. Companion and Theme Studio use the [published catalog](https://gnarlyr.com/themes-catalog.json) so previews, packs and listings ship together. Studio can fall back to the [repository copy](site/themes-catalog.json). Verify pack URLs and checksums before publication.
 
 The website workflow checks source files and catalog previews on every push and pull request. The full workflow also runs both test suites and builds the website against the pinned firmware revision once it is public. Run it manually after publishing that firmware commit. Update the pin when adopting new firmware inputs. Firmware release CI pins its own website revision and supplies the exact firmware checkout for the offline tour.

@@ -80,7 +80,7 @@ function updateResults() {
   }
   const summary = visible.size ? `${visible.size} ${visible.size === 1 ? 'theme' : 'themes'}`
     : cards.length ? 'No themes match these filters.' : 'No themes are available.';
-  status.textContent = fromRepository ? summary : `Showing the published catalog. ${summary}`;
+  status.textContent = fromRepository ? `Showing the repository catalog. ${summary}` : summary;
 }
 
 function resetFilters() {
