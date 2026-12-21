@@ -229,7 +229,9 @@
 </h2>
 <p class="intro">One USB 2.0 controller carries storage, USB audio, and power. A separate JieLi module handles Bluetooth headphones. How to use each mode: <a href="docs.html#usb">player guide</a>.</p>
 <ul class="detail-list">
-<li><strong>USB controller.</strong> A Synopsys DesignWare USB 2.0 OTG controller with integrated PHY (480 Mbit/s High Speed, 12 Mbit/s Full Speed, 308 words / 1,232 bytes of FIFO RAM). Storage can negotiate high speed and retry at full speed if needed. While the DWC2 silicon supports USB Host/OTG, board-level VBUS boost wiring for host accessories has not been established.
+<li><strong>USB controller.</strong> A Synopsys DesignWare USB 2.0 OTG controller with integrated PHY (480 Mbit/s High Speed, 12 Mbit/s Full Speed, 308 words / 1,232 bytes of FIFO RAM). Storage can negotiate high speed and retry at full speed if needed. <code>GHWCFG2</code> reads <code>0x0820CC42</code>: dual-role, slave mode (the CPU moves FIFO data, with no DMA), a UTMI+ high-speed PHY, 4 device endpoints and 4 host channels. The controller can enter host mode, but Gnarlyr doesn’t support USB accessories.
+</li>
+<li id="usb-port-voltage"><strong>Cable detection.</strong> The USB PHY status word (GRF <code>+0xE8</code>) shows the port voltage. It reads <code>14</code> on a computer’s 5 V supply, where bit 1 means a cable is present. With no cable, it reads <code>0</code> while <code>GPIO2.0</code> is low and <code>8</code> while it is high: some of the player’s own power reaches the port, but stays below the cable-detect threshold.
 </li>
 <li><strong>USB packets and audio DMA.</strong> The USB driver moves packets through the controller’s hardware queues. In DAC mode, the audio output still uses its DMA-fed ring; the computer has already decoded the music.
 </li><li><strong>Storage stack.</strong> Storage and audio code share a loaded module region. Internal storage and microSD appear as separate drives; Gnarlyr tracks activity, ejects, and pending writes before handing them back to the player, while the cable keeps supplying power.
