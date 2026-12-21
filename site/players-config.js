@@ -397,7 +397,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "name": "Fosi Audio DAP Neo",
       "shortName": "DAP Neo",
       "aliases": ["fosi-neo", "fosi_neo", "neo", "dap-neo", "fosi-dap-neo", "gnrneo", "dp3_v898"],
-      "storage": "240 MB Samsung eMMC",
+      "storage": "240 MB internal",
       "build": "DAP Neo only",
       "volumeLabel": "GNR NEO",
       "stockVolumeLabel": "DAP Sys",

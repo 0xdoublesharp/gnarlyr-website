@@ -760,7 +760,7 @@ rkdeveloptool rd</span></code></pre>
 </section>
 <section class="doc-section wrap model-guide" id="fosi-neo" aria-labelledby="fosi-neo-title" tabindex="-1">
   <h2 id="fosi-neo-title">Recover or restore a Fosi Audio DAP Neo</h2>
-    <p class="callout"><strong>Do not run <code>rkdeveloptool-echo</code> write (<code>wl</code>) or full-size ECHO sector (<code>81920</code>) commands on a DAP Neo yet.</strong> MaskROM entry, device inspection, and read-back backup are verified on physical hardware below; MaskROM write/restore, Gnarlyr physical boot, audio, controls, and Bluetooth still await final hardware verification. If a DAP Neo won’t start or show its drive, contact <a href="https://support.fosiaudio.com/products/dapneo">Fosi Audio support ↗</a>. <code>Power + Side Vol+</code> with USB connected enters loader mode, which only Fosi Audio support tools use.</p>
+    <p class="callout"><strong>Do not run <code>rkdeveloptool-echo</code> write (<code>wl</code>) or full-size ECHO sector (<code>81920</code>) commands on a DAP Neo.</strong> The steps below only read and back up the player. If a DAP Neo won’t start or show its drive, contact <a href="https://support.fosiaudio.com/products/dapneo">Fosi Audio support ↗</a>. <code>Power + Side Vol+</code> with USB connected enters loader mode, which only Fosi Audio support tools use.</p>
   <h3 id="fosi-neo-maskrom">MaskROM entry, inspection, and flash layout (verified on hardware)</h3>
   <ol class="sequence">
     <li><strong>Enter MaskROM.</strong> Power off the DAP Neo completely and unplug USB. Hold <strong>Vol+ + Vol− + Center (OK)</strong> while plugging a direct USB data cable into your computer (no hub). The screen stays black and the player enumerates as <code>2207:262d</code> (<code>Maskrom</code>, RKnanoD <code>C262</code>).</li>
@@ -769,7 +769,7 @@ rkdeveloptool rd</span></code></pre>
     </li>
   </ol>
   <table class="data-table">
-    <caption>Verified DAP Neo flash geometry · Samsung 240 MB eMMC (<code>491,520</code> sectors; readable MaskROM LBA range <code>0..483,327</code> after <code>0x2000</code> IDB offset)</caption>
+    <caption>DAP Neo flash geometry · 240 MB internal storage (<code>491,520</code> sectors; readable MaskROM LBA range <code>0..483,327</code> after <code>0x2000</code> IDB offset)</caption>
     <thead>
       <tr><th scope="col">Region</th><th scope="col">MaskROM sector (LBA)</th><th scope="col">Size</th><th scope="col">Notes</th></tr>
     </thead>
