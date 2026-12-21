@@ -2,6 +2,7 @@
 export const descents = { 16: 4, 18: 5, 22: 6, 26: 7 };
 const faces = new Map();
 const pending = new Map();
+const glyphAliases = new Map([[0x1f508, 0xe001]]);
 
 export function parseFace(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -24,10 +25,27 @@ export function parseFace(bytes) {
   return glyphs;
 }
 
-async function fetchFace(name) {
+async function defaultFaceLoader(name) {
   const response = await fetch(new URL('fonts/' + name + '.bin', import.meta.url));
   if (!response.ok) throw new Error('Could not load the ECHO font');
-  return parseFace(new Uint8Array(await response.arrayBuffer()));
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+let faceLoader = defaultFaceLoader;
+
+export function setFaceLoader(loader) {
+  faceLoader = loader ?? defaultFaceLoader;
+  faces.clear();
+  pending.clear();
+}
+
+async function fetchFace(name) {
+  const bytes = await faceLoader(name);
+  return parseFace(bytes instanceof Uint8Array
+    ? bytes
+    : ArrayBuffer.isView(bytes)
+      ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+      : new Uint8Array(bytes));
 }
 
 export function loadFace(size, bold) {
@@ -51,7 +69,12 @@ export function loadTextSize(size) {
 export function textRun(value, area, size, bold, align, ellipsize = false) {
   const glyphs = faces.get(size + '/' + Number(bold));
   const advance = Math.floor(size * 0.55);
-  const glyphFor = (letter) => glyphs?.get(letter.codePointAt(0)) ?? glyphs?.get(63);
+  const glyphFor = (letter) => {
+    const code = letter.codePointAt(0);
+    const aliased = glyphAliases.get(code);
+    return (aliased !== undefined ? glyphs?.get(aliased) : undefined)
+      ?? glyphs?.get(code) ?? glyphs?.get(63);
+  };
   const advanceOf = (letter) => glyphFor(letter)?.advance ?? advance;
   let text = value;
   let width = [...text].reduce((sum, letter) => sum + advanceOf(letter), 0);

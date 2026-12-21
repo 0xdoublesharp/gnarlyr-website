@@ -6,7 +6,8 @@ const repository = 'https://raw.githubusercontent.com/0xdoublesharp/gnarlyr-webs
 const firmware = 'https://raw.githubusercontent.com/0xdoublesharp/gnarlyr/main/';
 const repositoryCatalog = new URL('site/themes-catalog.json', repository);
 const publishedCatalog = new URL('themes-catalog.json', siteRoot);
-const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(siteRoot.hostname);
+const isLocalPreview = (base = siteRoot) => ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname);
+export const canFallbackToRepository = (base = siteRoot) => base.protocol === 'file:' || isLocalPreview(base);
 const slug = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/u;
 const releasePack = /^\/0xdoublesharp\/gnarlyr\/releases\/download\/[^/%]+\/[^/%]+\.gtheme$/u;
 let catalog;
@@ -21,13 +22,34 @@ function parseUrl(value, base) {
   }
 }
 
-function siteAsset(url) {
+function siteAsset(url, base = siteRoot) {
   return url && (url.origin === 'https://gnarlyr.com' ||
-    url.href.startsWith(siteRoot.href) ||
+    url.href.startsWith(base.href) ||
     (url.href.startsWith(repository) && !/%(?:2f|5c|25)/iu.test(url.pathname)));
 }
 
-async function readCatalog(url) {
+function isSitePackUrl(value, base = siteRoot) {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return url.pathname.startsWith('/studio/packs/') &&
+      (url.origin === 'https://gnarlyr.com' || url.href.startsWith(base.href));
+  } catch {
+    return false;
+  }
+}
+
+export function filterDeployedThemes(themes, compatibility, { fromRepository = false, baseUrl } = {}) {
+  if (!compatibility || typeof compatibility !== 'object') return themes;
+  const base = baseUrl ? new URL(baseUrl) : siteRoot;
+  return themes.filter((theme) => {
+    const verified = typeof theme.sha256 === 'string' && Object.hasOwn(compatibility, theme.sha256);
+    if (fromRepository) return verified;
+    return isSitePackUrl(theme.downloadUrl, base) ? verified : true;
+  });
+}
+
+async function readCatalog(url, base = siteRoot) {
   const response = await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout?.(8000) });
   if (!response.ok) throw new Error('The theme gallery is unavailable.');
   const data = await response.json();
@@ -46,17 +68,17 @@ async function readCatalog(url) {
     const preview = parseUrl(theme.previewUrl, url);
     const pack = parseUrl(theme.downloadUrl, url);
     const downloadable = typeof theme.sha256 === 'string' && /^[\da-f]{64}$/u.test(theme.sha256) &&
-      pack?.pathname.endsWith('.gtheme') && (siteAsset(pack) ||
+      pack?.pathname.endsWith('.gtheme') && (siteAsset(pack, base) ||
         (pack.origin === 'https://github.com' && releasePack.test(pack.pathname) && !pack.search));
     const publishedSource = `studio/examples/${theme.id}/theme.json`;
     const manifestUrl = theme.source === publishedSource
       ? new URL(fromRepository ? `examples/themes/${theme.id}/theme.json` : publishedSource,
-        fromRepository ? firmware : siteRoot).href
+        fromRepository ? firmware : base).href
       : undefined;
-    const localPack = localPreview && !fromRepository && pack?.origin === 'https://gnarlyr.com' &&
+    const localPack = isLocalPreview(base) && !fromRepository && pack?.origin === 'https://gnarlyr.com' &&
       pack.pathname.startsWith('/studio/packs/');
-    return { ...theme, previewUrl: siteAsset(preview) ? preview.href : undefined,
-      downloadUrl: downloadable ? (localPack ? new URL(pack.pathname, siteRoot) : pack).href : undefined, manifestUrl };
+    return { ...theme, previewUrl: siteAsset(preview, base) ? preview.href : undefined,
+      downloadUrl: downloadable ? (localPack ? new URL(pack.pathname, base) : pack).href : undefined, manifestUrl };
   });
   const creators = data.creators.map((creator) => {
     if (typeof creator?.handle !== 'string' || !slug.test(creator.handle) || typeof creator.name !== 'string') {
@@ -68,13 +90,20 @@ async function readCatalog(url) {
   return { ...data, themes, creators, fromRepository };
 }
 
-export function fetchCatalog() {
-  catalog ??= readCatalog(publishedCatalog)
-    .catch(() => readCatalog(repositoryCatalog))
+export function fetchCatalog(options) {
+  const base = options?.baseUrl ? new URL(options.baseUrl) : siteRoot;
+  const target = base === siteRoot ? publishedCatalog : new URL('themes-catalog.json', base);
+  const load = () => readCatalog(target, base)
+    .catch((error) => {
+      if (!canFallbackToRepository(base)) throw error;
+      return readCatalog(repositoryCatalog, base);
+    })
     .catch(() => {
-      catalog = undefined;
+      if (!options?.baseUrl) catalog = undefined;
       throw new Error('The theme gallery is unavailable.');
     });
+  if (options?.baseUrl) return load();
+  catalog ??= load();
   return catalog;
 }
 

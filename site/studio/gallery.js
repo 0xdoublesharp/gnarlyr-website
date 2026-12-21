@@ -1,4 +1,4 @@
-import { fetchCatalog, fetchManifest, fetchThemeSource } from './catalog.js';
+import { fetchCatalog, fetchManifest, fetchThemeSource, filterDeployedThemes } from './catalog.js';
 import { categories, colorRegions, galleryResults, listingDetails, paletteColors, paletteRegions,
   players, playerSupport, sortThemes, trackEditions } from './gallery-filters.js';
 import { decodeTheme, encodeTheme } from './gtheme-codec.js';
@@ -442,8 +442,8 @@ async function load() {
     [catalog, compatibility] = await Promise.all([
       fetchCatalog(),
       fetch(new URL('theme-compatibility.json', import.meta.url), { cache: 'no-cache' })
-        .then((response) => response.ok ? response.json() : {})
-        .catch(() => ({})),
+        .then((response) => response.ok ? response.json() : null)
+        .catch(() => null),
     ]);
   } catch {
     status.textContent = 'The theme gallery is unavailable. You can still browse the examples below.';
@@ -452,10 +452,13 @@ async function load() {
     return;
   }
 
-  const themes = new Map(catalog.themes.map((theme) => [theme.id, theme]));
+  const visibleThemes = filterDeployedThemes(catalog.themes, compatibility, {
+    fromRepository: catalog.fromRepository,
+  });
+  const themes = new Map(visibleThemes.map((theme) => [theme.id, theme]));
   const creators = new Map(catalog.creators.map((creator) => [creator.handle, creator]));
   fromRepository = catalog.fromRepository;
-  cards = catalog.themes.map((theme) => {
+  cards = visibleThemes.map((theme) => {
     const support = compatibility?.[theme.sha256];
     if (theme.downloadUrl && /^[a-z0-9-]+-\d+\.\d+\.\d+\.gtheme$/u.test(support?.motion)) {
       theme.motionUrl = new URL('packs/' + support.motion, import.meta.url).href;
@@ -467,7 +470,11 @@ async function load() {
   fillOptions(category, Object.entries(categories).filter(([id]) => categoryIds.has(id)));
   const tags = [...new Set(cards.flatMap((entry) => entry.tags))].sort((a, b) => a.localeCompare(b));
   fillOptions(tag, tags.map((tag) => [tag, tag]));
+  let shownCreators = 0;
   for (const { handle, name, url } of creators.values()) {
+    const authored = visibleThemes.filter(({ creator }) => creator === handle);
+    if (!authored.length) continue;
+    shownCreators++;
     const profile = append(profiles, 'article', '', { id: 'creator-' + handle });
     append(profile, 'h3', name);
     const credit = append(profile, 'p', '@' + handle);
@@ -476,14 +483,14 @@ async function load() {
       append(credit, 'a', 'Creator website ↗', { href: url });
     }
     const list = append(profile, 'ul', '');
-    for (const theme of catalog.themes.filter(({ creator }) => creator === handle)) {
+    for (const theme of authored) {
       const link = append(append(list, 'li', ''), 'a', theme.name, {
         href: '#' + cardId(theme.id), 'data-theme-action': 'creator-theme',
       });
       Object.assign(link.dataset, themeDataset(theme));
     }
   }
-  profiles.parentElement.hidden = !creators.size;
+  profiles.parentElement.hidden = !shownCreators;
   document.getElementById('theme-gallery-search').hidden = !cards.length;
   void applySort();
   updateResults();

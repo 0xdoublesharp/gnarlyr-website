@@ -58,6 +58,17 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-firmware
       - run: python3 tools/firmware.py setup
+      - name: Check gallery theme previews
+        working-directory: .local/website
+        run: node tools/render_gallery_previews.mjs --check --out-dir "$TMPDIR/gallery-previews"
+      - name: Upload gallery theme previews
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: gallery-previews-${{ github.sha }}
+          path: ${{ env.TMPDIR }}/gallery-previews
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Check website against firmware and release tags
         working-directory: .local/website
         run: |
