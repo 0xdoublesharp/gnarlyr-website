@@ -57,6 +57,7 @@
         <p class="eyebrow">Releases</p>
         <ol>
           <li data-changelog-toc="firmware"><a href="#firmware-1-1-0-alpha">Firmware 1.1.0-alpha</a></li>
+          <li data-changelog-toc="companion"><a href="#companion-1-1-0-alpha">Companion 1.1.0-alpha</a></li>
           <li data-changelog-toc="firmware"><a href="#firmware-1-0-2">Firmware 1.0.2</a></li>
           <li data-changelog-toc="companion"><a href="#companion-1-0-2">Companion 1.0.2</a></li>
           <li data-changelog-toc="firmware"><a href="#firmware-1-0-1">Firmware 1.0.1</a></li>
@@ -81,16 +82,32 @@
             <span class="changelog-channel">Upcoming</span>
           </div>
           <h2 id="firmware-1-1-0-alpha-title">Gnarlyr Firmware 1.1.0-alpha</h2>
-          <p class="intro">The first Early Preview of Gnarlyr 1.1, for the full-size ECHO, both ECHO MINI editions and the Fosi Audio DAP Neo.</p>
+          <p class="intro">The first Early Preview of Gnarlyr 1.1 alpha, for the full-size ECHO, ECHO MINI 512 MB, ECHO MINI 8 GB, and Fosi Audio DAP Neo.</p>
           <ul class="detail-list">
-            <li><strong>More players.</strong> Gnarlyr now runs on the ECHO MINI 512 MB and 8 GB and the DAP Neo, with layouts made for each screen and wheel navigation on the Neo. <strong>Settings → About</strong> names the player each build is for.</li>
-            <li><strong>MixCDs.</strong> Burn a 74- or 80-minute CD-R mix with gapless playback or two-second pauses, then play it in a Discman view with Intro Scan and four time displays.</li>
-            <li><strong>Sound.</strong> Widen the stereo image in three steps, reverse the left and right channels, and save a headphone profile with its own trim, balance, volume ceiling and EQ.</li>
-            <li><strong>Formats and cards.</strong> Play Quite OK Audio (.qoa) files, the AAC-LC core of HE-AAC files and fragmented M4B audiobooks. GPT and multi-partition microSD cards mount.</li>
-            <li><strong>Library.</strong> Chinese titles can join the A–Z index through Pinyin, numbered files sort in order, Listening Recap keeps names of deleted songs, and Home can offer Shuffle all songs.</li>
-            <li><strong>Themes.</strong> The built-in themes are redesigned, and themes can play their own start and stop animation.</li>
-            <li><strong>Controls and output.</strong> Remap more button chords, pick Wired or Bluetooth when both are connected, disconnect Bluetooth from Quick Settings, and choose how screens change.</li>
-            <li><strong>Languages.</strong> Polish is complete, and Arabic and Hebrew language packs read right to left.</li>
+            <li><strong>More players.</strong> Adds support for ECHO MINI 512 MB (verified file-copy install and <code>GNRM512.IMG</code> updates, plus full 170 × 170 Cover (Full)), ECHO MINI 8 GB, and Fosi Audio DAP Neo (rotary wheel navigation; MaskROM inspection and backup verified on hardware, with physical flashing, boot, audio, and Bluetooth awaiting final verification). <strong>Settings → About</strong> names the player each build is for.</li>
+            <li><strong>Faster USB transfers.</strong> On ECHO with a 256 GB microSD card, 1.1 alpha measured 12.71 MB/s large writes, 10.30 MB/s small writes, 15.35 MB/s large reads, and 15.11 MB/s small reads with zero speed fallbacks and full SHA-256 verification.</li>
+            <li><strong>MixCDs &amp; Audio Scope.</strong> Burn a 74- or 80-minute CD-R mix with gapless playback or two-second pauses in a Discman view with Intro Scan, or pick the Audio Scope oscilloscope Now Playing style.</li>
+            <li><strong>Display, hints, and update screens.</strong> Toggle <strong>Button hints</strong> (On / Off) in <strong>Settings → Display &amp; text</strong> with expanded Now Playing and EQ hints, choose screen transitions, and watch a rotating wireframe animation during update and backup screens.</li>
+            <li><strong>Sound &amp; Power.</strong> Adds <strong>+ Parametric</strong> directly in Equalizer lists, linked onboard EQ slots for headphone profiles, three-step stereo width, channel reversal, and a <strong>Battery care (80%)</strong> quick toggle in <strong>Settings → Power &amp; battery</strong> synced with <strong>When plugged in</strong>.</li>
+            <li><strong>Lyrics, formats, and cards.</strong> Reads embedded synced lyrics from ID3v2, FLAC/Ogg Vorbis/Opus, MP4, and APEv2 metadata when no timed <code>.lrc</code> sidecar is present. Adds APE + CUE support (including stacked ID3v2/APEv2 headers), Quite OK Audio (.qoa), HE-AAC core playback, fragmented M4B books, and GPT/multi-partition microSD mounting.</li>
+            <li><strong>Themes &amp; library.</strong> Refreshed built-in themes and animated startup/shutdown theme packs. Chinese titles can join the A–Z index through Pinyin, numbered files sort in order, Listening Recap keeps names of deleted songs, and Home can offer Shuffle all songs.</li>
+            <li><strong>Languages &amp; music fonts.</strong> Expanded CJK + Indic/SE Asian font support (Devanagari, Bengali, Tamil, Khmer, Myanmar, Tibetan, Lao, Georgian, Armenian, Ethiopic), complete Polish menus, Arabic and Hebrew right-to-left (RTL) packs with BiDi layout, and lyrics-only missing-font notices.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section changelog-entry" id="companion-1-1-0-alpha" data-changelog-kind="companion" aria-labelledby="companion-1-1-0-alpha-title">
+          <div class="changelog-meta">
+            <span class="changelog-badge changelog-badge--companion">Companion</span>
+            <span class="changelog-channel">Upcoming</span>
+          </div>
+          <h2 id="companion-1-1-0-alpha-title">Gnarlyr Companion 1.1.0-alpha</h2>
+          <p class="intro">Desktop preview accompanying Gnarlyr 1.1 alpha for ECHO, ECHO MINI (512 MB and 8 GB), and Fosi Audio DAP Neo.</p>
+          <ul class="detail-list">
+            <li><strong>Multi-player install &amp; recovery wizards.</strong> Guided first install, updates, trial confirmation, stock return, and recovery workflows across all four supported players.</li>
+            <li><strong>Sound workspace.</strong> Configure headphone profiles with linked onboard EQ slots, edit 10-band parametric EQ with live response graphs and AutoEQ import/export, and tune sound shaping.</li>
+            <li><strong>Collections &amp; unified sync.</strong> Save album and track selections in Collections / Record crate, and copy music, build library caches and covers, and safely eject from one sheet.</li>
+            <li><strong>Library Care with Undo/Redo.</strong> Batch-edit metadata overrides without altering audio files (with Undo/Redo), inspect and override artwork, time <code>.lrc</code> lyrics, and run compatibility checks (including <code>.ape</code> + <code>.cue</code>).</li>
+            <li><strong>Opt-in online scrobbling.</strong> Keep full listening history on your computer beyond the player’s 4,096-play log, export for ListenBrainz or Last.fm, or enable opt-in online scrobbling (off by default, OS-encrypted credentials).</li>
           </ul>
         </section>
 

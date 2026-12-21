@@ -86,7 +86,7 @@ COMPARISONS = {
     "vs-fosi-neo.html": Comparison(
         "fosi-neo", "Fosi stock", "fosi", "now-playing-spectrum", "Turn the wheel in the interactive tour.",
         "Scroll through your music with the wheel, press Center to play, or make a MixCD with a 74- or 80-minute limit.",
-        f"Both support 3.5 mm headphones. SBC Bluetooth output is experimental in {BRAND} 1.1.",
+        f"Both support 3.5 mm headphones. SBC Bluetooth output is experimental in {BRAND} 1.1 (alpha).",
         "https://support.fosiaudio.com/products/dapneo"),
     "vs-podium.html": Comparison(
         "echo", "Podium", "podium", "up-next", "Rearrange tracks without stopping playback.",
@@ -255,7 +255,7 @@ def guides(config):
             <p>The {echo["screen"]["label"]} display shows more of the record shelf. Choose {BRAND} {echo_tracks} on either the 4 GB or 8 GB ECHO.</p>
             <a href="vs-fiio-echo.html">Compare ECHO firmware →</a></section>
           <section>{screen(mini, "cover-flow", "ECHO MINI Cover Flow")}<h2>The compact display</h2>
-            <p>The MINI fits the same album shelf into {mini["screen"]["label"]}. {BRAND} 1.1 has separate builds for 512 MB and 8 GB of internal storage.</p>
+            <p>The MINI fits the same album shelf into {mini["screen"]["label"]}. {BRAND} 1.1 (alpha) has separate builds for 512 MB and 8 GB of internal storage.</p>
             <a href="vs-fiio-mini.html">Compare MINI firmware →</a></section>
         </div>
         <div class="discovery-links"><a href="hardware.html#compatibility">Compare hardware and audio specs →</a>{shop(echo)}<a href="players.html#echo-mini-512">Check MINI compatibility →</a></div>{DISCLOSURE}</main>''')

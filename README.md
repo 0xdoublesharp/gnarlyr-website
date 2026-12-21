@@ -4,7 +4,7 @@
 
 ## Build and check
 
-Use a trusted firmware checkout with Git history and tags. The builder runs its Python tools and builds its simulator. For the original 1.1 split, use the revision in `tools/firmware-revision` or a compatible newer 1.1 checkout. Set up the [firmware prerequisites](https://github.com/0xdoublesharp/gnarlyr#building-the-firmware), mount Scratch and install Node.js 24, FFmpeg and librsvg.
+Use a trusted firmware checkout with Git history and tags. The builder runs its Python tools and builds its simulator. For the original 1.1 alpha split, use the revision in `tools/firmware-revision` or a compatible newer 1.1 alpha checkout. Set up the [firmware prerequisites](https://github.com/0xdoublesharp/gnarlyr#building-the-firmware), mount Scratch and install Node.js 24, FFmpeg and librsvg.
 
 Run from this repository. Set `SITE_SOURCE_ROOT` for a separate worktree. Otherwise the tools use `.local/firmware` if present, then `../gnarlyr`.
 

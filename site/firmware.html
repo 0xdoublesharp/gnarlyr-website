@@ -95,7 +95,7 @@
 <li id="gapless"><strong>Gapless playback.</strong> Keep same-rate tracks flowing. MP3s need gapless metadata.</li>
 <li><strong>Formats.</strong> FLAC and WAV up to 192 kHz, plus MP3, AIFF, APE, WMA Standard, Ogg Vorbis, Opus, and M4A (AAC-LC or Apple Lossless).</li>
 <li><strong>DSD.</strong> <span data-feature-players="board:AUDIO_HAS_DOP">ECHO and DAP Neo</span> play DSD64 as DoP over wired headphones with sound processing off. Other modes and <span data-feature-players="!board:AUDIO_HAS_DOP">ECHO MINI</span> use 88.2 kHz PCM.</li>
-<li><strong>Playlists and CUE.</strong> Play M3U and M3U8 files or split one-file albums into tracks with a CUE sheet. Save favorite albums and songs.</li>
+<li><strong>Playlists and CUE.</strong> Play M3U and M3U8 files or split one-file albums (including FLAC, WAV, MP3, and APE in 1.1 (alpha)) into tracks with a CUE sheet. Save favorite albums and songs.</li>
 <li><strong>Shuffle and repeat.</strong> Shuffle songs or albums. Set a 0.5- to 6-second fade for shuffled songs.</li>
 <li><strong>Scrub as you listen.</strong> Preview a new spot before you jump. <a href="docs.html#playback">Playback controls →</a></li>
 </ul>
@@ -112,7 +112,7 @@
 <section class="doc-section" id="listening" aria-labelledby="listening-title">
 <h2 class="feature-heading" id="listening-title"><svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-feature-headphones"/></svg><span>Sound, lyrics, and stats</span></h2>
 <ul class="detail-list">
-<li><strong>Four headphone profiles.</strong> Save level, balance, and a volume ceiling for each pair.</li>
+<li><strong>Four headphone profiles.</strong> Save level, balance, and a volume ceiling for each pair (plus linked onboard EQ slots in 1.1 (alpha)).</li>
 <li><strong>Sound shaping.</strong> <a href="docs.html#sound-shaping">Adjust warmth, punch, air, and more</a>.</li>
 <li><strong>Ten-filter Parametric EQ.</strong> <a href="docs.html#parametric-eq">Import AutoEQ or Equalizer APO settings</a> and save up to eight presets.</li>
 <li><strong>Crossfeed.</strong> Soften hard left/right separation on headphones.</li>
@@ -121,7 +121,7 @@
 <li><strong>Quick Settings.</strong> <a href="docs.html#quick-settings">Change settings without leaving the song</a>.</li>
 <li><strong>Listening Recap.</strong> See time listened, favorites, and highlights. <a href="docs.html#recap">Open your Recap →</a></li>
 <li id="scrobbling"><strong>Offline Last.fm scrobbling.</strong> Export plays from Recap to submit on your computer.</li>
-<li><strong>Timed lyrics.</strong> Add a matching LRC file beside the song.</li>
+<li><strong>Timed lyrics.</strong> Add a matching LRC file beside the song, or read embedded synced lyrics from ID3v2, Vorbis/Opus, MP4, and APEv2 tags in 1.1 (alpha).</li>
 <li><strong>Saved Moments.</strong> <a href="docs.html#moments">Mark up to 64 spots</a> and jump back anytime.</li>
 <li><strong>Sleep timer and A–B repeat.</strong> Stop on a timer or loop a passage.</li>
 <li><strong>Comfort settings.</strong> Rewind on resume and set a startup volume limit.</li>
@@ -145,7 +145,7 @@
 <li><strong>Readable layouts.</strong> Three text sizes in landscape or portrait.</li>
 <li><strong>Home screen.</strong> Reorder or hide items and add shortcuts to your shelves or queue.</li>
 <li><strong>Status bar.</strong> Choose Standard or Compact with optional volume, queue, and battery readouts.</li>
-<li><strong>Button shortcuts.</strong> <a href="docs.html#personalize">Assign tap and hold actions</a>.</li>
+<li><strong>Button shortcuts &amp; hints.</strong> <a href="docs.html#personalize">Assign tap and hold actions</a>, and toggle on-screen <strong>Button hints</strong> on or off in 1.1 (alpha).</li>
 <li><strong>Inline remotes.</strong> <a href="docs.html#headset-remote">Use three-button 3.5 mm remotes</a> on <span data-feature-players="topic:headset-remote">ECHO and DAP Neo</span>.</li>
 <li><strong>Clock and calendar.</strong> 12- or 24-hour time and a monthly calendar.</li>
 <li><strong>Languages.</strong> Choose a built-in language or <a href="languages.html">add a language pack</a>.</li>
@@ -159,7 +159,7 @@
 <li><strong>Faster transfers.</strong> <a href="hardware.html#usb-speed">See ECHO microSD speeds against stock</a>.</li>
 <li><strong>Transfer meters.</strong> See speed and drive activity on a wireframe terrain.</li>
 <li><strong>Safe eject.</strong> Get back to music with the cable still in.</li>
-<li><strong>Battery care on <span data-feature-players="setting:STR_PLUG_CARE_80">ECHO and DAP Neo</span>.</strong> Keep the battery near 80% while plugged in.</li>
+<li><strong>Battery care on <span data-feature-players="setting:STR_PLUG_CARE_80">ECHO and DAP Neo</span>.</strong> Keep the battery near 80% while plugged in (with a quick toggle in Power &amp; battery in 1.1 (alpha)).</li>
 <li><strong>Bluetooth headphones.</strong> Keep separate wired and wireless volumes. Press Play to reconnect, or Center on <span data-feature-players="board:INPUT_HAS_WHEEL">DAP Neo</span>. Bluetooth on <span data-feature-players="experimental:bluetooth">DAP Neo</span> is experimental.</li>
 <li><strong>microSD tools.</strong> Eject, mount, or format cards on the player.</li>
 <li><strong>Standby and battery time.</strong> Pause, resume, and <a href="docs.html#battery-time">check the listening time left</a>.</li>
@@ -168,7 +168,7 @@
 <!-- player-buy-box -->
 <section class="doc-section" id="tools" aria-labelledby="tools-title">
 <h2 class="feature-heading" id="tools-title"><svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-build"/></svg><span>Install and update</span></h2>
-<p>Firmware updates verify each write and keep the previous firmware and a settings backup.</p>
+<p>Firmware updates verify each write and keep the previous firmware and a settings backup (with a rotating wireframe progress animation on update and backup screens in 1.1 (alpha)).</p>
 <p><a class="button" href="install.html" data-player-route="install">Install Gnarlyr →</a></p>
 </section></div></div>
 </main>

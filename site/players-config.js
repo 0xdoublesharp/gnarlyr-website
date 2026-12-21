@@ -219,7 +219,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
     },
     {
       "id": "fosi-neo",
-      "pitch": "Spin through your library and build a MixCD with Gnarlyr 1.1.",
+      "pitch": "Spin through your library and build a MixCD with Gnarlyr 1.1 alpha.",
       "slug": "fosi-dap-neo",
       "name": "Fosi Audio DAP Neo",
       "shortName": "DAP Neo",
@@ -397,7 +397,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "name": "Fosi Audio DAP Neo",
       "shortName": "DAP Neo",
       "aliases": ["fosi-neo", "fosi_neo", "neo", "dap-neo", "fosi-dap-neo", "gnrneo", "dp3_v898"],
-      "storage": "Internal eMMC",
+      "storage": "240 MB Samsung eMMC",
       "build": "DAP Neo only",
       "volumeLabel": "GNR NEO",
       "stockVolumeLabel": "DAP Sys",

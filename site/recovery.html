@@ -760,7 +760,25 @@ rkdeveloptool rd</span></code></pre>
 </section>
 <section class="doc-section wrap model-guide" id="fosi-neo" aria-labelledby="fosi-neo-title" tabindex="-1">
   <h2 id="fosi-neo-title">Recover or restore a Fosi Audio DAP Neo</h2>
-    <p class="callout"><strong>Do not run <code>rkdeveloptool-echo</code> or the ECHO commands on this page with a DAP Neo.</strong> If it won’t start or show its drive, contact <a href="https://support.fosiaudio.com/products/dapneo">Fosi Audio support ↗</a>. Power + Side Vol+ with USB connected enters loader mode, which only Fosi Audio support tools use.</p>
+    <p class="callout"><strong>Do not run <code>rkdeveloptool-echo</code> write (<code>wl</code>) or full-size ECHO sector (<code>81920</code>) commands on a DAP Neo yet.</strong> MaskROM entry, device inspection, and read-back backup are verified on physical hardware below; MaskROM write/restore, Gnarlyr physical boot, audio, controls, and Bluetooth still await final hardware verification. If a DAP Neo won’t start or show its drive, contact <a href="https://support.fosiaudio.com/products/dapneo">Fosi Audio support ↗</a>. <code>Power + Side Vol+</code> with USB connected enters loader mode, which only Fosi Audio support tools use.</p>
+  <h3 id="fosi-neo-maskrom">MaskROM entry, inspection, and flash layout (verified on hardware)</h3>
+  <ol class="sequence">
+    <li><strong>Enter MaskROM.</strong> Power off the DAP Neo completely and unplug USB. Hold <strong>Vol+ + Vol− + Center (OK)</strong> while plugging a direct USB data cable into your computer (no hub). The screen stays black and the player enumerates as <code>2207:262d</code> (<code>Maskrom</code>, RKnanoD <code>C262</code>).</li>
+    <li><strong>Inspect and back up both slots (read-only).</strong> Using the patched <a href="build.html#recovery-tools"><code>rkdeveloptool-echo</code></a>, check detection (<code>ld</code>, <code>rci</code>, <code>rid</code>, <code>rfi</code>) and read both 13 MiB factory slots twice (<code>53,248</code> sectors = 26 MiB) to confirm identical copies:
+      <pre><code><span class="cmd">rkdeveloptool-echo ld &amp;&amp; rkdeveloptool-echo rci &amp;&amp; rkdeveloptool-echo rid &amp;&amp; rkdeveloptool-echo rfi</span><span class="cmd">rkdeveloptool-echo rl 0 53248 neo-backup-a.bin &amp;&amp; rkdeveloptool-echo rl 0 53248 neo-backup-b.bin &amp;&amp; cmp neo-backup-a.bin neo-backup-b.bin</span></code></pre>
+    </li>
+  </ol>
+  <table class="data-table">
+    <caption>Verified DAP Neo flash geometry · Samsung 240 MB eMMC (<code>491,520</code> sectors; readable MaskROM LBA range <code>0..483,327</code> after <code>0x2000</code> IDB offset)</caption>
+    <thead>
+      <tr><th scope="col">Region</th><th scope="col">MaskROM sector (LBA)</th><th scope="col">Size</th><th scope="col">Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Slot 1</th><td><code>0</code> (<code>0x0</code>)</td><td>13 MiB (<code>26,624</code> sectors)</td><td>Primary firmware slot.</td></tr>
+      <tr><th scope="row">Slot 2</th><td><code>26,624</code> (<code>0x6800</code>)</td><td>13 MiB (<code>26,624</code> sectors)</td><td>Backup slot immediately after Slot 1 — <strong>not</strong> <code>30,720</code> (<code>0x7800</code>), which reads all zeros on physical hardware.</td></tr>
+      <tr><th scope="row"><code>DAP Sys</code> user volume</th><td><code>196,608</code> (<code>0x30000</code>)</td><td>146.8 MB FAT32</td><td>Internal user storage outside the firmware slots.</td></tr>
+    </tbody>
+  </table>
   <h3 id="fosi-neo-stock-return">Return a working DAP Neo to stock firmware</h3>
   <ol class="sequence">
     <li><strong>Download and verify <code>DP3_V162.IMG</code>.</strong> Get the official firmware from <a href="https://support.fosiaudio.com/products/dapneo">Fosi Audio DAP Neo support ↗</a> and confirm its size (<code>13,631,492</code> bytes) and SHA-256 against the table below.</li>

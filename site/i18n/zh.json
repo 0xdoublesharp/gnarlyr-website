@@ -953,9 +953,9 @@
       "translation": "自制混音带"
     },
     "home.mix-copy": {
-      "source": "Build a two-sided tape for the ride home, or burn a MixCD with Gnarlyr 1.1.",
-      "source_sha256": "0db325c0c6e0d396d90ee2c3d498e323671cb5aef253741ed0bc9ccebbf88306",
-      "translation": "为回家的路做一盘双面磁带，或用 Gnarlyr 1.1 制作一张 MixCD。"
+      "source": "Build a two-sided tape for the ride home, or burn a MixCD with Gnarlyr 1.1 (alpha).",
+      "source_sha256": "2056f9794d4cb2d6c77f12e74df8b71d3e43557f13e20114a721669caa2e50b0",
+      "translation": "为回家的路做一盘双面磁带，或用 Gnarlyr 1.1 (alpha) 制作一张 MixCD。"
     },
     "home.recap": {
       "source": "Listening Recap",
