@@ -309,7 +309,7 @@ class FosiDapNeoSiteTests(unittest.TestCase):
 
         self.assertIn("Power + Side Vol+", install)
         self.assertIn("Power + Side Vol+", recovery)
-        self.assertIn("Do not run <code>rkdeveloptool-echo</code>", recovery)
+        self.assertIn("Do not run <code>rkdeveloptool-rknanod</code>", recovery)
 
     def test_players_config_separates_stock_install_from_update_patterns(self):
         targets = self.players_config["targets"]
@@ -469,7 +469,7 @@ class FosiDapNeoSiteTests(unittest.TestCase):
         bad_img = b"X" * 5242884
 
         # Firmware write blocks for macOS and Linux:
-        for block_id, tool_name in ((f"{self.brand}-write-macos", "rkdeveloptool-echo"), (f"{self.brand}-write-linux", "rkdeveloptool")):
+        for block_id, tool_name in ((f"{self.brand}-write-macos", "rkdeveloptool-rknanod"), (f"{self.brand}-write-linux", "rkdeveloptool")):
             valid_files = {
                 "ECHOECHO.img": good_img,
                 "SHA256SUMS": good_sums,
@@ -521,7 +521,7 @@ class FosiDapNeoSiteTests(unittest.TestCase):
                 self.assertEqual(calls[4], "rd")
 
         # Backup blocks: preserve existing backups and reject truncated reads.
-        for block_id, tool_name in (("backup-dump-macos", "rkdeveloptool-echo"), ("backup-dump-linux", "rkdeveloptool")):
+        for block_id, tool_name in (("backup-dump-macos", "rkdeveloptool-rknanod"), ("backup-dump-linux", "rkdeveloptool")):
             with self.subTest(block=block_id, case="rejects_truncated_backup"):
                 rc, _ = run_posix_scenario(block_id, tool_name, "short_backup", {"backup-a.bin": b"OLD_GOOD"})
                 self.assertNotEqual(rc, 0)
@@ -532,12 +532,12 @@ class FosiDapNeoSiteTests(unittest.TestCase):
         # FiiO V3.0.0 & V2.0.0 macOS & Linux Slot 2 / Slot 1 blocks must refuse bad/oversized images BEFORE wl,
         # stage into per-run dirs, verify against pinned digests (not mutable CWD), and Slot 1 must verify Slot 2 first.
         for block_id, tool_name, img, expected_size, expected_hash in (
-            ("stock3-macos-s2", "rkdeveloptool-echo", "ECHOV300.IMG", "38797316", "823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0"),
-            ("stock3-macos-s1", "rkdeveloptool-echo", "ECHOV300.IMG", "38797316", "823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0"),
+            ("stock3-macos-s2", "rkdeveloptool-rknanod", "ECHOV300.IMG", "38797316", "823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0"),
+            ("stock3-macos-s1", "rkdeveloptool-rknanod", "ECHOV300.IMG", "38797316", "823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0"),
             ("stock3-linux-s2", "rkdeveloptool", "ECHOV300.IMG", "38797316", "823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0"),
             ("stock3-linux-s1", "rkdeveloptool", "ECHOV300.IMG", "38797316", "823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0"),
-            ("stock2-macos-s2", "rkdeveloptool-echo", "ECHOV200.IMG", "39845892", "c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57"),
-            ("stock2-macos-s1", "rkdeveloptool-echo", "ECHOV200.IMG", "39845892", "c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57"),
+            ("stock2-macos-s2", "rkdeveloptool-rknanod", "ECHOV200.IMG", "39845892", "c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57"),
+            ("stock2-macos-s1", "rkdeveloptool-rknanod", "ECHOV200.IMG", "39845892", "c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57"),
             ("stock2-linux-s2", "rkdeveloptool", "ECHOV200.IMG", "39845892", "c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57"),
             ("stock2-linux-s1", "rkdeveloptool", "ECHOV200.IMG", "39845892", "c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57"),
         ):

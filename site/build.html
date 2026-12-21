@@ -156,13 +156,13 @@
     <div class="deck-panel is-active" data-deck-panel="macos">
       <p>Install the Xcode Command Line Tools (<code>xcode-select --install</code>) if you do not have them, then install CMake and libusb with Homebrew (<code>brew install cmake libusb pkgconf</code>). Run these commands from the top folder of your Gnarlyr checkout:</p>
       <div class="command" role="group" aria-labelledby="build-tool-macos-title">
-        <div class="command-header"><h3 id="build-tool-macos-title">Build <code>rkdeveloptool-echo</code> on macOS</h3><button class="copy-button" type="button" data-copy="build-tool-macos" aria-label="Copy macOS recovery tool build commands"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
+        <div class="command-header"><h3 id="build-tool-macos-title">Build <code>rkdeveloptool-rknanod</code> on macOS</h3><button class="copy-button" type="button" data-copy="build-tool-macos" aria-label="Copy macOS recovery tool build commands"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
         <pre><code id="build-tool-macos"><span class="cmd">recovery_build=&quot;$PWD/.local/build/recovery-tool&quot;</span><span class="cmd">git clone https://github.com/rockchip-linux/rkdeveloptool.git .local/references/rkdeveloptool</span><span class="cmd">git -C .local/references/rkdeveloptool checkout --detach 304f073752fd25c854e1bcf05d8e7f925b1f4e14</span><span class="cmd">python3 tools/recovery/patch_rkdeveloptool.py .local/references/rkdeveloptool</span><span class="cmd">cmake -S tools/recovery -B &quot;$recovery_build&quot; -DRKDEVELOPTOOL_SOURCE=&quot;$PWD/.local/references/rkdeveloptool&quot; -DCMAKE_BUILD_TYPE=Release</span><span class="cmd">cmake --build &quot;$recovery_build&quot; --parallel 4</span><span class="cmd">export PATH=&quot;$recovery_build:$PATH&quot;</span></code></pre>
         <p class="copy-status" id="build-tool-macos-status" role="status" aria-live="polite"></p>
       </div>
       <ul class="arg-list">
         <li><code>patch_rkdeveloptool.py</code> applies the four ECHO fixes and prints <code>ok: ECHO changes applied</code>.</li>
-        <li>The CMake build verifies the patch and puts <code>rkdeveloptool-echo</code> on this terminal’s <code>PATH</code>.</li>
+        <li>The CMake build verifies the patch and puts <code>rkdeveloptool-rknanod</code> on this terminal’s <code>PATH</code>.</li>
       </ul>
     </div>
     <div class="deck-panel" data-deck-panel="linux" aria-hidden="true">
@@ -173,7 +173,7 @@
         <p class="copy-status" id="build-tool-linux-status" role="status" aria-live="polite"></p>
       </div>
       <ul class="arg-list">
-        <li><strong>Executable name:</strong> Linux builds the binary as <code>rkdeveloptool</code> (not <code>rkdeveloptool-echo</code>).</li>
+        <li><strong>Executable name:</strong> Linux builds the binary as <code>rkdeveloptool</code> (not <code>rkdeveloptool-rknanod</code>).</li>
         <li><strong>USB permissions:</strong> run recovery commands with <code>sudo</code> or install the one-time udev rule in <a href="recovery.html#connect" tabindex="-1">the recovery guide</a>.</li>
       </ul>
     </div>

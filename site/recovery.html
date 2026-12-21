@@ -50,7 +50,7 @@
   <ul class="detail-list">
     <li><strong>Charge the player</strong> and copy off any music or personal files if its USB drive still mounts.</li>
     <li><strong>Your firmware file:</strong> Gnarlyr’s <code>ECHOECHO.img</code>, or FiiO’s official <code>ECHOV300.IMG</code> or <code>ECHOV200.IMG</code>.</li>
-    <li><strong>The patched recovery tool:</strong> standard <code>rkdeveloptool</code> does not recognize the ECHO’s USB ID (<code>2207:262d</code>). <a href="build.html#recovery-tools">Build the ECHO-patched tool →</a> (<code>rkdeveloptool-echo</code> on macOS, <code>rkdeveloptool</code> on Linux, <code>rkdeveloptool.exe</code> on Windows).</li>
+    <li><strong>The patched recovery tool:</strong> standard <code>rkdeveloptool</code> does not recognize the ECHO’s USB ID (<code>2207:262d</code>). <a href="build.html#recovery-tools">Build the ECHO-patched tool →</a> (<code>rkdeveloptool-rknanod</code> on macOS, <code>rkdeveloptool</code> on Linux, <code>rkdeveloptool.exe</code> on Windows).</li>
     <li><strong>A data USB cable and a paperclip,</strong> plugged straight into your computer, not a hub. Windows needs a one-time Zadig WinUSB driver; Linux needs <code>sudo</code> or a one-time udev rule (both below).</li>
     <li><strong>A clean work folder</strong> with the recovery tool on your <code>PATH</code> for your firmware file, backups, and readbacks.</li>
   </ul>
@@ -104,9 +104,9 @@
       <div class="deck-panel is-active" data-deck-panel="macos">
         <div class="command" role="group" aria-labelledby="connect-macos-title">
           <div class="command-header"><h3 id="connect-macos-title">Test the connection (macOS)</h3><button class="copy-button" type="button" data-copy="connect-macos" aria-label="Copy macOS connection check commands"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
-          <pre><code id="connect-macos"><span class="cmd">rkdeveloptool-echo ld &amp;&amp; \
+          <pre><code id="connect-macos"><span class="cmd">rkdeveloptool-rknanod ld &amp;&amp; \
 sleep 2 &amp;&amp; \
-rkdeveloptool-echo td</span></code></pre>
+rkdeveloptool-rknanod td</span></code></pre>
           <p class="copy-status" id="connect-macos-status" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -153,8 +153,8 @@ rkdeveloptool td</span></code></pre>
         <div class="command" role="group" aria-labelledby="backup-headers-macos-title">
           <div class="command-header"><h3 id="backup-headers-macos-title">1. Check both slot labels (macOS)</h3><button class="copy-button" type="button" data-copy="backup-headers-macos" aria-label="Copy macOS header check commands"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
           <pre><code id="backup-headers-macos"><span class="cmd">rm -f head1.bin head2.bin &amp;&amp; \
-rkdeveloptool-echo rl 0 1 head1.bin &amp;&amp; \
-rkdeveloptool-echo rl 81920 1 head2.bin &amp;&amp; \
+rkdeveloptool-rknanod rl 0 1 head1.bin &amp;&amp; \
+rkdeveloptool-rknanod rl 81920 1 head2.bin &amp;&amp; \
 xxd -s 0x1f8 -l 8 head1.bin &amp;&amp; \
 xxd -s 0x1f8 -l 8 head2.bin</span></code></pre>
           <p class="copy-status" id="backup-headers-macos-status" role="status" aria-live="polite"></p>
@@ -162,8 +162,8 @@ xxd -s 0x1f8 -l 8 head2.bin</span></code></pre>
         <div class="command" role="group" aria-labelledby="backup-dump-macos-title">
           <div class="command-header"><h3 id="backup-dump-macos-title">2. Save two full backups and confirm they match (macOS)</h3><button class="copy-button" type="button" data-copy="backup-dump-macos" aria-label="Copy macOS backup commands"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
           <pre><code id="backup-dump-macos"><span class="cmd">dir=$(mktemp -d echo-backup.XXXXXX) &amp;&amp; \
-rkdeveloptool-echo rl 0 163840 &quot;$dir/backup-a.bin&quot; &amp;&amp; \
-rkdeveloptool-echo rl 0 163840 &quot;$dir/backup-b.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod rl 0 163840 &quot;$dir/backup-a.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod rl 0 163840 &quot;$dir/backup-b.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$dir/backup-a.bin&quot;)&quot; -eq 83886080 ] &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$dir/backup-b.bin&quot;)&quot; -eq 83886080 ] &amp;&amp; \
 cmp &quot;$dir/backup-a.bin&quot; &quot;$dir/backup-b.bin&quot; &amp;&amp; \
@@ -265,17 +265,17 @@ printf '%s  %s\n' &quot;$img_sha&quot; &quot;$work/ECHOECHO.img&quot; | shasum -
 [ &quot;$(wc -c &lt; &quot;$work/slot.bin&quot;)&quot; -eq 5242880 ] &amp;&amp; \
 head -c 5242880 &quot;$work/ECHOECHO.img&quot; | cmp - &quot;$work/slot.bin&quot; &amp;&amp; \
 slot_sha=$(shasum -a 256 &quot;$work/slot.bin&quot; | awk '{print $1}') &amp;&amp; \
-rkdeveloptool-echo wl 81920 &quot;$work/slot.bin&quot; &amp;&amp; \
-rkdeveloptool-echo rl 81920 10240 &quot;$work/readback2.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod wl 81920 &quot;$work/slot.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod rl 81920 10240 &quot;$work/readback2.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/readback2.bin&quot;)&quot; -eq 5242880 ] &amp;&amp; \
 printf '%s  %s\n' &quot;$slot_sha&quot; &quot;$work/readback2.bin&quot; | shasum -a 256 -c - &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/slot.bin&quot;)&quot; -eq 5242880 ] &amp;&amp; \
 printf '%s  %s\n' &quot;$slot_sha&quot; &quot;$work/slot.bin&quot; | shasum -a 256 -c - &amp;&amp; \
-rkdeveloptool-echo wl 0 &quot;$work/slot.bin&quot; &amp;&amp; \
-rkdeveloptool-echo rl 0 10240 &quot;$work/readback1.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod wl 0 &quot;$work/slot.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod rl 0 10240 &quot;$work/readback1.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/readback1.bin&quot;)&quot; -eq 5242880 ] &amp;&amp; \
 printf '%s  %s\n' &quot;$slot_sha&quot; &quot;$work/readback1.bin&quot; | shasum -a 256 -c - &amp;&amp; \
-rkdeveloptool-echo rd</span></code></pre>
+rkdeveloptool-rknanod rd</span></code></pre>
           <p class="copy-status" id="gnarlyr-write-macos-status" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -418,8 +418,8 @@ printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919c
 cp ECHOV300.IMG &quot;$work/stock.img&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/stock.img&quot;)&quot; -eq 38797316 ] &amp;&amp; \
 printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
-rkdeveloptool-echo wl 81920 &quot;$work/stock.img&quot; &amp;&amp; \
-rkdeveloptool-echo rl 81920 75777 &quot;$work/readback2.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod wl 81920 &quot;$work/stock.img&quot; &amp;&amp; \
+rkdeveloptool-rknanod rl 81920 75777 &quot;$work/readback2.bin&quot; &amp;&amp; \
 head -c 38797316 &quot;$work/readback2.bin&quot; &gt; &quot;$work/check2.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/check2.bin&quot;)&quot; -eq 38797316 ] &amp;&amp; \
 printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/check2.bin&quot; | shasum -a 256 -c -</span></code></pre>
@@ -431,18 +431,18 @@ printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919c
 cp ECHOV300.IMG &quot;$work/stock.img&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/stock.img&quot;)&quot; -eq 38797316 ] &amp;&amp; \
 printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
-rkdeveloptool-echo rl 81920 75777 &quot;$work/verify2.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod rl 81920 75777 &quot;$work/verify2.bin&quot; &amp;&amp; \
 head -c 38797316 &quot;$work/verify2.bin&quot; &gt; &quot;$work/check2.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/check2.bin&quot;)&quot; -eq 38797316 ] &amp;&amp; \
 printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/check2.bin&quot; | shasum -a 256 -c - &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/stock.img&quot;)&quot; -eq 38797316 ] &amp;&amp; \
 printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
-rkdeveloptool-echo wl 0 &quot;$work/stock.img&quot; &amp;&amp; \
-rkdeveloptool-echo rl 0 75777 &quot;$work/readback1.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod wl 0 &quot;$work/stock.img&quot; &amp;&amp; \
+rkdeveloptool-rknanod rl 0 75777 &quot;$work/readback1.bin&quot; &amp;&amp; \
 head -c 38797316 &quot;$work/readback1.bin&quot; &gt; &quot;$work/check1.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/check1.bin&quot;)&quot; -eq 38797316 ] &amp;&amp; \
 printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/check1.bin&quot; | shasum -a 256 -c - &amp;&amp; \
-rkdeveloptool-echo rd</span></code></pre>
+rkdeveloptool-rknanod rd</span></code></pre>
                 <p class="copy-status" id="stock3-macos-s1-status" role="status" aria-live="polite"></p>
               </div>
             </div>
@@ -573,8 +573,8 @@ printf '%s  %s\n' c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d
 cp ECHOV200.IMG &quot;$work/stock.img&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/stock.img&quot;)&quot; -eq 39845892 ] &amp;&amp; \
 printf '%s  %s\n' c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
-rkdeveloptool-echo wl 81920 &quot;$work/stock.img&quot; &amp;&amp; \
-rkdeveloptool-echo rl 81920 77825 &quot;$work/readback2.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod wl 81920 &quot;$work/stock.img&quot; &amp;&amp; \
+rkdeveloptool-rknanod rl 81920 77825 &quot;$work/readback2.bin&quot; &amp;&amp; \
 head -c 39845892 &quot;$work/readback2.bin&quot; &gt; &quot;$work/check2.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/check2.bin&quot;)&quot; -eq 39845892 ] &amp;&amp; \
 printf '%s  %s\n' c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57 &quot;$work/check2.bin&quot; | shasum -a 256 -c -</span></code></pre>
@@ -586,18 +586,18 @@ printf '%s  %s\n' c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d
 cp ECHOV200.IMG &quot;$work/stock.img&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/stock.img&quot;)&quot; -eq 39845892 ] &amp;&amp; \
 printf '%s  %s\n' c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
-rkdeveloptool-echo rl 81920 77825 &quot;$work/verify2.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod rl 81920 77825 &quot;$work/verify2.bin&quot; &amp;&amp; \
 head -c 39845892 &quot;$work/verify2.bin&quot; &gt; &quot;$work/check2.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/check2.bin&quot;)&quot; -eq 39845892 ] &amp;&amp; \
 printf '%s  %s\n' c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57 &quot;$work/check2.bin&quot; | shasum -a 256 -c - &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/stock.img&quot;)&quot; -eq 39845892 ] &amp;&amp; \
 printf '%s  %s\n' c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
-rkdeveloptool-echo wl 0 &quot;$work/stock.img&quot; &amp;&amp; \
-rkdeveloptool-echo rl 0 77825 &quot;$work/readback1.bin&quot; &amp;&amp; \
+rkdeveloptool-rknanod wl 0 &quot;$work/stock.img&quot; &amp;&amp; \
+rkdeveloptool-rknanod rl 0 77825 &quot;$work/readback1.bin&quot; &amp;&amp; \
 head -c 39845892 &quot;$work/readback1.bin&quot; &gt; &quot;$work/check1.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/check1.bin&quot;)&quot; -eq 39845892 ] &amp;&amp; \
 printf '%s  %s\n' c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57 &quot;$work/check1.bin&quot; | shasum -a 256 -c - &amp;&amp; \
-rkdeveloptool-echo rd</span></code></pre>
+rkdeveloptool-rknanod rd</span></code></pre>
                 <p class="copy-status" id="stock2-macos-s1-status" role="status" aria-live="polite"></p>
               </div>
             </div>
@@ -760,12 +760,12 @@ rkdeveloptool rd</span></code></pre>
 </section>
 <section class="doc-section wrap model-guide" id="fosi-neo" aria-labelledby="fosi-neo-title" tabindex="-1">
   <h2 id="fosi-neo-title">Recover or restore a Fosi Audio DAP Neo</h2>
-    <p class="callout"><strong>Do not run <code>rkdeveloptool-echo</code> write (<code>wl</code>) or full-size ECHO sector (<code>81920</code>) commands on a DAP Neo.</strong> The steps below only read and back up the player. If a DAP Neo won’t start or show its drive, contact <a href="https://support.fosiaudio.com/products/dapneo">Fosi Audio support ↗</a>. <code>Power + Side Vol+</code> with USB connected enters loader mode, which only Fosi Audio support tools use.</p>
+    <p class="callout"><strong>Do not run <code>rkdeveloptool-rknanod</code> write (<code>wl</code>) or full-size ECHO sector (<code>81920</code>) commands on a DAP Neo.</strong> The steps below only read and back up the player. If a DAP Neo won’t start or show its drive, contact <a href="https://support.fosiaudio.com/products/dapneo">Fosi Audio support ↗</a>. <code>Power + Side Vol+</code> with USB connected enters loader mode, which only Fosi Audio support tools use.</p>
   <h3 id="fosi-neo-maskrom">MaskROM entry, inspection, and flash layout (verified on hardware)</h3>
   <ol class="sequence">
     <li><strong>Enter MaskROM.</strong> Power off the DAP Neo completely and unplug USB. Hold <strong>Vol+ + Vol− + Center (OK)</strong> while plugging a direct USB data cable into your computer (no hub). The screen stays black and the player enumerates as <code>2207:262d</code> (<code>Maskrom</code>, RKnanoD <code>C262</code>).</li>
-    <li><strong>Inspect and back up both slots (read-only).</strong> Using the patched <a href="build.html#recovery-tools"><code>rkdeveloptool-echo</code></a>, check detection (<code>ld</code>, <code>rci</code>, <code>rid</code>, <code>rfi</code>) and read both 13 MiB factory slots twice (<code>53,248</code> sectors = 26 MiB) to confirm identical copies:
-      <pre><code><span class="cmd">rkdeveloptool-echo ld &amp;&amp; rkdeveloptool-echo rci &amp;&amp; rkdeveloptool-echo rid &amp;&amp; rkdeveloptool-echo rfi</span><span class="cmd">rkdeveloptool-echo rl 0 53248 neo-backup-a.bin &amp;&amp; rkdeveloptool-echo rl 0 53248 neo-backup-b.bin &amp;&amp; cmp neo-backup-a.bin neo-backup-b.bin</span></code></pre>
+    <li><strong>Inspect and back up both slots (read-only).</strong> Using the patched <a href="build.html#recovery-tools"><code>rkdeveloptool-rknanod</code></a>, check detection (<code>ld</code>, <code>rci</code>, <code>rid</code>, <code>rfi</code>) and read both 13 MiB factory slots twice (<code>53,248</code> sectors = 26 MiB) to confirm identical copies:
+      <pre><code><span class="cmd">rkdeveloptool-rknanod ld &amp;&amp; rkdeveloptool-rknanod rci &amp;&amp; rkdeveloptool-rknanod rid &amp;&amp; rkdeveloptool-rknanod rfi</span><span class="cmd">rkdeveloptool-rknanod rl 0 53248 neo-backup-a.bin &amp;&amp; rkdeveloptool-rknanod rl 0 53248 neo-backup-b.bin &amp;&amp; cmp neo-backup-a.bin neo-backup-b.bin</span></code></pre>
     </li>
   </ol>
   <table class="data-table">
