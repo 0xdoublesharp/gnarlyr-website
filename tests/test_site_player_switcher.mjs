@@ -2378,11 +2378,11 @@ test('stock return, shop links, and screen attributes follow the active model', 
   assert.equal(stock.getAttribute('href'), '/echo-mini/recovery.html#echo-mini-512');
   assert.equal(shop.hidden, true);
   assert.equal(shop.getAttribute('href'), null);
-  assert.equal(image.getAttribute('src'), '/assets/screens/echo-mini/now-playing-spectrum.png');
+  assert.equal(image.getAttribute('src'), '/assets/screens/echo-mini/now-playing-cassette.png');
   api.set('fosi-neo', { navigate: true });
   assert.equal(stock.getAttribute('href'), '/fosi-dap-neo/install.html#fosi-neo-return-to-stock');
   assert.equal(shop.getAttribute('href'), `https://www.amazon.com/dp/B0HHD6NKCF?${shopTag}`);
-  assert.equal(image.getAttribute('src'), '/assets/screens/fosi-neo/now-playing-spectrum.png');
+  assert.equal(image.getAttribute('src'), '/assets/screens/fosi-neo/now-playing-full.png');
   assert.deepEqual(navigations, [`${siteOrigin}/fosi-dap-neo/comparison.html#codecs`]);
 });
 

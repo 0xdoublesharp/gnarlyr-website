@@ -68,23 +68,23 @@
   <div class="deck" data-deck="now-playing">
     <figure class="hero-player">
       <div class="deck-stage">
-        <div class="deck-panel is-active" data-deck-panel="spectrum">
-          <a class="screen-image" href="docs.html#playing-styles" aria-label="Gnarlyr Now Playing Spectrum screen" data-i18n-attrs="aria-label:home.a029"><img data-player-screen src="assets/screens/now-playing-spectrum.gif" width="480" height="222" decoding="async" fetchpriority="high" alt="Gnarlyr Now Playing Spectrum visualizer with frequency bars" data-i18n-attrs="alt:home.a030"></a>
+        <div class="deck-panel is-active" data-deck-panel="cassette">
+          <a class="screen-image" href="docs.html#playing-styles" aria-label="Gnarlyr Now Playing screen showing song details and playback progress" data-i18n-attrs="aria-label:home.a010"><img data-player-screen src="assets/screens/now-playing-cassette.gif" width="480" height="222" decoding="async" fetchpriority="high" alt="Gnarlyr Now Playing screen showing song details and playback progress" data-i18n-attrs="alt:home.a011"></a>
+        </div>
+        <div class="deck-panel" data-deck-panel="spectrum" aria-hidden="true">
+          <a class="screen-image" href="docs.html#playing-styles" tabindex="-1" aria-label="Gnarlyr Now Playing Spectrum screen" data-i18n-attrs="aria-label:home.a029"><img data-player-screen src="assets/screens/now-playing-spectrum.gif" width="480" height="222" decoding="async" alt="Gnarlyr Now Playing Spectrum visualizer with frequency bars" data-i18n-attrs="alt:home.a030"></a>
         </div>
         <div class="deck-panel" data-deck-panel="vu" aria-hidden="true">
           <a class="screen-image" href="docs.html#playing-styles" tabindex="-1" aria-label="Gnarlyr Now Playing VU meters screen" data-i18n-attrs="aria-label:home.a027"><img data-player-screen src="assets/screens/now-playing-vu.gif" width="480" height="222" decoding="async" alt="Gnarlyr Now Playing VU meters with left and right levels" data-i18n-attrs="alt:home.a028"></a>
-        </div>
-        <div class="deck-panel" data-deck-panel="cassette" aria-hidden="true">
-          <a class="screen-image" href="docs.html#playing-styles" tabindex="-1" aria-label="Gnarlyr Now Playing screen showing song details and playback progress" data-i18n-attrs="aria-label:home.a010"><img data-player-screen src="assets/screens/now-playing-cassette.gif" width="480" height="222" decoding="async" alt="Gnarlyr Now Playing screen showing song details and playback progress" data-i18n-attrs="alt:home.a011"></a>
         </div>
         <div class="deck-panel" data-deck-panel="cover" aria-hidden="true">
           <a class="screen-image" href="docs.html#playing-styles" tabindex="-1" aria-label="Gnarlyr Now Playing Cover screen showing album artwork and audio format" data-i18n-attrs="aria-label:home.a025"><img data-player-screen src="assets/screens/now-playing.png" width="480" height="222" decoding="async" alt="Gnarlyr Now Playing Cover screen showing album artwork and FLAC 24-bit playback" data-i18n-attrs="alt:home.a026"></a>
         </div>
       </div>
       <div class="deck-tabs" role="tablist" aria-label="Now Playing styles" data-i18n-attrs="aria-label:home.a031">
-        <button class="deck-tab" type="button" role="tab" aria-selected="true" data-deck-tab="spectrum" data-i18n="home.m125">Spectrum</button>
+        <button class="deck-tab" type="button" role="tab" aria-selected="true" data-deck-tab="cassette" data-i18n="home.m123"><span data-player-panel="echo echo-mini">Cassette</span><span data-player-panel="fosi-neo" hidden>Reel-to-reel</span></button>
+        <button class="deck-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-deck-tab="spectrum" data-i18n="home.m125">Spectrum</button>
         <button class="deck-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-deck-tab="vu" data-i18n="home.m124">VU meters</button>
-        <button class="deck-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-deck-tab="cassette" data-i18n="home.m123"><span data-player-panel="echo echo-mini">Cassette</span><span data-player-panel="fosi-neo" hidden>Reel-to-reel</span></button>
         <button class="deck-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-deck-tab="cover" data-i18n="home.m122">Cover</button>
       </div>
     </figure>
@@ -172,8 +172,8 @@
   <button class="deck-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-deck-tab="hw-portrait" data-i18n="home.m136">Portrait</button>
 </div>
 <p class="device-caption" data-i18n="home.m071">The Gnarlyr interface · Snowsky ECHO</p></div>
-<div class="hardware-visual" data-player-panel="echo-mini" hidden><div class="device-display"><figure class="player-card-screen"><img src="assets/screens/echo-mini/now-playing-spectrum.png" width="320" height="170" loading="lazy" decoding="async" alt=""></figure></div></div>
-<div class="hardware-visual" data-player-panel="fosi-neo" hidden><div class="device-display"><figure class="player-card-screen"><img src="assets/screens/fosi-neo/now-playing-spectrum.png" width="240" height="320" loading="lazy" decoding="async" alt=""></figure></div></div>
+<div class="hardware-visual" data-player-panel="echo-mini" hidden><div class="device-display"><figure class="player-card-screen"><img src="assets/screens/echo-mini/now-playing-cassette.png" width="320" height="170" loading="lazy" decoding="async" alt=""></figure></div></div>
+<div class="hardware-visual" data-player-panel="fosi-neo" hidden><div class="device-display"><figure class="player-card-screen"><img src="assets/screens/fosi-neo/now-playing-full.png" width="240" height="320" loading="lazy" decoding="async" alt=""></figure></div></div>
 <div class="hardware-story">
 <div data-player-panel="echo"><h2 id="hardware-title" data-i18n="home.m073">The full-size<br> Snowsky ECHO</h2>
 <dl class="hardware-perks"><div><dt data-i18n="home.m075">2.39-inch screen</dt><dd data-i18n="home.m076">Album art, lyrics, and your queue</dd></div><div><dt data-i18n="home.m077">Two headphone outputs</dt><dd data-i18n="home.m078">3.5 mm and balanced 4.4 mm</dd></div><div><dt data-i18n="home.m079">microSD + internal</dt><dd data-i18n="home.m080">One library across both drives</dd></div></dl>
