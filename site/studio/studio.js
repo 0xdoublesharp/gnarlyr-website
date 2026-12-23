@@ -217,7 +217,7 @@ function updatePack() {
 function updateCpu() {
   const art = selectAsset(theme.assets, 'now_playing', view.orientation, view.textSize);
   byId('cpu-load').textContent = art ?
-    '17.4% CPU · Now Playing with an indexed photo' : '12.7% CPU · Now Playing without a photo';
+    'Reference CPU use · 17.4% with an indexed photo' : 'Reference CPU use · 12.7% without a photo';
 }
 
 function section(name, focus = false) {
@@ -263,7 +263,7 @@ function setView(changes) {
   body.style.setProperty('--studio-display-width', `${width}px`);
   byId('display-resolution').textContent = `${shortName} · ${width} × ${height}`;
   byId('studio-player-mark').textContent = shortName;
-  byId('echo').setAttribute('aria-label', `${shortName} preview. Click a text or color region to select its palette role.`);
+  byId('echo').setAttribute('aria-label', `${shortName} screen. Click a text or color region to select its palette role.`);
   if (view.textSize !== former.textSize) void fonts();
   updateCpu();
   schedulePaint();

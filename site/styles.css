@@ -2215,9 +2215,10 @@ footer p { margin-top: 12px; max-width: 760px; }
 }
 .theme-preview::backdrop { background: rgba(8, 7, 17, .8); }
 html:has(.theme-preview[open]) { overflow: hidden; }
-.theme-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.theme-preview-header { display: flex; align-items: center; gap: 8px; }
+#theme-copy-link { margin-left: auto; white-space: nowrap; }
 .doc-section .theme-preview-header h2 { margin: 0; font-size: clamp(20px, 4vw, 30px); overflow-wrap: anywhere; }
-.theme-preview-header .button { min-height: 44px; padding: 7px 14px; }
+.theme-preview-header .button { min-height: 44px; padding: 7px 10px; font-size: 14px; }
 .theme-preview [hidden], .theme-preview-actions:empty { display: none; }
 .theme-preview-actions { margin-block: 14px; }
 #theme-link-status:empty { display: none; }

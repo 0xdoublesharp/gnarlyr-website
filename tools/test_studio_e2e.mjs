@@ -160,6 +160,11 @@ export async function galleryNavigation(page, url) {
 	await page.goBack();
 	await dialog.waitFor({ state: "hidden" });
 	assert.equal(await page.locator(":focus").getAttribute("aria-label"), "Open theme: Pocket Scope");
+	await page.goto(url + "/themes.html#pocket-scope");
+	await dialog.waitFor();
+	await dialog.getByText("Screenshots", { exact: true }).click();
+	await page.waitForURL((link) => link.hash === "#pocket-scope-title" && !link.searchParams.has("theme"));
+	await dialog.waitFor({ state: "hidden" });
 }
 
 export async function studioExports(

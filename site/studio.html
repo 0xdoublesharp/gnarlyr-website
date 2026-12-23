@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Design a Gnarlyr theme with a live preview, edit colors and artwork, and export a theme pack from your browser.">
+  <meta name="description" content="Edit colors and artwork, see your theme on each player, and export a Gnarlyr theme pack from your browser.">
   <meta property="og:title" content="Gnarlyr Theme Studio">
-  <meta property="og:description" content="Design a Gnarlyr theme with a live preview, edit colors and artwork, and export a theme pack from your browser.">
+  <meta property="og:description" content="Edit colors and artwork, see your theme on each player, and export a Gnarlyr theme pack from your browser.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://gnarlyr.com/studio.html">
   <link rel="canonical" href="https://gnarlyr.com/studio.html">
@@ -27,7 +27,7 @@
 <meta property="og:image:alt" content="Gnarlyr Theme Studio. Now Playing with the Pocket Scope theme.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Gnarlyr Theme Studio">
-<meta name="twitter:description" content="Design a Gnarlyr theme with a live preview, edit colors and artwork, and export a theme pack from your browser.">
+<meta name="twitter:description" content="Edit colors and artwork, see your theme on each player, and export a Gnarlyr theme pack from your browser.">
 <meta name="twitter:image" content="https://gnarlyr.com/assets/social/studio-c4aa1183dfc8.png">
 <meta name="twitter:image:alt" content="Gnarlyr Theme Studio. Now Playing with the Pocket Scope theme.">
 </head>
@@ -49,9 +49,9 @@
     </div>
     <noscript><p>Theme Studio needs JavaScript to open and build packs.</p></noscript>
     <div class="studio-workspace" id="workspace">
-      <section class="studio-preview" aria-label="Player theme preview">
-        <div class="studio-bar" aria-label="Preview views">
-          <button type="button" aria-pressed="true" data-view="preview">Preview</button>
+      <section class="studio-preview" aria-label="Player screen">
+        <div class="studio-bar" aria-label="Screen views">
+          <button type="button" aria-pressed="true" data-view="preview">Player screen</button>
           <button type="button" aria-pressed="false" data-view="preflight">Preflight / Stress-test</button>
           <span id="display-resolution" class="studio-resolution">ECHO · 480 × 222</span>
         </div>
@@ -65,12 +65,12 @@
           </div>
           <div class="studio-stage" id="stage">
             <div class="echo-body" id="echo-body">
-              <div class="echo-bezel"><canvas id="echo" width="480" height="222" tabindex="0" aria-label="ECHO preview. Click a text or color region to select its palette role."></canvas></div>
+              <div class="echo-bezel"><canvas id="echo" width="480" height="222" tabindex="0" aria-label="ECHO screen. Click a text or color region to select its palette role."></canvas></div>
               <div class="echo-mark" aria-hidden="true"><strong id="studio-player-mark">ECHO</strong></div>
             </div>
           </div>
           <div class="studio-deck">
-            <div class="studio-hardware" aria-label="Preview controls">
+            <div class="studio-hardware" aria-label="Player controls">
               <button type="button" data-key="up" title="Arrow Up">Vol+</button>
               <button type="button" data-key="down" title="Arrow Down">Vol−</button>
               <button type="button" data-key="play" title="Enter">Play</button>
@@ -166,14 +166,14 @@
         </section>
         <section id="panel-style" class="studio-panel" role="tabpanel" aria-labelledby="tab-style" hidden>
           <h2>Stage style</h2>
-          <p class="studio-help">Scene settings and animation interval apply to VU and Spectrum. To preview a cassette label, choose Now Playing and Cassette.</p>
+          <p class="studio-help">Scene settings and animation interval apply to VU and Spectrum. To see a cassette label, choose Now Playing and Cassette.</p>
           <div class="studio-fields">
             <label class="studio-field"><span>Base theme</span><select id="base"></select></label>
             <label class="studio-toggle"><input type="checkbox" id="horizon"> Horizon grid</label>
             <label class="studio-toggle"><input type="checkbox" id="header_rule"> Header rule</label>
           </div>
           <div id="style-controls" class="studio-rule"></div>
-          <p class="studio-help">Track title alignment and progress height are preview-only on this firmware.</p>
+          <p class="studio-help">Track title alignment and progress height change the Studio screen only.</p>
         </section>
         <section id="panel-details" class="studio-panel" role="tabpanel" aria-labelledby="tab-details" hidden>
           <h2>Pack details</h2>

@@ -338,10 +338,7 @@ async function loadPreview() {
 
 function showPlayerSupport(parent, screens, listed) {
   const { full, shared } = playerSupport(screens, listed);
-  if (!full.length && !shared.length) {
-    append(parent, 'p', 'Player compatibility is unspecified.');
-    return;
-  }
+  if (!full.length && !shared.length) return;
   const list = append(parent, 'dl', '', { class: 'theme-player-support', 'aria-label': 'Player compatibility' });
   for (const [label, names] of [['Full theme', full], ['Colors and shared art', shared]]) {
     if (!names.length) continue;
@@ -400,13 +397,11 @@ function openPreview(theme, creator, parent, example, screens, listed) {
     appendPreviewLink(previewActions, 'USB install steps', '#install-theme');
   }
   if (theme.manifestUrl) appendRemix(previewActions, theme);
-  append(previewActions, 'button', 'Copy link', { type: 'button', class: 'button language-secondary' })
-    .addEventListener('click', () => copyLink(theme));
   if (parent) {
     const remix = appendPreviewLink(previewActions, `Remix of ${parent.name}`, '#' + cardId(parent.id), 'remix-parent');
     Object.assign(remix.dataset, themeDataset(parent));
   }
-  if (example) appendPreviewLink(previewActions, 'Screenshots', '#' + theme.id, 'screenshots');
+  if (example) appendPreviewLink(previewActions, 'Screenshots', '#' + theme.id + '-title', 'screenshots');
   previewCover.hidden = !theme.previewUrl;
   if (theme.previewUrl) previewCover.src = theme.previewUrl;
   else previewCover.removeAttribute('src');
@@ -466,7 +461,7 @@ function renderCard(theme, themes, creator, screens, listed) {
   });
   const show = () => openPreview(theme, creator, themes.get(theme.remixedFrom), example, screens, listed);
   open.addEventListener('click', () => {
-    pushTheme(theme.id);
+    history.pushState({ galleryTheme: theme.id }, '', themeUrl(theme.id));
     show();
   });
   let actions;
@@ -569,16 +564,16 @@ function galleryUrl() {
   return url;
 }
 
-function pushTheme(id) {
+function themeUrl(id) {
   const url = galleryUrl();
   url.searchParams.set('theme', id);
-  history.pushState({ galleryTheme: id }, '', url);
+  return url;
 }
 
 function syncPreview(initial = false) {
-  // Accept old hub links on arrival. In-page hashes still lead to the screenshot sections.
+  // Old hub and creator links use fragments. Screenshot links target the section headings.
   const id = new URLSearchParams(location.search).get('theme')
-    ?? (initial && location.hash.slice(1).replace(/^gallery-theme-/u, ''));
+    ?? location.hash.slice(1).replace(/^gallery-theme-/u, '');
   const entry = cards.find((item) => item.id === id);
   if (!entry) {
     previewDialog.close();
@@ -591,16 +586,11 @@ function syncPreview(initial = false) {
   // Give a direct visit a gallery entry to return to. Reload/Forward already have one.
   if (initial && history.state?.galleryTheme !== id) {
     history.replaceState(history.state, '', galleryUrl());
-    pushTheme(id);
+    history.pushState({ galleryTheme: id }, '', themeUrl(id));
+  } else if (!initial && location.hash) {
+    history.replaceState({ galleryTheme: id }, '', themeUrl(id));
   }
   entry.show();
-}
-
-function revealLinkedTheme(event) {
-  const link = event.target.closest('a[href^="#gallery-theme-"]');
-  if (link && document.getElementById(link.hash.slice(1))?.hidden) {
-    resetFilters();
-  }
 }
 
 function renderEditions() {
@@ -643,8 +633,7 @@ document.addEventListener('gnarlyr:player-change', ({ detail }) => {
   renderEditions();
 });
 document.addEventListener('gnarlyr:track-change', renderEditions);
-previewDialog.addEventListener('click', revealLinkedTheme);
-profiles.addEventListener('click', revealLinkedTheme);
+document.getElementById('theme-copy-link').addEventListener('click', () => copyLink(currentPreview.theme));
 search.addEventListener('input', updateResults);
 category.addEventListener('change', updateResults);
 tag.addEventListener('change', updateResults);
