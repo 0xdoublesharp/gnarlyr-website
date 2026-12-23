@@ -68,9 +68,9 @@
       "translation": "対応プレーヤー"
     },
     "home.m006": {
-      "source": "Companion App",
-      "source_sha256": "a4bc29d738d88b6e6595833acb0c8cd66a5ff9ffa1ec3cb49f2b1923bdeff7de",
-      "translation": "Companionアプリ"
+      "source": "Companion",
+      "source_sha256": "1dadb3284b8b358259ac6c0d3fb12e6884aa8d566282a1277d2a06a026d12c4f",
+      "translation": "Companion"
     },
     "home.m007": {
       "source": "Install",
@@ -518,9 +518,9 @@
       "translation": "GPL-3.0-or-later ↗"
     },
     "home.m119": {
-      "source": "Gnarlyr by doublesharp. Built on Podium and EchoPod, with hardware research from ReChord.\n",
-      "source_sha256": "3bb0640bd658adfdc1dc4891424bdef410d98a7c604eeb297ba0bbf7232d4988",
-      "translation": "Gnarlyr by doublesharp。PodiumとEchoPodを基盤に、ReChordのハードウェア調査を活用しています。\n"
+      "source": "Gnarlyr by Doublesharp. Built on Podium and EchoPod, with hardware research from ReChord.\n",
+      "source_sha256": "6137a42dbfbd07c16868ff66e52fed4dc69f161738a0b04af8c93d191921dc0f",
+      "translation": "Gnarlyr by Doublesharp。PodiumとEchoPodを基盤に、ReChordのハードウェア調査を活用しています。\n"
     },
     "home.m120": {
       "source": "Custom themes →",
@@ -848,9 +848,9 @@
       "translation": "その他のプロジェクト"
     },
     "home.m153": {
-      "source": "DoubleSharp ↗",
-      "source_sha256": "7165dbadd6e99d3e20c2bf318f53bec46e5512a44befbed9bc61027a59b21ad3",
-      "translation": "DoubleSharp ↗"
+      "source": "Doublesharp ↗",
+      "source_sha256": "f329e84173a28faad1bdfbe82d92759354a00a6d2fefe6977f02f14cce157308",
+      "translation": "Doublesharp ↗"
     },
     "home.m154": {
       "source": "JustinSilver.com ↗",

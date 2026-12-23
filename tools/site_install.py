@@ -18,7 +18,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
-from site_source import IDENTITY, parse_players_config, stock_install_state
+from site_source import FIRMWARE, IDENTITY, parse_players_config, stock_install_state
 import site_features
 
 BRAND = site_features.BRAND
@@ -156,7 +156,7 @@ def companion_card(config, target_id, player, facts, offered):
                  'data-release-when="available"')
         get = (f'<a class="button companion-install-button" href="companion.html#get" {shown}>Download Companion →</a>'
                f'<span class="companion-install-systems" {shown}>{COMPANION_SYSTEMS}</span>')
-        eyebrow, title, note = "Start here", "Install with the Companion app", ""
+        eyebrow, title, note = "Start here", "Install with Companion", ""
     else:
         # companion.html still offers a Companion that doesn't know this player, so it gets no download button.
         get = '<a class="button language-secondary" href="companion.html">See what Companion does →</a>'
@@ -309,12 +309,23 @@ def guide(config, target_id, offered):
 </section>'''
 
 
+def builtin_theme_count():
+    """The firmware picker lists one translated name for each built-in theme."""
+    picker = (FIRMWARE / "firmware/src/app/theme_picker.c").read_text()
+    names = re.search(r"\bBUILTINS\[\]\s*=\s*\{([^}]+)\}", picker)
+    if not names or not (count := len(re.findall(r"\bSTR_THEME_\w+", names[1]))):
+        raise ValueError("Cannot read the built-in themes in theme_picker.c")
+    return count
+
+
 def fill(source, config, companion_html, preview_companion=None):
     """Replace install.html's marker with a guide for each target that has no hand-written one.
     preview_companion: a (major, minor) Companion the local alpha preview treats as released."""
     offered = max(companion_offered(companion_html), preview_companion or (0, 0))
     if source.count(MARKER) != 1:
         raise ValueError(f"install.html needs one {MARKER}")
+    source = re.sub(r'<span data-builtin-theme-count>\d+</span>',
+                    f'<span data-builtin-theme-count>{builtin_theme_count()}</span>', source)
     written = [target_id for target_id in config["targets"] if f'id="{target_id}"' in source]
     guides = [guide(config, target_id, offered) for player in config["players"] for target_id in player["targets"]
               if target_id not in written]

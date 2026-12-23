@@ -793,6 +793,19 @@ class PlayerPathTests(unittest.TestCase):
                     self.assertEqual([next(t for t in targets if link == t or link.startswith(t + "-")) for link in links],
                                      targets)
 
+    def test_install_count_follows_the_firmware_picker(self):
+        import site_install
+        count = site_install.builtin_theme_count()
+        self.assertEqual(count, 7)
+        for prefix in ("", "echo/", "echo-mini/", "fosi-dap-neo/"):
+            page = self.files[prefix + "install.html"].decode()
+            self.assertIn(f"<span data-builtin-theme-count>{count}</span> built-in themes", page)
+            self.assertNotIn("Companion app", page)
+        source = (SITE / "install.html").read_text().replace("data-builtin-theme-count>7", "data-builtin-theme-count>1")
+        html = site_install.fill(source, publish_site.load_players_config(self.files["players-config.js"]),
+                                 self.files["companion.html"].decode())
+        self.assertIn(f"data-builtin-theme-count>{count}</span>", html)
+
     def test_companion_button_waits_for_a_companion_that_knows_the_player(self):
         import site_install
         source = (SITE / "install.html").read_text()
@@ -806,7 +819,7 @@ class PlayerPathTests(unittest.TestCase):
             with self.subTest(target=target_id):
                 get = install_guide(html, target_id)
                 self.assertNotIn("support arrives with Companion", get)
-                self.assertIn("<h3>Install with the Companion app</h3>", get)
+                self.assertIn("<h3>Install with Companion</h3>", get)
                 # Then the button shows with the player's own 1.1 release.
                 self.assertRegex(get, rf'<a class="button companion-install-button" href="companion.html#get" data-release-cta="{target_id}" '
                                       r'data-release-cta-track="1\.1" data-release-when="available">')
