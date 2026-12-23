@@ -192,6 +192,26 @@ class ScreenshotRenderTests(unittest.TestCase):
         self.assertEqual(failures, ["early: wrong screen", "late: wrong screen"])
 
 
+class ScreenshotBuildTests(unittest.TestCase):
+    def test_builds_never_use_the_work_folder_that_the_run_deletes(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(shots, "run") as run:
+            build, work = Path(folder, "build"), Path(folder, "work")
+            shots.build_simulator(Path(folder, "source"), build, "dev", ["player_sim"], 2, work,
+                                  {"PATH": "", "TMPDIR": str(work)})
+        self.assertEqual([call.args[2]["TMPDIR"] for call in run.call_args_list], [str(build)] * 2)
+
+    def test_a_fresh_checkout_uses_the_shared_python_tools(self):
+        with tempfile.TemporaryDirectory() as folder:
+            linked, shared = Path(folder, "firmware/.venv/bin/python"), Path(folder, "tools/bin/python")
+            shared.parent.mkdir(parents=True)
+            shared.touch()
+            with mock.patch.dict(shots.os.environ, {"ECHO_VENV": str(Path(folder, "tools"))}):
+                self.assertEqual(shots.build_python(Path(folder, "firmware")), shared)
+                linked.parent.mkdir(parents=True)
+                linked.touch()
+                self.assertEqual(shots.build_python(Path(folder, "firmware")), linked)
+
+
 class ScreenshotStateTests(unittest.TestCase):
     def test_the_theme_check_reads_the_most_recent_saved_selection(self):
         first = bytes.fromhex("c579606ce2cc45f687a83551008c47e2")

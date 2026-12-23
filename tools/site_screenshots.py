@@ -452,6 +452,8 @@ def build_simulator(source_root, build, preset, targets, jobs, work, env):
     if launcher := shutil.which("sccache", path=env["PATH"]):
         command.append(f"-DCMAKE_C_COMPILER_LAUNCHER={launcher}")
     build.mkdir(parents=True, exist_ok=True)
+    # sccache's server keeps the TMPDIR it starts with, so it can't be the work folder this run deletes.
+    env = {**env, "TMPDIR": str(build)}
     run(command, work / "configure.log", env, cwd=firmware, timeout=600)
     run(["cmake", "--build", build, "--target", *targets, "--parallel", str(jobs)],
         work / "build.log", env, cwd=firmware, timeout=1800)
