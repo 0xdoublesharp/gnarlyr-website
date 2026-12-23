@@ -37,7 +37,7 @@ FACTS = {
     "echo-mini-512": {
         "vendor": "FiiO",
         "companion": "1.1",
-        "intro": 'Verified file-copy install and <code>GNRM512.IMG</code> updates in 1.1 (alpha). Check internal storage with the card removed. <a href="#echo-mini-8gb">Have the 8 GB MINI?</a>',
+        "intro": 'Install by copying one file, and update with <code>GNRM512.IMG</code>, in 1.1 (alpha). Check internal storage with the card removed. <a href="#echo-mini-8gb">Have the 8 GB MINI?</a>',
         "first_install": [
             ("Copy.", "Put {stock_file} at the top of the {stock_drive} internal drive, with no other "
                       "<code>.IMG</code> file there."),
@@ -97,7 +97,7 @@ FACTS = {
         ],
         "troubleshooting": [
             "<strong>Loader mode:</strong> Power + Side Vol+ with USB connected. Only Fosi Audio support tools use it.",
-            "<strong>MaskROM mode:</strong> Power off and hold Vol+ + Vol− + Center (OK) while plugging in a direct USB data cable (<code>2207:262d</code>). Inspection and read-back backup are verified on hardware; MaskROM writes and physical Gnarlyr boot/audio/Bluetooth await final verification.",
+            "<strong>MaskROM mode:</strong> Power off and hold Vol+ + Vol− + Center (OK) while plugging in a direct USB data cable (<code>2207:262d</code>). Use it only to inspect the player and back it up. Don’t write to the player in this mode.",
         ],
         "wont_start": f'Contact <a href="{FOSI_SUPPORT}">Fosi Audio support ↗</a>. {{recovery}}',
     },
