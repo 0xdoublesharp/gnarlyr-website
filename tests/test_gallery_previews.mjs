@@ -103,7 +103,7 @@ test('render_gallery_previews.mjs --check passes on committed previews and expor
       cwd: repoRoot,
       env: { ...process.env, TMPDIR: work },
     });
-    assert.match(stdout, /Verified 23 gallery theme previews\./);
+    assert.match(stdout, /Verified 28 gallery theme previews\./);
     assert.equal(existsSync(join(outDir, 'gnaramp.png')), true);
     assert.equal(existsSync(join(outDir, 'dcc.png')), true);
     assert.equal(existsSync(join(outDir, 'pocket-scope.png')), true);
