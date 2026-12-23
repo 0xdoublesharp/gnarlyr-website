@@ -85,7 +85,7 @@
           <p class="intro">The first Early Preview of Gnarlyr 1.1 alpha, for the full-size ECHO, ECHO MINI 512 MB, ECHO MINI 8 GB, and Fosi Audio DAP Neo.</p>
           <ul class="detail-list">
             <li><strong>More players.</strong> Adds ECHO MINI 512 MB, ECHO MINI 8 GB, and Fosi Audio DAP Neo. Each has its own first-install and update files, and <strong>Settings → About</strong> names the player a build is for. <a href="install.html#choose-player">Choose your player →</a></li>
-            <li><strong>Sleeve, the new default theme.</strong> Now Playing, the record card on Home, and Cover Flow take their color from the album cover, and text stays readable over it. The charge screen shows a sun that rises with the battery. Pale, gray, very busy, and missing covers keep the theme’s own colors. An update keeps the theme you already use; find Sleeve in <strong>Settings → Display &amp; text → Theme</strong>.</li>
+            <li><strong>Sleeve, the new default theme.</strong> Now Playing, the record card on Home, and Cover Flow take their color from the album cover, and text stays readable over it. In Cover Flow, the color fades in as you settle on each album. The charge screen shows a sun that rises with the battery. Pale, gray, very busy, and missing covers keep the theme’s own colors. An update keeps the theme you already use; find Sleeve in <strong>Settings → Display &amp; text → Theme</strong>.</li>
             <li><strong>Audio Scope.</strong> A new Now Playing style draws your music as glowing loops that swell with the beat. Pick it under <strong>Player style</strong> or in Quick Settings. Spectrum now shows wide and out-of-phase stereo. If the music buffer runs low, the animated styles wait so the music goes first.</li>
             <li><strong>A bigger Cover Flow.</strong> Landscape shows one large cover beside its title and artist. Portrait scrolls top to bottom, or side to side if you prefer. Covers load while you scroll and stay clear as they move. To sharpen artwork from an older version, choose <strong>Settings → Library → Build album covers</strong>.</li>
             <li><strong>Mixes and tapes.</strong> Burn a 74- or 80-minute MixCD with gapless playback or two-second pauses, and play it in a Discman view with Intro Scan. Cassette reels now wind across the whole album when you play one in order.</li>
@@ -113,11 +113,22 @@
           <h2 id="companion-1-1-0-alpha-title">Gnarlyr Companion 1.1.0-alpha</h2>
           <p class="intro">Desktop preview accompanying Gnarlyr 1.1 alpha for ECHO, ECHO MINI (512 MB and 8 GB), and Fosi Audio DAP Neo.</p>
           <ul class="detail-list">
-            <li><strong>Multi-player install &amp; recovery wizards.</strong> Guided first install, updates, trial confirmation, stock return, and recovery workflows across all four supported players.</li>
-            <li><strong>Sound workspace.</strong> Configure headphone profiles with linked onboard EQ slots, edit 10-band parametric EQ with live response graphs and AutoEQ import/export, and tune sound shaping.</li>
-            <li><strong>Collections &amp; unified sync.</strong> Save album and track selections in Collections / Record crate, and copy music, build library caches and covers, and safely eject from one sheet.</li>
-            <li><strong>Library Care with Undo/Redo.</strong> Batch-edit metadata overrides without altering audio files (with Undo/Redo), inspect and override artwork, time <code>.lrc</code> lyrics, and run compatibility checks (including <code>.ape</code> + <code>.cue</code>).</li>
-            <li><strong>Opt-in online scrobbling.</strong> Keep full listening history on your computer beyond the player’s 4,096-play log, export for ListenBrainz or Last.fm, or enable opt-in online scrobbling (off by default, OS-encrypted credentials).</li>
+            <li><strong>Install and recovery for every player.</strong> Follow guided steps for a first install, an update, a return to stock firmware, or recovery on ECHO, both ECHO MINI editions, and DAP Neo. Firmware for a different model is blocked.</li>
+            <li><strong>Copy, prepare, and eject in one place.</strong> One sheet copies your music, builds the player’s library and covers, and ejects the drives. See the speed and time left, and how much space your selection needs before you start.</li>
+            <li><strong>Compatibility check.</strong> Before copying, see which songs your player can’t play and why, then leave them out. Names that are too long or unsafe for the card get a safe name on the player.</li>
+            <li><strong>Library health.</strong> Find split albums, duplicate songs, unreadable files, and missing artwork. An optional <strong>Deep check</strong> looks for damaged files and lossless files that were probably converted from lossy ones.</li>
+            <li><strong>Library Care.</strong> Correct tags and artwork in batches, with undo, and leave your original files as they are. Time <code>.lrc</code> lyrics by tapping along.</li>
+            <li><strong>Lyrics and loudness.</strong> Copy timed lyrics to your player from your files or, if you turn it on, from LRCLIB. Measure ReplayGain for an album and write the tags with a backup.</li>
+            <li><strong>Collections and playlists.</strong> Save albums and songs in <strong>Collections</strong> or the <strong>Record crate</strong>. Build smart playlists, or import them from M3U, PLS, XSPF, Spotify (Exportify), Apple Music, and YouTube Music.</li>
+            <li><strong>Mixtapes to share.</strong> Start a mix from your selection or recent plays and find the flip between sides. Print a cassette J-card or disc insert with a dedication, or send a friend the track list.</li>
+            <li><strong>Audiobooks and podcasts.</strong> Put multi-part books in order with chapters. Subscribe to podcasts, download episodes, and clear finished ones from the player.</li>
+            <li><strong>Sound workspace.</strong> Edit a ten-band parametric EQ with live graphs, import and export AutoEQ curves, compare two sounds at matched volume, and link EQ slots to headphone profiles.</li>
+            <li><strong>Personalize your player.</strong> Arrange the Home and Music menus, preview Now Playing layouts and start-up animations, and map the buttons your player has. Settings save with one click, and <strong>Undo</strong> brings back the last version.</li>
+            <li><strong>Missing characters, added for you.</strong> When the player reports characters it can’t show, including emoji, Companion adds them. Eject the player to apply them.</li>
+            <li><strong>Listening history.</strong> Keep every play on your computer, beyond the player’s last 4,096. Export for ListenBrainz or Last.fm, or turn on online scrobbling. It stays off until you do.</li>
+            <li><strong>Themes.</strong> Search and filter the Theme Gallery, see which packs fit your player, and preview the new Sleeve and Instrument looks.</li>
+            <li><strong>Backups.</strong> Restore your player’s settings from any backup on this computer. Save its queue, bookmarks, mixtapes, and favorites too.</li>
+            <li><strong>Everyday use.</strong> A new <strong>Home</strong> page shows your music, storage, and player settings, and a status bar keeps your player and its free space in view. Companion notices a connected player by itself on Windows and Linux too. Drop a music folder onto the window to open it.</li>
           </ul>
         </section>
 
@@ -161,8 +172,12 @@
           <h2 id="companion-1-0-2-title">Gnarlyr Companion 1.0.2</h2>
           <ul class="detail-list">
             <li><strong>First install.</strong> If your player has no Gnarlyr settings yet, you can open the setup wizard directly from the message.</li>
-            <li><strong>Copying music.</strong> Companion verifies each new track before giving it its final name. If a copy stops midway, you can retry without a partial file getting in the way.</li>
-            <li><strong>Reconnecting.</strong> Companion checks the music drive again before copying and notices when you remove a card even if USB detection fails.</li>
+            <li><strong>Copying music.</strong> Fixed a problem that could prevent Macs from copying songs to exFAT cards. Companion verifies each new track and lets you cancel and retry. If another file takes the same name during a copy, Companion keeps that file and asks you to review the plan again.</li>
+            <li><strong>Reconnecting.</strong> Companion checks the music drive again before copying and notices when you remove a card even if USB detection fails. On macOS, it retries the connection for eject requests from the player when the music drive appears first.</li>
+            <li><strong>macOS detection.</strong> Newer macOS versions could show “Connect only one full-size Echo running FiiO in USB storage mode” when an ECHO was connected. Companion now checks every place macOS lists USB devices, and verifies which drives belong to the player before offering an install or a return to FiiO.</li>
+            <li><strong>Extra fonts.</strong> Rebuild and install Extra fonts to include characters from synced lyrics.</li>
+            <li><strong>Translations.</strong> Repaired broken characters in 100 messages across 12 languages, and corrected playback speeds and timer labels in Simplified Chinese and Japanese.</li>
+            <li><strong>Theme backgrounds.</strong> <strong>Build from source</strong> crops and resizes backgrounds and cassette labels to fit the player.</li>
             <li><strong>Library.</strong> Large selections stay responsive. Reopening the window during a copy restores progress, and you can still browse a scanned library if Companion can’t save your preferences.</li>
           </ul>
         </section>
