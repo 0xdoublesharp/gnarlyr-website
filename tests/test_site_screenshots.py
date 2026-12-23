@@ -55,6 +55,15 @@ class ScreenshotConfigTests(unittest.TestCase):
                                        "players": players or {}, "portrait_views": portrait_views}))
             return shots.load_config(path, player)
 
+    def test_music_routes_follow_the_firmware_menu_order(self):
+        rows = shots.music_rows()
+        self.assertEqual(shots.expand_keys(["play", "down@genres", "play"]),
+                         ["play", *["down"] * rows["genres"], "play"])
+        self.assertEqual(shots.expand_keys(["cw@albums>favorites"]), ["cw"] * (rows["favorites"] - rows["albums"]))
+        for route in ("down@radio", "down@favorites>albums"):
+            with self.subTest(route=route), self.assertRaisesRegex(ValueError, "Unknown Music route"):
+                shots.expand_keys([route])
+
     def test_portrait_uses_the_landscape_route_with_reversed_rocker(self):
         case = {"name": "music", "file": "music.png", "expected_title": "Music",
                 "keys": ["down", "play", "up"], "size": [320, 170]}
