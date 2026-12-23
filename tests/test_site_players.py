@@ -740,7 +740,7 @@ class PlayerPathTests(unittest.TestCase):
                 # Companion first, then a card per release track, then the player's own listing.
                 marks = ["companion-install-card", f'id="{target_id}-manual-download"', f'id="{target_id}-get-player"']
                 self.assertEqual([get.index(mark) for mark in marks], sorted(get.index(mark) for mark in marks))
-                self.assertIn("<h3>Install with the Companion app</h3>", get)
+                self.assertIn(f"<h3>Companion for {target['shortName']}</h3>", get)
                 self.assertIn('<h3 class="manual-install-title">Or copy the file over USB</h3>', get)
                 self.assertEqual(get.count("data-player-release-box="), len(player["tracks"]))
                 self.assertNotIn("Recommended", guide)
@@ -804,6 +804,7 @@ class PlayerPathTests(unittest.TestCase):
             with self.subTest(target=target_id):
                 get = install_guide(html, target_id)
                 self.assertNotIn("support arrives with Companion", get)
+                self.assertIn("<h3>Install with the Companion app</h3>", get)
                 # Then the button shows with the player's own 1.1 release.
                 self.assertRegex(get, rf'<a class="button companion-install-button" href="companion.html#get" data-release-cta="{target_id}" '
                                       r'data-release-cta-track="1\.1" data-release-when="available">')

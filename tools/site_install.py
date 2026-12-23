@@ -152,18 +152,20 @@ def companion_card(config, target_id, player, facts, offered):
     short = escape(target["shortName"])
     if offered >= tuple(map(int, track.split("."))):
         # The download shows with the player's release on that track.
-        get = (f'<a class="button companion-install-button" href="companion.html#get" data-release-cta="{_attr(target_id)}" '
-               f'data-release-cta-track="{_attr(track)}" data-release-when="available">Download Companion →</a>'
-               f'<span class="companion-install-systems">{COMPANION_SYSTEMS}</span>')
-        note = ""
+        shown = (f'data-release-cta="{_attr(target_id)}" data-release-cta-track="{_attr(track)}" '
+                 'data-release-when="available"')
+        get = (f'<a class="button companion-install-button" href="companion.html#get" {shown}>Download Companion →</a>'
+               f'<span class="companion-install-systems" {shown}>{COMPANION_SYSTEMS}</span>')
+        eyebrow, title, note = "Start here", "Install with the Companion app", ""
     else:
         # companion.html still offers a Companion that doesn't know this player, so it gets no download button.
         get = '<a class="button language-secondary" href="companion.html">See what Companion does →</a>'
+        eyebrow, title = "On your computer", f"Companion for {short}"
         note = f"<p>{short} support arrives with Companion {escape(track)}. Until then, install over USB.</p>"
     return f'''<article class="download-card download-card--featured companion-install-card">
     <div class="companion-install-copy">
-      <p class="eyebrow">Start here</p>
-      <h3>Install with the Companion app</h3>
+      <p class="eyebrow">{eyebrow}</p>
+      <h3>{title}</h3>
       <p>Plug in your {short} and follow the steps. Companion downloads the right firmware, checks it, and copies it to the player.</p>{note}
       <ul class="companion-install-list"><li>First install and every update</li><li>Albums, playlists, and mixtapes</li><li>Themes, fonts, and language packs</li></ul>
       <div class="download-actions">

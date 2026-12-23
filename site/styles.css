@@ -1354,6 +1354,7 @@ footer p { margin-top: 12px; max-width: 760px; }
 .companion-install-list li::before { content: "✓"; color: var(--mint); font-weight: 800; }
 .companion-install-card .download-actions { gap: 12px 18px; margin-top: 6px; }
 .companion-install-card .companion-install-button { min-height: 54px; padding: 14px 28px; font-size: 17px; }
+.companion-install-systems[hidden] { display: none; }
 .companion-install-systems { color: var(--muted); font-size: 14px; }
 .companion-install-shot { align-self: center; margin-right: -72px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); overflow: hidden; box-shadow: 0 24px 54px rgba(3, 2, 10, 0.7); }
 .companion-install-shot img { display: block; width: 100%; height: auto; }
