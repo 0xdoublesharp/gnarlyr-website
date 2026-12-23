@@ -35,6 +35,20 @@ def scanlines(png):
 
 
 class ScreenshotConfigTests(unittest.TestCase):
+    def test_theme_scenes_use_the_pack_that_1_1_players_install(self):
+        with tempfile.TemporaryDirectory() as directory:
+            example = Path(directory) / "example"
+            example.mkdir()
+            (example / "theme.json").write_text(json.dumps({"version": "1.0.0", "assets": [
+                {"slot": "home", "file": "home.png"}, {"slot": "cassette_label", "file": "label.png"}]}))
+            self.assertEqual(shots.current_edition(example, Path(directory) / "unused"), example)
+            (example / "motion.json").write_text(json.dumps({"version": "1.1.0", "assets": [
+                {"slot": "home", "file": "home-320x170.png"}]}))
+            folder = shots.current_edition(example, Path(directory) / "merged")
+            manifest = json.loads((folder / "theme.json").read_text())
+            self.assertEqual(manifest["version"], "1.1.0")
+            self.assertEqual([asset["file"] for asset in manifest["assets"]], ["home.png", "home-320x170.png"])
+
     def test_captures_use_the_selected_checkouts_simulator(self):
         self.assertEqual(shots.simulator_target(shots.FIRMWARE), "player_sim")
         with tempfile.TemporaryDirectory() as directory:

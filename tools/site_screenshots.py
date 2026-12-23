@@ -350,6 +350,19 @@ def saved_theme_id(path):
     return max(records)[1] if records else None
 
 
+def current_edition(example, folder):
+    """The theme's 1.1 pack sources, merged as tools/build_gallery_packs.mjs does, or its only pack's."""
+    motion = example / "motion.json"
+    if not motion.is_file():
+        return example
+    shutil.copytree(example, folder)
+    manifest, extra = (json.loads((example / name).read_text()) for name in ("theme.json", "motion.json"))
+    kept = [asset for asset in manifest["assets"] if asset["slot"] != "cassette_label"]
+    manifest.update(version=extra["version"], assets=kept + extra["assets"])
+    (folder / "theme.json").write_text(json.dumps(manifest))
+    return folder
+
+
 def render_case(case, context):
     work, env = context["work"], context["env"]
     if case.get("native_snapshot"):
@@ -370,6 +383,7 @@ def render_case(case, context):
         example = (examples / case["theme_example"]).resolve()
         if not example.is_relative_to(examples) or not (example / "theme.json").is_file():
             raise ValueError("Theme source example is unavailable")
+        example = current_edition(example, work / (case["name"] + "-example"))
         card = work / (case["name"] + "-card")
         shutil.copytree(context["card"], card)
         packs = card / IDENTITY["data_directory"] / "themes"

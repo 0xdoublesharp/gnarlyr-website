@@ -200,20 +200,23 @@ def _track_key(track):
 
 
 def theme_editions(config, slug, *builds):
-    """One edition per track, best first: [{track, url, sha256, label}] from (url, sha256, pack) builds."""
+    """One edition per track, best first: [{track, url, sha256, version, label}] from (url, sha256, pack) builds."""
     labelled = []
     for url, digest, pack in builds:
         if pack["frames"] not in (0, 16):
             raise SystemExit(f"Gallery theme {slug} needs all 16 power frames or none")
         animated = pack["frames"] == 16
-        since = THEME_EDITION_SINCE if animated or pack["panels"] > 1 else None
+        since = THEME_EDITION_SINCE if animated or pack["panels"] > 1 or pack.get("newer") else None
         labelled.append((url, digest, since, "Animated" if animated else "Classic"))
     editions = []
     for track in config["tracks"]:
         found = next(((url, digest, label) for url, digest, since, label in labelled
                       if since is None or _track_key(track) >= _track_key(since)), None)
         if found:
-            editions.append({"track": track, "url": found[0], "sha256": found[1], "label": found[2]})
+            # Pack URLs end in -<version>.gtheme.
+            version = re.search(r"-(\d+\.\d+\.\d+)\.gtheme$", found[0])
+            editions.append({"track": track, "url": found[0], "sha256": found[1],
+                             **({"version": version[1]} if version else {}), "label": found[2]})
     return editions
 
 
@@ -239,6 +242,34 @@ def _listed_players(slug):
     if set(extra) != {"players"}:
         raise SystemExit(f"{path} may only list players")
     return extra["players"]
+
+
+def build_packs(args):
+    try:
+        result = subprocess.run(["node", ROOT / "tools/build_gallery_packs.mjs", *args],
+                                check=True, stdout=subprocess.PIPE, timeout=TOOL_SECONDS)
+    except FileNotFoundError as error:
+        raise SystemExit("Install Node.js to build the gallery downloads") from error
+    except subprocess.TimeoutExpired as error:
+        raise SystemExit(f"Gallery download build timed out after {error.timeout} seconds") from error
+    except subprocess.CalledProcessError as error:
+        raise SystemExit(f"Gallery download build failed (exit {error.returncode})") from error
+    return json.loads(result.stdout)
+
+
+def previous_packs(files):
+    """Keep packs from earlier galleries: Companion 1.0 lists them, and saved themes are repaired from them."""
+    earlier = json.loads((ROOT / "tools/previous_packs.json").read_text())
+    wanted = {name.rsplit("-", 1)[0]: (name, digest) for name, digest in earlier["packs"].items()}
+    built = build_packs([f"--previous={earlier['revision']}:{slug}" for slug in wanted])
+    for slug, (name, digest) in wanted.items():
+        data = base64.b64decode(built[slug]["data"], validate=True)
+        actual = hashlib.sha256(data).hexdigest()
+        if actual != digest:
+            raise SystemExit(f"Earlier gallery pack {name} should be {digest}, not {actual}")
+        path = f"{GALLERY_PACK_DIRECTORY}{name}.gtheme"
+        if files.setdefault(path, data) != data:
+            raise SystemExit(f"{path} was already published with other content; raise the theme's version")
 
 
 def studio_packs(files, catalog):
@@ -269,18 +300,8 @@ def studio_packs(files, catalog):
         downloads[slug] = (path, digest, json.loads(motion) if motion else None)
     if not downloads and not external:
         return
-    try:
-        args = [f"--motion={slug}" if motion else slug for slug, (_, _, motion) in downloads.items()]
-        result = subprocess.run(["node", ROOT / "tools/build_gallery_packs.mjs", *args,
-                                 *(f"--optional={slug}" for slug in external)],
-                                check=True, stdout=subprocess.PIPE, timeout=TOOL_SECONDS)
-    except FileNotFoundError as error:
-        raise SystemExit("Install Node.js to build the gallery downloads") from error
-    except subprocess.TimeoutExpired as error:
-        raise SystemExit(f"Gallery download build timed out after {error.timeout} seconds") from error
-    except subprocess.CalledProcessError as error:
-        raise SystemExit(f"Gallery download build failed (exit {error.returncode})") from error
-    packs = json.loads(result.stdout)
+    packs = build_packs([*(f"--motion={slug}" if motion else slug for slug, (_, _, motion) in downloads.items()),
+                         *(f"--optional={slug}" for slug in external)])
     config = load_players_config(files["players-config.js"])
     screens = {}
 
@@ -1361,6 +1382,7 @@ def public_files(*, search=False, alpha_preview=False, captures=None):
     add_discovery_pages(files)
     add_site_chrome(files)
     studio_packs(files, catalog)
+    previous_packs(files)
     files["studio/fonts/inter_regular_16_core.bin"] = studio_base_font()
     if (SITE / "i18n/locales.json").is_file():
         spec = importlib.util.spec_from_file_location("site_locales", Path(__file__).with_name("site_locales.py"))

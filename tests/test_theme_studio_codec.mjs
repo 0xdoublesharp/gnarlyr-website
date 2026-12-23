@@ -387,7 +387,7 @@ test('browser encoder round-trips each v2 asset through the Python CLI', async (
     const original = readFileSync(reference);
     const decoded = decodeTheme(original);
     assert.equal(decoded.name, 'Pocket Scope');
-    assert.equal(decoded.assets.length, 9);
+    assert.equal(decoded.assets.length, 16);
     assert.deepEqual(encodeTheme(decoded).bytes, new Uint8Array(original));
     decoded.assets[0].pixels[0] ^= 0xffff;
     assert.notDeepEqual(encodeTheme(decoded).bytes, new Uint8Array(original));

@@ -197,19 +197,21 @@ function packEditions(theme) {
 }
 
 // The opened theme gets the bright button. Cards keep the same actions as quiet shortcuts.
+// Companion installs the edition that suits the connected player.
 function appendPackActions(parent, theme, detail = false) {
   const primary = detail ? 'button' : 'theme-card-shortcut';
   const secondary = detail ? 'button language-secondary' : 'theme-card-shortcut';
   const editions = packEditions(theme);
-  if (theme.motionUrl || editions.some(({ track }) => editionTrack() && track !== editionTrack())) {
-    editions.forEach(({ track, label, href }, index) => appendDownload(parent, theme, editionLabel(track, label, detail),
-      index ? secondary : primary, href));
-    return;
-  }
   append(parent, 'a', detail ? 'Install in Companion' : 'Install', {
     class: primary, href: 'gnarlyr://theme?' + new URLSearchParams({ id: theme.id }),
     'aria-label': `Install ${theme.name} in Companion`, 'data-theme-action': 'companion',
   });
+  if (theme.motionUrl || editions.some(({ track }) => editionTrack() && track !== editionTrack())) {
+    for (const { track, label, href } of editions) {
+      appendDownload(parent, theme, editionLabel(track, label, detail), secondary, href);
+    }
+    return;
+  }
   appendDownload(parent, theme, detail ? 'Download .gtheme ↓' : '↓', secondary);
 }
 
@@ -297,10 +299,7 @@ async function loadPreview() {
     ]).then(([model, renderer]) => {
       request.model = model;
       request.renderer = renderer;
-      // These two startup images are empty interface backdrops. Use the demo cover there.
-      if (!['desktop-98', 'pocket-scope'].includes(request.theme.id)) {
-        request.albumArt = renderer.selectAsset(model.assets, 'splash', 'landscape', 'medium');
-      }
+      request.albumArt = renderer.selectAsset(model.assets, 'splash', 'landscape', 'medium');
     }).finally(() => { request.pending = undefined; });
   }
   try {

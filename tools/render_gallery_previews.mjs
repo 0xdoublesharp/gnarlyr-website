@@ -107,9 +107,7 @@ export async function renderThemePreview(listing, firmwareDir) {
   );
   const { bytes } = encodeTheme({ ...manifest, assets });
   const model = decodeTheme(bytes);
-  const albumArt = ['desktop-98', 'pocket-scope'].includes(slug)
-    ? undefined
-    : selectAsset(model.assets, 'splash', 'landscape', 'medium', PREVIEW_DISPLAY);
+  const albumArt = selectAsset(model.assets, 'splash', 'landscape', 'medium', PREVIEW_DISPLAY);
   const frame = renderPlayer(model, {
     screen: 'home',
     orientation: 'landscape',

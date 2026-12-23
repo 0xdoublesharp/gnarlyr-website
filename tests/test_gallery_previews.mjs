@@ -103,11 +103,10 @@ test('render_gallery_previews.mjs --check passes on committed previews and expor
       cwd: repoRoot,
       env: { ...process.env, TMPDIR: work },
     });
-    assert.match(stdout, /Verified 16 gallery theme previews\./);
+    assert.match(stdout, /Verified 28 gallery theme previews\./);
     assert.equal(existsSync(join(outDir, 'gnaramp.png')), true);
     assert.equal(existsSync(join(outDir, 'dcc.png')), true);
-    // Legacy firmware captures under assets/screens/ are not touched or re-rendered.
-    assert.equal(existsSync(join(outDir, 'pocket-scope.png')), false);
+    assert.equal(existsSync(join(outDir, 'pocket-scope.png')), true);
   } finally {
     await rm(work, { recursive: true, force: true });
   }

@@ -71,8 +71,8 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         publisher.bind_release_labels(files)
         for name in ("install.html", "players.html", "hardware.html"):
             self.assertIn(f"{tag} Stable".encode(), files[name])
+        self.assertIn(f"/download/{tag}/".encode(), files["install.html"])
         for name in ("install.html", "themes.html"):
-            self.assertIn(f"/download/{tag}/".encode(), files[name])
             self.assertNotIn(f'data-preview-tag="{tag}"'.encode(), files[name])
         for name in ("changelog.html", "themes-catalog.json"):
             self.assertEqual(public[name], files[name], name)
@@ -583,23 +583,18 @@ class StudioPublicationTests(unittest.TestCase):
         self.assertIn(b'src="/studio/gallery.js?v=' + version + b'"', files['themes.html'])
 
     def test_gallery_packs_ship_with_their_catalog_digest_and_remix_sources(self):
-        items = ("gnaramp", "orbital-holiday", "poly-drift", "dead-channel", "prism-drive", "parallax-coast",
-                 "bathysignal", "webring-fm", "ghost-cartridge", "rental-planet", "owl-really")
         files = publisher.public_files()
         catalog = {theme["id"]: theme for theme in json.loads(files["themes-catalog.json"])["themes"]}
         screens = json.loads(files["studio/theme-compatibility.json"])
         # Released Companion builds reject unknown catalog fields; compatibility stays in the sidecar.
         self.assertEqual(json.loads(files["themes-catalog.json"]), json.loads((publisher.SITE / "themes-catalog.json").read_text()))
-        vice = catalog["vice-86"]
-        if json.loads(files[vice["source"]])["version"] == vice["version"]:
-            self.assertEqual(screens[vice["sha256"]], {
-                "screens": ["480x222"], "players": ["echo"],
-                # A classic pack loads on every track; MINI and DAP Neo, on 1.1 only, get it too.
-                "editions": [{"track": track, "url": vice["downloadUrl"], "sha256": vice["sha256"], "label": "Classic"}
-                             for track in ("1.0", "1.1")],
-            })
-        else:  # The listing follows the published release until the next one ships the newer pack.
-            self.assertNotIn(vice["sha256"], screens)
+        # A theme without motion additions offers its classic pack on every track.
+        dcc = catalog["dcc"]
+        self.assertEqual(screens[dcc["sha256"]], {
+            "screens": [], "players": ["echo", "echo-mini", "fosi-neo"],
+            "editions": [{"track": track, "url": dcc["downloadUrl"], "sha256": dcc["sha256"],
+                          "version": dcc["version"], "label": "Classic"} for track in ("1.0", "1.1")],
+        })
         classic = catalog["gnaramp"]
         editions = screens[classic["sha256"]]
         self.assertEqual(editions["screens"], ["320x170", "320x240", "480x222"])
@@ -607,16 +602,22 @@ class StudioPublicationTests(unittest.TestCase):
         motion = json.loads(files["studio/examples/gnaramp/motion.json"])
         self.assertEqual(editions["motion"], f"gnaramp-{motion['version']}.gtheme")
         self.assertEqual(editions["editions"], [
-            {"track": "1.0", "url": classic["downloadUrl"], "sha256": classic["sha256"], "label": "Classic"},
+            {"track": "1.0", "url": classic["downloadUrl"], "sha256": classic["sha256"],
+             "version": classic["version"], "label": "Classic"},
             {"track": "1.1", "url": publisher.GALLERY_PACK_ORIGIN + "studio/packs/" + editions["motion"],
-             "sha256": motion["sha256"], "label": "Animated"},
+             "sha256": motion["sha256"], "version": motion["version"], "label": "Animated"},
         ])
+        for slug, listing in catalog.items():
+            if slug != "dcc":
+                with self.subTest(theme=slug):
+                    self.assertEqual(screens[listing["sha256"]]["players"], ["echo", "echo-mini", "fosi-neo"])
+                    self.assertEqual([item["label"] for item in screens[listing["sha256"]]["editions"]], ["Classic", "Animated"])
         animated = files["studio/packs/" + editions["motion"]]
         self.assertEqual(hashlib.sha256(animated).hexdigest(), motion["sha256"])
         self.assertEqual(animated[20:36], UUID(classic["uuid"]).bytes)
         for entry in motion["assets"]:
             self.assertIn("studio/examples/gnaramp/" + entry["file"], files)
-        for slug in items:
+        for slug in catalog:
             with self.subTest(theme=slug):
                 listing = catalog[slug]
                 url = urlsplit(listing["downloadUrl"])
@@ -644,6 +645,9 @@ class StudioPublicationTests(unittest.TestCase):
         # A panel per player, without power frames, still needs 1.1.
         panels = ("panels-url", "c" * 64, {"frames": 0, "panels": 2})
         self.assertEqual([item["track"] for item in publisher.theme_editions(config, "x", panels)], ["1.1", "1.2"])
+        # So does one panel that only a 1.1 player has.
+        panel = ("panel-url", "e" * 64, {"frames": 0, "panels": 1, "newer": True})
+        self.assertEqual([item["track"] for item in publisher.theme_editions(config, "x", panel)], ["1.1", "1.2"])
         with self.assertRaisesRegex(SystemExit, "all 16 power frames or none"):
             publisher.theme_editions(config, "x", ("url", "d" * 64, {"frames": 8, "panels": 1}))
         self.assertEqual(publisher.theme_players(config, ["480x222"]), ["wide"])
@@ -651,6 +655,15 @@ class StudioPublicationTests(unittest.TestCase):
         self.assertEqual(publisher.theme_players(config, ["480x222"], ["small"]), ["small"])
         with self.assertRaisesRegex(SystemExit, "players-config.js"):
             publisher.theme_players(config, ["480x222"], ["tiny"])
+
+    def test_packs_from_earlier_galleries_stay_published(self):
+        files = {}
+        publisher.previous_packs(files)
+        earlier = json.loads((publisher.ROOT / "tools/previous_packs.json").read_text())["packs"]
+        self.assertEqual({f"studio/packs/{name}.gtheme": digest for name, digest in earlier.items()},
+                         {path: hashlib.sha256(data).hexdigest() for path, data in files.items()})
+        with self.assertRaisesRegex(SystemExit, "raise the theme's version"):
+            publisher.previous_packs({next(iter(files)): b"other"})
 
     def test_vice_86_preset_uses_the_firmware_example_and_its_artwork(self):
         with mock.patch.object(sys, "path", [str(publisher.ROOT / "tools"), *sys.path]):
