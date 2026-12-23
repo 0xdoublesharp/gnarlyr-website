@@ -2235,7 +2235,7 @@ html:has(.theme-preview[open]) { overflow: hidden; }
   .theme-player-support { grid-template-columns: 1fr; gap: 0; }
   .theme-player-support dd + dt { margin-top: 8px; }
 }
-.theme-preview-cover { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
+.theme-preview-cover { display: block; width: 100%; margin-top: 14px; height: auto; border-radius: var(--radius-sm); }
 .theme-preview-controls { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 18px 0 22px; }
 .theme-preview-controls > div { flex: 1 1 120px; min-width: 0; }
 .theme-preview-controls label { display: block; color: var(--muted); font-size: 13px; }
