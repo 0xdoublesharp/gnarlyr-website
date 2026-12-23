@@ -122,6 +122,36 @@ function swatchRegions(hex) {
     (hue - start + overlap + 360) % 360 <= end - start + 2 * overlap).map(([name]) => name);
 }
 
+function contrast(a, b) {
+  const [low, high] = [a, b].map((hex) => {
+    const [r, g, blue] = hex.slice(1).match(/../gu).map((part) => {
+      const value = Number.parseInt(part, 16) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * blue;
+  }).sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
+}
+
+const saturation = (hex) => {
+  const parts = hex.slice(1).match(/../gu).map((part) => Number.parseInt(part, 16));
+  return Math.max(...parts) - Math.min(...parts);
+};
+
+// A gallery card in the theme's own colors. The first swatch is the theme's background, and the ink and
+// accent are picked from the others so that both stay readable on it.
+export function cardColors([background, ...others]) {
+  if (!background) return undefined;
+  const readable = others.filter((color) => contrast(background, color) >= 4.5);
+  const strongest = (colors) => colors.sort((a, b) => contrast(background, b) - contrast(background, a))[0];
+  // The least colorful of the clearly readable swatches reads as body text.
+  const ink = readable.filter((color) => contrast(background, color) >= 7)
+    .sort((a, b) => saturation(a) - saturation(b))[0] ?? strongest([...readable, '#000000', '#ffffff']);
+  const accent = readable.filter((color) => color !== ink)
+    .sort((a, b) => saturation(b) - saturation(a))[0] ?? ink;
+  return { background, ink, accent };
+}
+
 export function paletteRegions(swatches) {
   return new Set(swatches.flatMap(swatchRegions));
 }

@@ -57,6 +57,24 @@ test('Palette size sorting keeps every role while color browsing groups the swat
   assert.deepEqual(paletteRegions([]), new Set());
 });
 
+test('gallery cards use readable colors from every listed theme', async () => {
+  const { cardColors } = await import(new URL('gallery-filters.js', studio));
+  const { themes } = JSON.parse(readFileSync(new URL('../themes-catalog.json', studio), 'utf8'));
+  const luminance = (hex) => hex.slice(1).match(/../gu).map((part) => Number.parseInt(part, 16) / 255)
+    .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+  const contrast = (a, b) => {
+    const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+    return (high + 0.05) / (low + 0.05);
+  };
+  for (const { id, swatches } of [...themes, { id: 'flat', swatches: ['#777777', '#787878'] }]) {
+    const { background, ink, accent } = cardColors(swatches);
+    assert.equal(background, swatches[0]);
+    for (const color of [ink, accent]) assert.ok(contrast(background, color) >= 4.5, `${id}: ${color} on ${background}`);
+  }
+  assert.equal(cardColors([]), undefined);
+});
+
 test('Gallery range counts respect text, tag, category and player filters and count each theme once', async () => {
   const { galleryResults, paletteRegions } = await import(new URL('gallery-filters.js', studio));
   const sample = { categoryIds: ['arcade'], tags: ['Neon'], keywords: 'arcade racer', screens: ['480x222'] };

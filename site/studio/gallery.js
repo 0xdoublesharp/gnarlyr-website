@@ -1,5 +1,5 @@
 import { fetchCatalog, fetchManifest, fetchThemeSource, filterDeployedThemes } from './catalog.js';
-import { categories, colorRegions, galleryResults, listingDetails, paletteColors, paletteRegions,
+import { cardColors, categories, colorRegions, galleryResults, listingDetails, paletteColors, paletteRegions,
   players, playerSupport, sortThemes, trackEditions } from './gallery-filters.js';
 import { decodeTheme, encodeTheme } from './gtheme-codec.js';
 import { themeDeepLink } from './theme-link.js';
@@ -196,18 +196,21 @@ function packEditions(theme) {
     .filter(({ href }) => href);
 }
 
+// The opened theme gets the bright button. Cards keep the same actions as quiet shortcuts.
 function appendPackActions(parent, theme, detail = false) {
+  const primary = detail ? 'button' : 'theme-card-shortcut';
+  const secondary = detail ? 'button language-secondary' : 'theme-card-shortcut';
   const editions = packEditions(theme);
   if (theme.motionUrl || editions.some(({ track }) => editionTrack() && track !== editionTrack())) {
     editions.forEach(({ track, label, href }, index) => appendDownload(parent, theme, editionLabel(track, label, detail),
-      index ? 'button language-secondary' : 'button', href));
+      index ? secondary : primary, href));
     return;
   }
   append(parent, 'a', detail ? 'Install in Companion' : 'Install', {
-    class: 'button', href: 'gnarlyr://theme?' + new URLSearchParams({ id: theme.id }),
+    class: primary, href: 'gnarlyr://theme?' + new URLSearchParams({ id: theme.id }),
     'aria-label': `Install ${theme.name} in Companion`, 'data-theme-action': 'companion',
   });
-  appendDownload(parent, theme, detail ? 'Download .gtheme ↓' : 'Download', 'button language-secondary');
+  appendDownload(parent, theme, detail ? 'Download .gtheme ↓' : '↓', secondary);
 }
 
 function appendRemix(parent, theme) {
@@ -390,7 +393,9 @@ function renderCard(theme, themes, creator, screens, listed) {
   const colors = Array.isArray(theme.swatches)
     ? theme.swatches.filter((color) => typeof color === 'string' && /^#[\da-f]{6}$/iu.test(color)).slice(0, 5)
     : [];
-  if (colors.length) {
+  const look = cardColors(colors);
+  if (look) {
+    for (const [name, color] of Object.entries(look)) card.style.setProperty('--card-' + name, color);
     const row = append(body, 'span', '', { class: 'theme-swatch-row', role: 'img', 'aria-label': `Palette colors ${colors.join(', ')}` });
     for (const color of colors) {
       append(row, 'span', '', { class: 'theme-swatch-chip', title: color }).style.backgroundColor = color;
@@ -401,16 +406,17 @@ function renderCard(theme, themes, creator, screens, listed) {
   const tagline = typeof theme.tagline === 'string' ? theme.tagline.trim() : '';
   append(body, 'h3', theme.name);
   append(body, 'p', tagline || details.tags.join(' · ') || `By @${theme.creator}`);
-  const open = append(body, 'button', 'Preview & details', {
+  const footer = append(card, 'div', '', { class: 'theme-card-footer' });
+  const open = append(footer, 'button', 'Open theme', {
     type: 'button', class: 'theme-cover-open', 'aria-haspopup': 'dialog',
-    'aria-label': `Preview & details for ${theme.name}`, 'data-theme-action': 'details',
+    'aria-label': `Open theme: ${theme.name}`, 'data-theme-action': 'details',
   });
   open.addEventListener('click', () => openPreview(theme, creator, themes.get(theme.remixedFrom), example, screens, listed));
   let actions;
   if (theme.downloadUrl) {
-    actions = append(card, 'div', '', { class: 'theme-card-actions' });
+    actions = append(footer, 'div', '', { class: 'theme-card-actions' });
     appendPackActions(actions, theme);
-  } else if (theme.manifestUrl) appendRemix(card, theme);
+  } else if (theme.manifestUrl) appendRemix(footer, theme);
   let source;
   function loadManifest() {
     return source ??= (theme.manifestUrl ? fetchManifest(theme).catch(() => undefined) : Promise.resolve());

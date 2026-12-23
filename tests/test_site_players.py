@@ -740,13 +740,13 @@ class PlayerPathTests(unittest.TestCase):
                 # Companion first, then a card per release track, then the player's own listing.
                 marks = ["companion-install-card", f'id="{target_id}-manual-download"', f'id="{target_id}-get-player"']
                 self.assertEqual([get.index(mark) for mark in marks], sorted(get.index(mark) for mark in marks))
-                self.assertIn("<h3>Easiest: update with Companion</h3>", get)
-                self.assertIn("Use USB for the first install.", get)
+                self.assertIn("<h3>Install with the Companion app</h3>", get)
+                self.assertIn('<h3 class="manual-install-title">Or copy the file over USB</h3>', get)
                 self.assertEqual(get.count("data-player-release-box="), len(player["tracks"]))
                 self.assertNotIn("Recommended", guide)
                 # companion.html offers Companion 1.0, which doesn't know these players: no download button.
                 self.assertNotIn('href="/companion.html#get"', get)
-                self.assertIn("<p>Companion 1.1 isn’t released yet. Until then, update over USB.</p>", get)
+                self.assertIn("support arrives with Companion 1.1. Until then, install over USB.</p>", get)
                 shop = re.search(r'<a [^>]*data-shop-for="([^"]+)" href="([^"]+)"[^>]*aria-describedby="([^"]+)"', get)
                 self.assertEqual(shop.group(1, 2), (player["shop"]["target"], player["shop"]["url"]))
                 self.assertIn(f'<p class="affiliate-disclosure" id="{shop[3]}">', get[shop.end():])
@@ -803,16 +803,16 @@ class PlayerPathTests(unittest.TestCase):
         for target_id in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             with self.subTest(target=target_id):
                 get = install_guide(html, target_id)
-                self.assertNotIn("isn’t released yet", get)
+                self.assertNotIn("support arrives with Companion", get)
                 # Then the button shows with the player's own 1.1 release.
-                self.assertRegex(get, rf'<a class="button language-secondary" href="companion.html#get" data-release-cta="{target_id}" '
+                self.assertRegex(get, rf'<a class="button companion-install-button" href="companion.html#get" data-release-cta="{target_id}" '
                                       r'data-release-cta-track="1\.1" data-release-when="available">')
         with self.assertRaisesRegex(ValueError, "one Companion release"):
             site_install.fill(source, config, later + companion)
         preview = site_install.fill(source, config, companion, publish_site.PREVIEW_COMPANION)
         for target_id in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             with self.subTest(preview=target_id):
-                self.assertNotIn("isn’t released yet", install_guide(preview, target_id))
+                self.assertNotIn("support arrives with Companion", install_guide(preview, target_id))
 
     def test_install_guides_name_only_their_own_players_files(self):
         config = publish_site.load_players_config(self.files["players-config.js"])

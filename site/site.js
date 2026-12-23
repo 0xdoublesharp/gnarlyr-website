@@ -2591,6 +2591,18 @@
       const lines = code.querySelectorAll('.cmd, .cmd-ps');
       return lines.length ? Array.from(lines, (line) => line.textContent).join('\n') : code.textContent;
     }
+    // Companion downloads: the visitor's own system comes first, as the main button.
+    const systemDownloads = [...document.querySelectorAll('[data-companion-os]')];
+    if (systemDownloads.length) {
+      const visitorOs = /Android|iPhone|iPad/.test(navigator.userAgent) ? null
+        : [['Mac', 'mac'], ['Win', 'windows'], ['Linux', 'linux']].find(([name]) => navigator.userAgent.includes(name))?.[1];
+      const ownDownload = systemDownloads.find((link) => link.dataset.companionOs === visitorOs);
+      if (ownDownload) {
+        systemDownloads.forEach((link) => link.classList.toggle('language-secondary', link !== ownDownload));
+        ownDownload.parentElement.prepend(ownDownload);
+      }
+    }
+
     document.querySelectorAll('[data-copy]').forEach((button) => {
       let resetTimer;
       let pointerType = '';

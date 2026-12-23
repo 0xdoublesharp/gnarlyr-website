@@ -101,6 +101,9 @@ FACTS = {
 }
 
 
+COMPANION_SYSTEMS = "Free for Windows, macOS, and Linux"
+
+
 def _attr(value):
     return escape(value, quote=True)
 
@@ -140,30 +143,35 @@ def companion_offered(companion_html):
 
 
 def companion_card(config, target_id, player, facts, offered):
-    """Companion's part: updates, music, themes and language packs once the firmware runs. Its first
-    install and return to stock are for ECHO only, so this guide installs over USB."""
+    """The guide's main call to action: Companion installs the firmware from stock, updates it, and
+    manages music, themes and language packs. Copying the file over USB follows as the other way."""
     target = config["targets"][target_id]
     track = facts["companion"]
     if track not in player["tracks"]:
         raise ValueError(f"{target['shortName']}: Companion support names track {track}, which the player lacks")
     short = escape(target["shortName"])
-    note = ""
     if offered >= tuple(map(int, track.split("."))):
         # The download shows with the player's release on that track.
-        get = (f'<a class="button language-secondary" href="companion.html#get" data-release-cta="{_attr(target_id)}" '
-               f'data-release-cta-track="{_attr(track)}" data-release-when="available">Get {BRAND} Companion →</a>')
+        get = (f'<a class="button companion-install-button" href="companion.html#get" data-release-cta="{_attr(target_id)}" '
+               f'data-release-cta-track="{_attr(track)}" data-release-when="available">Download Companion →</a>'
+               f'<span class="companion-install-systems">{COMPANION_SYSTEMS}</span>')
+        note = ""
     else:
         # companion.html still offers a Companion that doesn't know this player, so it gets no download button.
-        get = ""
-        note = f"<p>Companion {escape(track)} isn’t released yet. Until then, update over USB.</p>"
+        get = '<a class="button language-secondary" href="companion.html">See what Companion does →</a>'
+        note = f"<p>{short} support arrives with Companion {escape(track)}. Until then, install over USB.</p>"
     return f'''<article class="download-card download-card--featured companion-install-card">
-    <h3>Easiest: update with Companion</h3>
-    <p>Once {BRAND} is running, Companion {escape(track)} downloads and checks {short} updates and copies them to the player. It also manages music, themes, and language packs. Use USB for the first install.</p>{note}
-    <div class="download-actions">
-      {get}
-      <a class="text-link" href="#{_attr(target_id)}-manual-download" data-cta="manual">Choose a version for USB ↓</a>
-      <a class="text-link" href="#{_attr(target_id)}-get-player" data-cta="shop">{need(player)} ↓</a>
+    <div class="companion-install-copy">
+      <p class="eyebrow">Start here</p>
+      <h3>Install with the Companion app</h3>
+      <p>Plug in your {short} and follow the steps. Companion downloads the right firmware, checks it, and copies it to the player.</p>{note}
+      <ul class="companion-install-list"><li>First install and every update</li><li>Albums, playlists, and mixtapes</li><li>Themes, fonts, and language packs</li></ul>
+      <div class="download-actions">
+        {get}
+      </div>
     </div>
+    <a class="companion-install-shot" href="companion.html" tabindex="-1" aria-hidden="true"><img src="assets/companion/library-dark.png" width="1280" height="900" loading="lazy" decoding="async" alt=""></a>
+    <p class="companion-install-other"><a class="text-link" href="#{_attr(target_id)}-manual-download" data-cta="manual">Copy the file over USB instead ↓</a> <a class="text-link" href="#{_attr(target_id)}-get-player" data-cta="shop">{need(player)} ↓</a></p>
   </article>'''
 
 
@@ -268,8 +276,9 @@ def guide(config, target_id, offered):
 <div>
 <section class="doc-section" id="{key}-get" aria-labelledby="{key}-title">
   <h2 id="{key}-title">Firmware for {short}</h2>
-  <p class="intro">{facts["intro"]}</p>
   {companion_card(config, target_id, player, facts, offered)}
+  <h3 class="manual-install-title">Or copy the file over USB</h3>
+  <p class="intro">{facts["intro"]}</p>
   <div class="{grid}">
     <article class="download-card release-card" id="{key}-manual-download" data-player-release-box="{key}" data-release-mode="card"></article>
     <article class="download-card release-preview-card" data-player-preview-box="{key}" hidden></article>
