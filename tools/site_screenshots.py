@@ -1,6 +1,7 @@
 """Render the website's firmware screenshots without connecting to a player."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import functools
 import hashlib
 import json
 import os
@@ -26,6 +27,7 @@ DEFAULT_CONFIG = ROOT / "tools/site_screenshots.json"
 # Wheel boards also take cw and ccw, one click each. up+cw turns the wheel with Vol- held.
 KEY = re.compile(r"(?:(?:(?:play|menu)\+)?(?:up|down|play|menu|back|power)(?::(?:long|held))?|(?:up\+)?c?cw)\Z")
 REPEATED_KEY = re.compile(r"(.+)\*([0-9]{1,2})\Z")
+MUSIC_KEY = re.compile(r"(down|cw)@(?:([a-z-]+)>)?([a-z-]+)\Z")
 NATIVE_TESTS = ("test_usb_screen", "test_usb_dac_looks")
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 ANIMATION_FRAME_STEP = 5
@@ -39,12 +41,36 @@ def bounded(value, minimum, maximum, label):
     return value
 
 
+@functools.cache
+def music_rows():
+    """Music's rows in the firmware's default order. The demo library has audiobooks but no podcasts."""
+    items = re.search(r"APP_MUSIC_ITEMS\[MUSIC_MENU_ITEM_COUNT\] = \{(.*?)\n\};",
+                      (FIRMWARE / "firmware/src/app/app_screens.c").read_text(), re.S)
+    order = re.search(r"\.music_order = \{([0-9, ]+)\}", (FIRMWARE / "firmware/src/settings/settings.c").read_text())
+    if items is None or order is None:
+        raise ValueError("The firmware's default Music order is unknown")
+    names = [name.lower().replace("_", "-") for name in re.findall(r"\{STR_(\w+),", items[1])]
+    listed = [names[int(item)] for item in order[1].split(",")]
+    return {name: row for row, name in enumerate(name for name in listed if name != "podcasts")}
+
+
+def music_presses(match):
+    key, start, target = match.groups()
+    rows = music_rows()
+    if not {start or target, target} <= rows.keys() or rows[target] < rows.get(start, 0):
+        raise ValueError(f"Unknown Music route: {match[0]}")
+    return [key] * (rows[target] - rows.get(start, 0))
+
+
 def expand_keys(keys):
-    """Spell out repeats, so "down*3" is three presses."""
+    """Spell out repeats, so "down*3" is three presses, and "down@genres" as far as Genres in Music."""
     if not isinstance(keys, list):
         return keys
     expanded = []
     for key in keys:
+        if isinstance(key, str) and (music := MUSIC_KEY.fullmatch(key)):
+            expanded += music_presses(music)
+            continue
         repeat = REPEATED_KEY.fullmatch(key) if isinstance(key, str) else None
         expanded += [repeat[1]] * int(repeat[2]) if repeat else [key]
     return expanded
