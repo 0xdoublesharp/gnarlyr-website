@@ -1159,7 +1159,7 @@ class ReleaseTrackTests(unittest.TestCase):
         # Theme pack versions, which are independent of the firmware.
         re.compile(r"""\bversion["']?:\s*["']1\.0\.0["']"""),
         # Companion's own release, which players-config.js does not describe.
-        re.compile(r'<p class="eyebrow">v1\.0\.1 Stable</p><h3>Windows'),
+        re.compile(r'<p class="eyebrow">v1\.0\.2 Stable</p><h3>Windows'),
         # Firmware releases that published language packs, before GitHub hydration adds later ones.
         re.compile(r'new Set\(\["v1\.0\.0", "v1\.0\.1", stable\.tag\]\)'),
         re.compile(r'compareSemver\(tag, "v1\.0\.0"\)'),

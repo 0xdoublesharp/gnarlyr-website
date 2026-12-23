@@ -79,7 +79,7 @@ class PlayerRoutePublicationTests(unittest.TestCase):
 
     def test_upcoming_notes_keep_published_history_and_have_no_downloads(self):
         page = (publisher.SITE / "changelog.html").read_text()
-        for entry in ("firmware-1-1-0-alpha", "companion-1-0-2"):
+        for entry in ("firmware-1-1-0-alpha", "companion-1-1-0-alpha"):
             self.assertIn(f'href="#{entry}"', page)
             section = page.split(f'id="{entry}"', 1)[1].split("</section>", 1)[0]
             self.assertIn(">Upcoming</span>", section)
