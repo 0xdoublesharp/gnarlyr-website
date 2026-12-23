@@ -43,7 +43,7 @@ PUBLIC_FILES = (
     "styles.css", "players-config.js", "site.js", "analytics.js", "favicon.svg", "robots.txt", "sitemap.xml",
     "themes.html", "languages.html", "fonts.html", "language-catalog.js", "language-catalog-stable.js", "language-packs.js",
     "language-releases.js",
-    "comparison.html", "comparison.js", "studio.html", "themes-catalog.json", "brand.html", "changelog.html",
+    "comparison.html", "comparison.js", "studio.html", "themes-catalog.json", "discover-catalog.json", "brand.html", "changelog.html",
     "studio/art-codec.js", "studio/art-resample.js", "studio/asset-io.js", "studio/audio.js", "studio/builtins.js", "studio/catalog.js",
     "studio/player-font.js", "studio/player-renderer.js", "studio/gallery-filters.js", "studio/gallery.js", "studio/gtheme-codec.js",
     "studio/palette.js", "studio/png.js", "studio/studio.css", "studio/studio.js", "studio/theme-link.js",

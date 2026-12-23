@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "tapes": [
+    {
+      "id": "netlabel-ambient-c60",
+      "name": "Late-Night Netlabel Ambient",
+      "curator": "Gnarlyr Tape Club",
+      "tagline": "Creative Commons ambient, tape loops, and drift from the Internet Archive Netlabels collection.",
+      "sideMinutes": 30,
+      "genres": [
+        "Ambient",
+        "Electronic",
+        "Drone"
+      ],
+      "license": {
+        "kind": "cc-by",
+        "label": "Creative Commons",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "themeLink": "gnarlyr://theme?p=v2.1863.ff9a.f58a.3e55",
+      "browseSource": "archive",
+      "browseQuery": "ambient",
+      "browseGenre": "ambient",
+      "tracks": []
+    },
+    {
+      "id": "indie-lofi-campus-c60",
+      "name": "Campus Indie & Lo-Fi",
+      "curator": "Gnarlyr Tape Club",
+      "tagline": "DIY indie rock, bedroom pop, and fuzzy college-radio gems available under open Creative Commons licenses.",
+      "sideMinutes": 30,
+      "genres": [
+        "Indie",
+        "Lo-Fi",
+        "Shoegaze"
+      ],
+      "license": {
+        "kind": "cc-by",
+        "label": "Creative Commons",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "themeLink": "gnarlyr://theme?p=v2.21a4.ffbb.fe05.8791",
+      "browseSource": "archive",
+      "browseQuery": "indie",
+      "browseGenre": "indie",
+      "tracks": []
+    },
+    {
+      "id": "underground-synth-c90",
+      "name": "Underground Synth & Beats",
+      "curator": "Gnarlyr Tape Club",
+      "tagline": "Rising underground electronic, synthwave, and beatmakers surfaced fresh from the Audius underground feed.",
+      "sideMinutes": 45,
+      "genres": [
+        "Electronic",
+        "Synthwave",
+        "Beats"
+      ],
+      "license": {
+        "kind": "artist-free",
+        "label": "Artist Stream & Free Downloads"
+      },
+      "themeLink": "gnarlyr://theme?p=v2.10a5.ef7f.65ff.b9df",
+      "browseSource": "audius",
+      "browseGenre": "Electronic",
+      "tracks": []
+    },
+    {
+      "id": "public-domain-jazz-c60",
+      "name": "Open Archive Jazz & Instrumental",
+      "curator": "Gnarlyr Tape Club",
+      "tagline": "Downloadable Creative Commons and open-archive jazz, downtempo, and instrumental recordings.",
+      "sideMinutes": 30,
+      "genres": [
+        "Jazz",
+        "Instrumental",
+        "Downtempo"
+      ],
+      "license": {
+        "kind": "cc-by",
+        "label": "Creative Commons",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "browseSource": "archive",
+      "browseQuery": "jazz",
+      "browseGenre": "jazz",
+      "tracks": []
+    }
+  ]
+}
