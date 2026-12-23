@@ -37,7 +37,7 @@
   const alphaCodecs = {
     qoa: 'Mono and stereo files with a declared sample count and a fixed sample rate.',
     m3u: 'Export plain mixes as M3U8 from a single drive.',
-    cue: 'FLAC, WAV, MP3, or APE.',
+    cue: 'FLAC, WAV, MP3, APE, or WavPack.',
     'he-aac': 'HE-AACv1 plays its AAC-LC core. No HE-AACv2 or xHE-AAC.',
   };
   const priceOf = player => table.querySelector(`#player-price-row [data-player="${player}"] summary`)?.textContent;
@@ -72,7 +72,7 @@
         views: alphaViews('echo-mini', '320 × 170', 'Cassette'),
         eq: ['stereo width', 'Import AutoEQ or Equalizer APO curves and save eight presets. The MINI uses software EQ for local playback. USB DAC mode bypasses it.', 'docs.html#sound', 'ECHO MINI sound settings'],
         price: [priceOf('mini') || '512 MB or 8 GB', 'The Amazon listing is for the 8 GB MINI. Choose a build to match the internal storage.', 'players.html#echo-mini', 'Choose your MINI'],
-        formats: ['DSD64 as PCM · QOA', 'Uncompressed DSD64 plays as 88.2 kHz PCM on the ECHO MINI. QOA files play too.', 'docs.html#music', 'Player guide'],
+        formats: ['DSD64 as PCM · WavPack · QOA', 'Uncompressed DSD64 plays as 88.2 kHz PCM on the ECHO MINI. WavPack and QOA files play too.', 'docs.html#music', 'Player guide'],
         install: ['choose 512 MB or 8 GB', 'Match the first-install image to the internal storage, then copy it to the ECHO MINI drive and eject.', 'install.html#choose-player', 'Select your MINI edition'],
         restore: ['512 MB file restore · 8 GB recovery tools', 'The 512 MB model can restore FiiO firmware by USB file copy. The 8 GB model needs separate recovery tools or FiiO support.', 'recovery.html#choose-player', 'ECHO MINI recovery guide', 3],
         battery: ['', 'Check the estimated time left and choose Charge & play to listen while the ECHO MINI charges over USB.', 'docs.html#power', 'ECHO MINI power settings'],
@@ -92,7 +92,7 @@
         views: alphaViews('fosi-neo', '320 × 240', 'Reel-to-reel'),
         eq: ['hardware EQ · stereo width', 'Import AutoEQ or Equalizer APO curves and save eight presets. The CS43198 can apply compatible curves of up to three filters through 176.4 kHz. Other local PCM curves use software EQ.', 'docs.html#sound', 'DAP Neo sound settings'],
         price: [priceOf('fosi') || 'DAP Neo', 'Ships with Fosi firmware. Gnarlyr installs separately and is free.', 'install.html#fosi-neo', 'Check compatibility'],
-        formats: ['DSD64 via DoP64 · QOA', 'DSD64 can play as DoP64 through the 3.5 mm output with processing bypassed. QOA files play too.', 'docs.html#music', 'Player guide'],
+        formats: ['DSD64 via DoP64 · WavPack · QOA', 'DSD64 can play as DoP64 through the 3.5 mm output with processing bypassed. WavPack and QOA files play too.', 'docs.html#music', 'Player guide'],
         install: ['', neoInstall, 'install.html#fosi-neo', 'DAP Neo install guide'],
         restore: ['Stock DP3_V162.IMG copy', 'On a working DAP Neo, copy Fosi’s stock image to internal storage and eject. If the internal drive doesn’t open, contact Fosi Audio support.', 'recovery.html#fosi-neo', 'DAP Neo recovery guide', 2],
         'usb-dac': [dacWithCharging, 'Choose level bars, VU meters, a spectrum, Audio Scope or a quiet black screen. The single CS43198 applies compatible hardware EQ to PCM up to 176.4 kHz. Tap Center to send play/pause, hold Center for settings, and use the side Vol± keys for volume. Choose how the battery charges during USB audio.', 'docs.html#usb-dac-audio', 'DAP Neo USB audio guide'],
@@ -111,7 +111,7 @@
           ...alphaSpecs,
           views: alphaViews('echo', '480 × 222', 'Cassette'),
           eq: ['hardware EQ · stereo width', 'Use the ECHO’s hardware EQ for compatible curves or adjust stereo width in software.', 'docs.html#sound', 'ECHO sound settings'],
-          formats: ['DSD64 via DoP64 · QOA', 'Play QOA files or send DSD64 over PCM to the wired DACs.', 'docs.html#music', 'Player guide'],
+          formats: ['DSD64 via DoP64 · WavPack · QOA', 'Play WavPack and QOA files, or send DSD64 over PCM to the wired DACs.', 'docs.html#music', 'Player guide'],
           controls: ['8 tap/hold mappings · jumps & preview seek · configurable button combinations · inline remote', 'Remap individual buttons and combinations, or use a compatible inline remote. Buttons can also wake the screen.', 'docs.html', 'ECHO player guide'],
           'usb-dac': [dacWithCharging, 'Choose level bars, VU meters, a spectrum, Audio Scope or a quiet black screen. Compatible hardware EQ applies to PCM up to 176.4 kHz. Play sends play/pause to the computer, and the volume buttons adjust the ECHO. Choose how the battery charges during USB audio.', 'docs.html#usb-dac-audio', 'ECHO USB audio guide'],
         },
