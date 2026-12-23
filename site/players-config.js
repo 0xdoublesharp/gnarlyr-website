@@ -137,10 +137,10 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
         "themes": "themes.html?player=echo#gallery"
       },
       "media": {
-        "hero": "assets/screens/now-playing-spectrum.png",
+        "hero": "assets/screens/now-playing-cassette.png",
         "width": 480,
         "height": 222,
-        "alt": "Now Playing with the spectrum visualizer on Snowsky ECHO"
+        "alt": "Now Playing as a cassette on Snowsky ECHO"
       },
       "shop": {
         "target": "echo",
@@ -204,10 +204,10 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
         "themes": "themes.html?player=echo-mini#gallery"
       },
       "media": {
-        "hero": "assets/screens/echo-mini/now-playing-spectrum.png",
+        "hero": "assets/screens/echo-mini/now-playing-cassette.png",
         "width": 320,
         "height": 170,
-        "alt": "Now Playing with the spectrum visualizer on Snowsky ECHO MINI"
+        "alt": "Now Playing as a cassette on Snowsky ECHO MINI"
       },
       "shop": {
         "target": "echo-mini-8gb",
@@ -271,10 +271,10 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
         "themes": "themes.html?player=fosi-neo#gallery"
       },
       "media": {
-        "hero": "assets/screens/fosi-neo/now-playing-spectrum.png",
+        "hero": "assets/screens/fosi-neo/now-playing-full.png",
         "width": 240,
         "height": 320,
-        "alt": "Now Playing with the spectrum visualizer on Fosi Audio DAP Neo"
+        "alt": "Now Playing with the full album cover on Fosi Audio DAP Neo"
       },
       "shop": {
         "target": "fosi-neo",
