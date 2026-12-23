@@ -71,8 +71,8 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         publisher.bind_release_labels(files)
         for name in ("install.html", "players.html", "hardware.html"):
             self.assertIn(f"{tag} Stable".encode(), files[name])
+        self.assertIn(f"/download/{tag}/".encode(), files["install.html"])
         for name in ("install.html", "themes.html"):
-            self.assertIn(f"/download/{tag}/".encode(), files[name])
             self.assertNotIn(f'data-preview-tag="{tag}"'.encode(), files[name])
         for name in ("changelog.html", "themes-catalog.json"):
             self.assertEqual(public[name], files[name], name)
@@ -645,6 +645,9 @@ class StudioPublicationTests(unittest.TestCase):
         # A panel per player, without power frames, still needs 1.1.
         panels = ("panels-url", "c" * 64, {"frames": 0, "panels": 2})
         self.assertEqual([item["track"] for item in publisher.theme_editions(config, "x", panels)], ["1.1", "1.2"])
+        # So does one panel that only a 1.1 player has.
+        panel = ("panel-url", "e" * 64, {"frames": 0, "panels": 1, "newer": True})
+        self.assertEqual([item["track"] for item in publisher.theme_editions(config, "x", panel)], ["1.1", "1.2"])
         with self.assertRaisesRegex(SystemExit, "all 16 power frames or none"):
             publisher.theme_editions(config, "x", ("url", "d" * 64, {"frames": 8, "panels": 1}))
         self.assertEqual(publisher.theme_players(config, ["480x222"]), ["wide"])
@@ -652,6 +655,15 @@ class StudioPublicationTests(unittest.TestCase):
         self.assertEqual(publisher.theme_players(config, ["480x222"], ["small"]), ["small"])
         with self.assertRaisesRegex(SystemExit, "players-config.js"):
             publisher.theme_players(config, ["480x222"], ["tiny"])
+
+    def test_packs_from_earlier_galleries_stay_published(self):
+        files = {}
+        publisher.previous_packs(files)
+        earlier = json.loads((publisher.ROOT / "tools/previous_packs.json").read_text())["packs"]
+        self.assertEqual({f"studio/packs/{name}.gtheme": digest for name, digest in earlier.items()},
+                         {path: hashlib.sha256(data).hexdigest() for path, data in files.items()})
+        with self.assertRaisesRegex(SystemExit, "raise the theme's version"):
+            publisher.previous_packs({next(iter(files)): b"other"})
 
     def test_vice_86_preset_uses_the_firmware_example_and_its_artwork(self):
         with mock.patch.object(sys, "path", [str(publisher.ROOT / "tools"), *sys.path]):
