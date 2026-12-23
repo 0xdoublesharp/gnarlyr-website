@@ -272,7 +272,7 @@
       "swatches": ["#f1e5c8", "#fe9180", "#30251f", "#95261d", "#a64f2b"],
       "previewUrl": "assets/themes/rocket-relay.png",
       "downloadUrl": "https://gnarlyr.com/studio/packs/rocket-relay-1.1.0.gtheme",
-      "sha256": "ff1f136a138a62374e28ab9735151107e37014594b05dd7315d2b8df19d41e40",
+      "sha256": "cff7b152e70b2530a3aeb5afce83573979ac634ffbd3cd6ba134a9e399aec9d6",
       "creator": "doublesharp",
       "licence": "CC0-1.0",
       "source": "studio/examples/rocket-relay/theme.json"
@@ -335,8 +335,8 @@
     }
   ],
   "collectors": {
-    "pass-the-tape": {"name": "Pass the Tape", "palette": "v2.1863.ff9a.f58a.3e55"},
-    "theme-maker": {"name": "Theme Maker", "palette": "v2.10a5.ef7f.65ff.b9df"},
-    "default": {"name": "Collector’s Tape", "palette": "v2.21a4.ffbb.fe05.8791"}
+    "pass-the-tape": { "name": "Pass the Tape", "palette": "v2.1863.ff9a.f58a.3e55" },
+    "theme-maker": { "name": "Theme Maker", "palette": "v2.10a5.ef7f.65ff.b9df" },
+    "default": { "name": "Collector’s Tape", "palette": "v2.21a4.ffbb.fe05.8791" }
   }
 }
