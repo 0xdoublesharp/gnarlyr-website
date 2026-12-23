@@ -263,9 +263,9 @@
       "translation": "Options d’affichage"
     },
     "home.m048": {
-      "source": "Change the text size or switch to portrait. On Now Playing, choose Cover, Cover (Full), Cassette, VU meters, or Spectrum.",
-      "source_sha256": "bb36367abcf199282495691c2804af99cd261dd2558572f54bb293845c6e69dc",
-      "translation": "Modifiez la taille du texte ou passez en mode portrait. Pour l’écran de lecture, choisissez la pochette, la pochette (plein), la cassette, les vumètres ou le spectre."
+      "source": "Change the text size or turn the screen to portrait. On Now Playing, choose Cover, Cover (Full), Cassette, VU meters, or Spectrum. Gnarlyr 1.1 (alpha) adds Audio Scope.",
+      "source_sha256": "4415ad9e9d778af9c6846d8ead2bf39fa0bbfa8772c33f05d2a3be4d8810a85a",
+      "translation": "Modifiez la taille du texte ou passez en mode portrait. Pour l’écran de lecture, choisissez la pochette, la pochette (plein), la cassette, les vumètres ou le spectre. Gnarlyr 1.1 (alpha) ajoute Audio Scope."
     },
     "home.m049": {
       "source": "Personalization →",
@@ -543,24 +543,24 @@
       "translation": "Écran Lecture en cours Pochette de Gnarlyr affichant la pochette et la lecture FLAC 24 bits"
     },
     "home.a027": {
-      "source": "Gnarlyr Now Playing VU meters screen with Sunset Drive sun",
-      "source_sha256": "c7cf021401444f310bf2a9058dab7f71399c816b74b22811c1c55e3aee49d8de",
-      "translation": "Écran Lecture en cours VU-mètres de Gnarlyr avec le soleil Sunset Drive"
+      "source": "Gnarlyr Now Playing VU meters screen",
+      "source_sha256": "05e6641c3960e9022085215f11448dce95a7011d2defe1199ffa7e7fc36ec57d",
+      "translation": "Écran Lecture en cours VU-mètres de Gnarlyr"
     },
     "home.a028": {
-      "source": "Gnarlyr Now Playing VU meters with a striped retro sunset",
-      "source_sha256": "eec9c78251f9969249d168aec6fab4a7a7bec302f8adda67e19bb1d95f129236",
-      "translation": "VU-mètres Gnarlyr avec un coucher de soleil rétro rayé"
+      "source": "Gnarlyr Now Playing VU meters with left and right levels",
+      "source_sha256": "175adc03421334141c9c58bfe8217cf6f9056dec92b8fde3342ee211b9fe2e27",
+      "translation": "VU-mètres de Gnarlyr avec les niveaux gauche et droit"
     },
     "home.a029": {
-      "source": "Gnarlyr Now Playing Spectrum screen with Sunset Drive grid",
-      "source_sha256": "7efbbdbffffc229d7a9cc5a6adc99838d985be4e568d3ad869884af0e98ef820",
-      "translation": "Écran Lecture en cours Spectre de Gnarlyr avec la grille Sunset Drive"
+      "source": "Gnarlyr Now Playing Spectrum screen",
+      "source_sha256": "2f62d7d38838e085ba2b5b6492fc0c2f11337f6ccc47eb2a37cfd42ac7c68064",
+      "translation": "Écran Lecture en cours Spectre de Gnarlyr"
     },
     "home.a030": {
-      "source": "Gnarlyr Now Playing Spectrum visualizer with sunset mountains and grid",
-      "source_sha256": "9422433ca654499ab11e255121d0827ed9ba0342b5313e2c1cfbe3989616f1b3",
-      "translation": "Visualiseur de spectre Gnarlyr avec montagnes au coucher du soleil et grille"
+      "source": "Gnarlyr Now Playing Spectrum visualizer with frequency bars",
+      "source_sha256": "3a333b796e14f634aa1d93df0281648b6896cc9d3bc8defdef204602cdfb2d56",
+      "translation": "Visualiseur de spectre Gnarlyr avec barres de fréquences"
     },
     "home.a031": {
       "source": "Now Playing styles",
@@ -593,9 +593,9 @@
       "translation": "Thèmes personnalisés"
     },
     "home.m128": {
-      "source": "Choose one of five built-in themes or add a custom .gtheme pack for new colors, artwork, and icons. Preview the result on the player before saving.",
-      "source_sha256": "5a72af4d1198e9a105ad6364ba820e3e6fe1671f2d79f9b253d05764122f2304",
-      "translation": "Choisissez l’un des cinq thèmes intégrés ou ajoutez un pack .gtheme avec ses couleurs, illustrations et icônes. Prévisualisez le résultat sur le lecteur avant de l’enregistrer."
+      "source": "Choose a built-in theme or add a custom .gtheme pack for new colors, artwork, and icons. In Gnarlyr 1.1 (alpha), Sleeve takes its color from the album you’re playing. Preview the result on the player before saving.",
+      "source_sha256": "30efe98cc14d212a0e0c2e31340afa23ef85544418e89beb0cf46125254c2a5e",
+      "translation": "Choisissez un thème intégré ou ajoutez un pack .gtheme avec ses couleurs, illustrations et icônes. Dans Gnarlyr 1.1 (alpha), Sleeve prend la couleur de l’album en cours de lecture. Prévisualisez le résultat sur le lecteur avant de l’enregistrer."
     },
     "home.m129": {
       "source": "Explore custom themes →",
@@ -603,14 +603,14 @@
       "translation": "Explorer les thèmes personnalisés →"
     },
     "home.a032": {
-      "source": "Gnarlyr Home screen in Neon Noir theme",
-      "source_sha256": "b3824c319128513fa895a434c9c445ac87d67588709d8bcbbcf3864493b4163e",
-      "translation": "Écran d’accueil Gnarlyr avec le thème Neon Noir"
+      "source": "Gnarlyr Home screen in Sleeve theme",
+      "source_sha256": "f3c7309cd7bb29bd581a3597fc2125dfc408f5bf7d57fdadec47e24e3d97fdaa",
+      "translation": "Écran d’accueil Gnarlyr avec le thème Sleeve"
     },
     "home.a033": {
-      "source": "Gnarlyr Home screen in the built-in Neon Noir theme",
-      "source_sha256": "e6ef7f8e86784e843d65efec457be33c707e2d6174e6a41cbc3447831d12e2fc",
-      "translation": "Écran d’accueil Gnarlyr avec le thème intégré Neon Noir"
+      "source": "Gnarlyr Home screen in the built-in Sleeve theme",
+      "source_sha256": "2223ea0df80bb321b49a451a9d9be551eade2a9d5cd6e50cbcbedd00a62bf3e5",
+      "translation": "Écran d’accueil Gnarlyr avec le thème intégré Sleeve"
     },
     "home.a034": {
       "source": "Gnarlyr Home screen in Pocket Scope custom theme",
@@ -638,9 +638,9 @@
       "translation": "Aperçu des thèmes du lecteur"
     },
     "home.m130": {
-      "source": "<span class=\"deck-swatch\" aria-hidden=\"true\"><i style=\"background:#121022\"></i><i style=\"background:#7cede4\"></i><i style=\"background:#f496d6\"></i></span> Neon Noir",
-      "source_sha256": "14c937e55ece557f8e7f4aedf87954b81f1669305fc9f071847da83e46843d52",
-      "translation": "<span class=\"deck-swatch\" aria-hidden=\"true\"><i style=\"background:#121022\"></i><i style=\"background:#7cede4\"></i><i style=\"background:#f496d6\"></i></span> Neon Noir"
+      "source": "<span class=\"deck-swatch\" aria-hidden=\"true\"><i style=\"background:#100c19\"></i><i style=\"background:#f4edde\"></i><i style=\"background:#ff8e95\"></i></span> Sleeve",
+      "source_sha256": "efabc7fc95b730a7dbd74677048017b55cd0b5f4ae07fc8ec5f6fc3c74fdd13c",
+      "translation": "<span class=\"deck-swatch\" aria-hidden=\"true\"><i style=\"background:#100c19\"></i><i style=\"background:#f4edde\"></i><i style=\"background:#ff8e95\"></i></span> Sleeve"
     },
     "home.m131": {
       "source": "<span class=\"deck-swatch\" aria-hidden=\"true\"><i style=\"background:#101814\"></i><i style=\"background:#92e45e\"></i><i style=\"background:#e8c76c\"></i></span> Pocket Scope",
@@ -948,9 +948,9 @@
       "translation": "Écran 2,0 pouces 320 × 240"
     },
     "home.m174": {
-      "source": "4:3 IPS display above the rotary wheel",
-      "source_sha256": "76ea76624479c65e6f574b7b0049f81f58235b18880e1551d5c6b6df6dffdb93",
-      "translation": "Écran IPS 4:3 au-dessus de la molette"
+      "source": "Portrait or landscape, with a rotary wheel for browsing",
+      "source_sha256": "f1a2f85e48380274ff1bda2b24a240b6fff989118eef6686174cc7891189af6e",
+      "translation": "Portrait ou paysage, avec une molette pour naviguer"
     },
     "home.m175": {
       "source": "Single CS43198 DAC",
