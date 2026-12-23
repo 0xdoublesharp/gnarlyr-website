@@ -56,6 +56,12 @@ def validate_captures(players, images):
         raise ValueError(f"Unexpected player captures: {sorted(images.keys() - expected)}")
 
 
+def image_size(data):
+    if data.startswith(b"GIF8"):
+        return struct.unpack_from("<HH", data, 6)
+    return struct.unpack_from(">II", data, 16)
+
+
 def guide_figures(source, players, images):
     """Use one figure per shared scene in the source, with native pixels in every guide."""
     profiles = json.loads(site_guide.CONFIG.read_text())["players"]
@@ -72,7 +78,7 @@ def guide_figures(source, players, images):
             figure = original.replace(f'data-guide-model="{template}"', f'data-guide-model="{model}"')
             figure = figure.replace(f"assets/screens/{template}/", f"assets/screens/{model}/")
             path = re.search(r'<img src="([^"]+)"', figure)[1]
-            width, height = struct.unpack_from(">II", images[path], 16)
+            width, height = image_size(images[path])
             figure = re.sub(r'width="\d+" height="\d+"', f'width="{width}" height="{height}"', figure)
             figure = figure.replace(names[template], names[model])
             if model == "fosi-neo":
@@ -98,7 +104,7 @@ def player_screens(source, players, images):
             name = "assets/screens/" + file
             if name not in images:
                 raise ValueError(f"Missing gallery screen: {name}")
-            width, height = player["screen"]["width"], player["screen"]["height"]
+            width, height = image_size(images[name])
             frame = re.sub(r'width="\d+" height="\d+"', f'width="{width}" height="{height}"', tag.replace(path, name))
             # Hidden variants should not download until the visitor selects that player.
             if 'loading=' not in frame:

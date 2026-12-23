@@ -9,40 +9,47 @@ SITE = Path(__file__).resolve().parents[1] / "site"
 BRAND = shots.IDENTITY["name"]
 TOUR = f"{BRAND}-Player-Tour.html"
 SCENES = ("home", "cover-flow", "now-playing", "now-playing-cassette", "now-playing-vu",
-          "now-playing-spectrum", "up-next", "mixtapes", "quick-settings", "controls",
+          "now-playing-spectrum", "now-playing-scope", "up-next", "mixtapes", "quick-settings", "controls",
           "theme-vice-86", "theme-desktop-98", "theme-pocket-scope")
 
 # The order is editorial. Every capture must belong to a row, even if it isn't a tour stop.
+# A -portrait or -landscape row falls back to the plain capture on a player already turned that way.
 SECTIONS = {
     "Now Playing": "now-playing-cassette now-playing now-playing-full now-playing-vu now-playing-spectrum "
-                   "now-playing-style lyrics scrub-preview audiobook-chapters",
+                   "now-playing-scope now-playing-style lyrics scrub-preview audiobook-chapters",
     "Home & library": "home home-playing music album-list cover-flow artist-albums artists album-artists "
                       "all-songs genres my-tags combined-library favorites playlists smart-lists search search-results",
     "Queue & mixtapes": "up-next track-actions track-delete-confirm mixtapes tape-length listening moments recap "
-                        "clear-history",
+                        "recap-card clear-history",
     "Quick Settings": "quick-settings quick-settings-more quick-settings-style quick-settings-speed playback-speed "
                       "playback-speed-more sleep-timer sleep-timer-more",
     "Sound": "settings-audio equalizer equalizer-middle equalizer-more settings-parametric parametric-eq "
              "parametric-eq-more sound-shaping sound-shaping-middle sound-shaping-detail sound-shaping-more "
-             "headphones headphone-profile dac-filter crossfeed replay-gain",
+             "headphones headphone-profile dac-filter crossfeed replay-gain "
+             "volume-steps",
     "Controls & display": "settings controls controls-more settings-display settings-text-size home-editor "
                           "status-bar status-bar-more settings-comfort settings-system settings-power power "
                           "date-time clock",
     "Connection & USB": "settings-connections bluetooth when-plugged-in when-plugged-in-more usb-mode "
                         "usb-mode-more usb-storage-overview usb-storage-details usb-storage-link usb-dac-overview "
-                        "usb-dac-details",
-    "Themes": "themes theme-picker-packs " + " ".join(
+                        "usb-dac-vu usb-dac-spectrum usb-dac-scope usb-dac-details",
+    "Themes": "themes theme-picker-packs theme-neon-noir theme-neon-noir-now-playing " + " ".join(
         f"theme-{theme}{suffix}" for theme in ("pocket-scope", "desktop-98", "vice-86")
         for suffix in ("", "-now-playing", "-list", "-portrait")),
     "Languages": "home-es home-fr home-de home-ru",
     "Portrait": "home-portrait music-portrait cover-flow-portrait now-playing-portrait now-playing-full-portrait "
                 "now-playing-cassette-portrait now-playing-spectrum-portrait now-playing-vu-portrait "
-                "up-next-portrait mixtapes-portrait search-portrait quick-settings-portrait controls-portrait "
+                "now-playing-scope-portrait up-next-portrait mixtapes-portrait search-portrait "
+                "quick-settings-portrait controls-portrait "
                 "settings-portrait",
+    "Landscape": "home-landscape cover-flow-landscape now-playing-landscape now-playing-cassette-landscape "
+                 "now-playing-vu-landscape now-playing-spectrum-landscape now-playing-scope-landscape "
+                 "up-next-landscape quick-settings-landscape",
 }
 LABELS = {
     "now-playing": "Cover", "now-playing-full": "Full cover", "now-playing-cassette": "Cassette",
-    "now-playing-vu": "VU meters", "now-playing-spectrum": "Spectrum", "scrub-preview": "Seek preview",
+    "now-playing-vu": "VU meters", "now-playing-spectrum": "Spectrum", "now-playing-scope": "Audio Scope",
+    "scrub-preview": "Seek preview",
     "artist-albums": "Albums by artist", "track-actions": "Track actions", "track-delete-confirm": "Delete confirmation",
     "audiobook-chapters": "Audiobook chapters", "home-playing": "Home during playback", "power": "Battery options",
     "settings": "Settings", "quick-settings": "Quick Settings", "search-results": "Search results",
@@ -50,15 +57,18 @@ LABELS = {
     "when-plugged-in-more": "When plugged in · page 2", "usb-mode-more": "USB mode · page 2",
     "settings-parametric": "Parametric EQ in Sound", "theme-picker-packs": "Installed themes",
     "quick-settings-speed": "Speed shortcut", "quick-settings-style": "Style shortcut",
-    "usb-storage-overview": "USB storage", "usb-storage-details": "Storage statistics",
-    "usb-storage-link": "Storage statistics · page 2", "usb-dac-overview": "USB DAC",
-    "usb-dac-details": "USB DAC details", "home-es": "Home · Español", "home-fr": "Home · Français",
+    "usb-storage-overview": "USB drive while copying", "usb-storage-details": "Storage statistics",
+    "usb-storage-link": "Storage statistics · page 2", "usb-dac-overview": "USB audio · Levels",
+    "usb-dac-vu": "USB audio · VU", "usb-dac-spectrum": "USB audio · Spectrum", "usb-dac-scope": "USB audio · Audio Scope",
+    "recap-card": "Recap highlights", "theme-neon-noir": "Neon Noir · Home",
+    "theme-neon-noir-now-playing": "Neon Noir · Now Playing",
+    "usb-dac-details": "USB audio details", "home-es": "Home · Español", "home-fr": "Home · Français",
     "home-de": "Home · Deutsch", "home-ru": "Home · Русский",
 }
 
 
 def scene_title(key, case, model):
-    stem = key.removesuffix("-portrait")
+    stem = key.removesuffix("-portrait").removesuffix("-landscape")
     if stem == "now-playing-cassette" and model == "fosi-neo":
         return "Reel-to-reel"
     if stem in LABELS:
@@ -66,6 +76,19 @@ def scene_title(key, case, model):
     if theme := case.get("theme_example"):
         return theme.replace("-", " ").title() + " · " + ("Portrait" if stem != key else case["expected_title"])
     return case.get("view_label") or case["expected_title"]
+
+
+def row_case(key, cases, panel):
+    """The capture for one row. An upright player's plain capture is also its portrait one."""
+    if key in cases:
+        return cases[key]
+    for suffix, portrait in (("-portrait", True), ("-landscape", False)):
+        case = cases.get(key.removesuffix(suffix)) if key.endswith(suffix) else None
+        if case:
+            width, height = case.get("size", panel)
+            if (width < height) == portrait:
+                return case
+    return None
 
 
 def tour_data(players, files, *, offline=False):
@@ -80,17 +103,20 @@ def tour_data(players, files, *, offline=False):
         cases = {case["name"]: case for case in config["screens"]}
         if "theme-picker" in cases:
             cases["themes"] = cases.pop("theme-picker")
-        if cases.keys() != expected:
-            raise ValueError(f"{model} has unmatched comparison screens: {sorted(expected ^ cases.keys())}")
+        panel = (player["screen"]["width"], player["screen"]["height"])
+        chosen = {key: row_case(key, cases, panel) for key in expected}
+        unmatched = {key for key, case in chosen.items() if case is None} | (cases.keys() - expected)
+        if unmatched:
+            raise ValueError(f"{model} has unmatched comparison screens: {sorted(unmatched)}")
         screens = []
         prefix = "assets/screens/" + ("" if model == "echo" else model + "/")
-        stops = {key + ("-portrait" if model == "fosi-neo" else ""): i for i, key in enumerate(SCENES)}
+        stops = {key: i for i, key in enumerate(SCENES)}
         for key, group in rows:
-            case = cases[key]
+            case = chosen[key]
             path = prefix + case["file"]
             image = files[path]
             url = "data:image/png;base64," + base64.b64encode(image).decode() if offline else path
-            width, height = case.get("size", (player["screen"]["width"], player["screen"]["height"]))
+            width, height = case.get("size", panel)
             screens.append({"title": scene_title(key, case, model), "src": url, "group": group,
                             "key": key, "width": width, "height": height, "stop": stops.get(key)})
         models.append({"id": model, "name": player["shortName"], "screens": screens})

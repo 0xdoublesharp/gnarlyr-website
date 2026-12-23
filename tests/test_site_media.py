@@ -48,13 +48,20 @@ class PublicationMediaTests(unittest.TestCase):
         source = (site.SITE / "docs.html").read_text()
         guide = media.guide_figures(source, self.players, self.frames)
         site_guide.check_guide(files={**self.frames, "docs.html": guide.encode()})
-        self.assertIn('src="assets/screens/fosi-neo/now-playing-cassette.png" width="320" height="240"', guide)
+        self.assertIn('src="assets/screens/fosi-neo/now-playing-cassette.png" width="240" height="320"', guide)
         self.assertIn("Reel-to-reel on DAP Neo", guide)
         for page in ("index.html", "firmware.html"):
             gallery = media.player_screens((site.SITE / page).read_text(), self.players, self.frames)
             for model, path in [("echo", "cover-flow"), ("echo-mini", "echo-mini/cover-flow"),
                                 ("fosi-neo", "fosi-neo/cover-flow")]:
-                self.assertRegex(gallery, rf'<img data-player-panel="{model}"[^>]*src="assets/screens/{path}.png"')
+                tag = re.search(rf'<img data-player-panel="{model}"[^>]*src="assets/screens/{path}.png"[^>]*>', gallery)
+                self.assertIsNotNone(tag)
+                width, height = struct.unpack(">II", self.frames[f"assets/screens/{path}.png"][16:24])
+                self.assertIn(f'width="{width}" height="{height}"', tag[0])
+        animated = media.player_screens('<img data-player-screen src="assets/screens/now-playing-vu.gif" width="1" height="1">',
+                                        self.players, self.frames)
+        self.assertIn('src="assets/screens/now-playing-vu.gif" width="480" height="222"', animated)
+        self.assertIn('src="assets/screens/fosi-neo/now-playing-vu.png" width="240" height="320"', animated)
         for name in re.findall(re.escape(site.SITE_ORIGIN) + r"/(assets/screens/[^)]+)", (site.FIRMWARE / "README.md").read_text()):
             self.assertIn(name, self.frames)
 
@@ -70,9 +77,8 @@ class PublicationMediaTests(unittest.TestCase):
             self.assertEqual(re.findall(r'data-scene="([^"]+)"', panel), keys)
             self.assertEqual(panel.count("data:image/png;base64,"), len(keys))
             stops = re.findall(r'data-scene="([^"]+)"[^>]+data-stop="(\d+)"', panel)
-            suffix = "-portrait" if player["id"] == "fosi-neo" else ""
             self.assertEqual({key: int(n) for key, n in stops},
-                             {key + suffix: n for n, key in enumerate(player_tour.SCENES)})
+                             {key: n for n, key in enumerate(player_tour.SCENES)})
 
     def test_release_tour_identifies_the_firmware_checkout(self):
         commit = subprocess.check_output(["git", "-C", site.FIRMWARE, "rev-parse", "HEAD"], text=True).strip()
@@ -91,9 +97,19 @@ class PublicationMediaTests(unittest.TestCase):
             for frame in model["screens"]:
                 size = struct.unpack(">II", self.frames[frame["src"]][16:24])
                 self.assertEqual((frame["width"], frame["height"]), size)
-                self.assertEqual(frame["key"].endswith("-portrait"), size[0] < size[1])
+                if frame["key"].endswith(("-portrait", "-landscape")):
+                    self.assertEqual(frame["key"].endswith("-portrait"), size[0] < size[1])
+                else:
+                    # Each player's own default: the DAP Neo starts upright, the others on their side.
+                    self.assertEqual(model["id"] == "fosi-neo", size[0] < size[1])
         self.assertEqual({frame["src"] for model in models for frame in model["screens"]},
                          {path for path in self.frames if path.endswith(".png")})
+
+    def test_the_comparison_names_a_screen_that_no_row_or_no_player_has(self):
+        for sections in ({"Home": "home"}, {**player_tour.SECTIONS, "Extra": "not-a-screen"}):
+            with (self.subTest(sections=sections), mock.patch.object(player_tour, "SECTIONS", sections),
+                  self.assertRaisesRegex(ValueError, "unmatched comparison screens")):
+                player_tour.tour_data(self.players, self.frames)
 
     def test_shared_and_player_link_previews_fail_closed(self):
         media.check_previews(self.files, self.players)
