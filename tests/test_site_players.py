@@ -1273,7 +1273,7 @@ class PlayerFeatureTests(unittest.TestCase):
     def test_each_player_gets_its_own_features_with_track_badges(self):
         adds = {player["id"]: [item["id"] for item in self.catalog.adds(player)] for player in self.config["players"]}
         for player in adds:
-            self.assertLessEqual({"mixcd", "stereo-width", "animated-themes", "qoa"}, set(adds[player]))
+            self.assertLessEqual({"mixcd", "stereo-width", "animated-themes", "wavpack", "qoa"}, set(adds[player]))
         self.assertIn("wheel", adds["fosi-neo"])
         self.assertNotIn("wheel", adds["echo"])
         self.assertNotIn("headset-remote", adds["echo-mini"])

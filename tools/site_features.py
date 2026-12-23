@@ -46,6 +46,8 @@ FEATURES = (
             "docs.html#personalize", "now-playing", since="1.1"),
     feature("recap", "Listening Recap", "See which artists, albums, and songs you keep coming back to.",
             "docs.html#recap", "recap"),
+    feature("wavpack", "WavPack playback", "Lossless and hybrid .wv albums play up to 24-bit and 192 kHz, with APEv2 tags, covers, and CUE sheets.",
+            "docs.html#music", since="1.1"),
     feature("qoa", "QOA playback", "Quite OK Audio files play beside your FLAC, MP3, and Opus.",
             "docs.html#music", since="1.1"),
     feature("wheel", "Scroll-wheel browsing", "Spin through long lists, press Center to play, and double-click to go back.",
@@ -70,6 +72,7 @@ EVIDENCE = {
     "animated-themes": ("firmware/src/app/theme_pack.c", "THEME_POWER_FRAMES"),
     "audio-scope": ("firmware/src/app/screens/scope_now_playing.c", "scope_now_playing_draw"),
     "sleeve": ("firmware/src/app/default_theme.c", "APPEARANCE_SLEEVE"),
+    "wavpack": ("firmware/platform/device/board/audio_source.c", "SOURCE_WAVPACK"),
     "qoa": ("firmware/platform/device/board/audio_source.c", "SOURCE_QOA"),
 }
 
