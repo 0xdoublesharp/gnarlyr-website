@@ -527,6 +527,11 @@
       "source_sha256": "1ec0a20fb6dbf66bf582cd143586d2b798938b2c4e9af50526445351d67a379c",
       "translation": "Temas personalizados →"
     },
+    "home.studio-footer": {
+      "source": "Theme Studio",
+      "source_sha256": "d64bfbb68b2421cf7c4f9e8f31904a914769ad737b8906bb618997c9d4858415",
+      "translation": "Theme Studio"
+    },
     "home.m121": {
       "source": "Themes",
       "source_sha256": "43ae3265b99f2f34e9079ca3e2241ca8729718d749b3eaa2a616628dc2d2f751",

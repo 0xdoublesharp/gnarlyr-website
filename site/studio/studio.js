@@ -176,6 +176,8 @@ function updatePack() {
   byId('pack-size').textContent = packed ?
     format(packed.bytes.length) + ' / ' + format(MAX_BYTES) + ' B' : failure;
   updateCpu();
+  const scope = theme.assets.length ? 'Includes artwork' : theme.style?.length ? 'Palette and style' : 'Palette only';
+  if (byId('edit-scope').textContent !== scope) byId('edit-scope').textContent = scope;
   byId('open-companion').href = themeDeepLink(theme);
   byId('share-actions').querySelector('.companion-fallback')?.replaceChildren();
   for (const id of ['download-pack', 'download-source']) byId(id).disabled = !packed;
@@ -215,7 +217,7 @@ function updatePack() {
 function updateCpu() {
   const art = selectAsset(theme.assets, 'now_playing', view.orientation, view.textSize);
   byId('cpu-load').textContent = art ?
-    '17.4% CPU · indexed Now Playing photo benchmark' : '12.7% CPU · palette-only Now Playing benchmark';
+    '17.4% CPU · Now Playing with an indexed photo' : '12.7% CPU · Now Playing without a photo';
 }
 
 function section(name, focus = false) {
@@ -1019,7 +1021,7 @@ function initEvents() {
     field.hidden = false;
     try {
       await navigator.clipboard.writeText(link);
-      notice('Theme link copied.');
+      notice('Palette link copied.');
     } catch {
       field.focus();
       field.select();

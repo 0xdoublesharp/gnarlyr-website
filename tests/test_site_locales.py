@@ -181,7 +181,7 @@ class PublishedLanguageTests(unittest.TestCase):
         default = next(player for player in config["players"] if player["id"] == config["defaultPlayer"])
         known_issues = config["tracks"][default["defaultTrack"]]["knownIssues"]
         guides = ["/docs.html", "/install.html", "/fonts.html", "/recovery.html", known_issues]
-        footer_pages = ["/fonts.html", "/players.html", "/choose-a-player.html", "/comparison.html", "/hardware.html", "/changelog.html"]
+        footer_pages = ["/studio.html", "/fonts.html", "/players.html", "/choose-a-player.html", "/comparison.html", "/hardware.html", "/changelog.html"]
         for path, doc in self.pages.items():
             with self.subTest(path=path):
                 nav = next(node for node in doc.nodes

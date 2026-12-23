@@ -234,7 +234,7 @@ function appendPackActions(parent, theme, detail = false) {
 
 function appendRemix(parent, theme) {
   // Absolute, so the link works from /{player}/themes.html.
-  append(parent, 'a', 'Remix in Studio →', {
+  append(parent, 'a', 'Remix this theme →', {
     class: 'text-link', href: new URL('../studio.html?' + new URLSearchParams({ theme: theme.id, ref: theme.creator }), import.meta.url).href,
     'aria-label': `Remix ${theme.name} in Theme Studio`,
   });

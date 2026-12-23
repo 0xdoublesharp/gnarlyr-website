@@ -105,6 +105,7 @@
       <aside class="studio-inspector" aria-label="Theme editor">
         <div class="studio-bar studio-edit-bar">
           <strong id="current-theme">Neon Noir</strong>
+          <span id="edit-scope" role="status"></span>
           <button type="button" id="undo" title="Undo (Ctrl or Command + Z)">Undo</button>
           <button type="button" id="redo" title="Redo (Ctrl or Command + Shift + Z)">Redo</button>
         </div>
@@ -195,14 +196,14 @@
       <div class="studio-share">
         <h2>Export and share</h2>
         <div class="studio-actions" id="share-actions">
-          <button type="button" id="copy-link">Copy theme link</button>
+          <button type="button" id="copy-link" aria-describedby="link-scope">Copy palette link</button>
           <button type="button" id="social-card">Download showcase PNG</button>
           <button type="button" id="download-source">Download source ZIP</button>
-          <a id="open-companion" class="studio-control" href="companion.html">Open in Companion</a>
+          <a id="open-companion" class="studio-control" href="companion.html" aria-describedby="link-scope">Open palette in Companion</a>
           <button type="button" id="submit-gallery">Submit to gallery</button>
         </div>
-        <p class="studio-help">Links carry the palette and style. Download the .gtheme to include artwork, icons, and metadata, or use Companion’s Open pack command.</p>
-        <input id="share-url" class="studio-share-url" type="url" aria-label="Theme link" readonly hidden>
+        <p class="studio-help" id="link-scope">Palette links send only colors and style settings to Studio or Companion. For artwork, icons, and credits, download the .gtheme and choose Open pack in Companion.</p>
+        <input id="share-url" class="studio-share-url" type="url" aria-label="Palette link" readonly hidden>
       </div>
     </section>
     <p class="studio-status" id="studio-status" role="status" aria-live="polite" hidden></p>

@@ -11,6 +11,7 @@
 .studio-preview { overflow: hidden; }
 .studio-inspector { min-width: 0; }
 .studio-bar { min-height: 62px; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); }
+#edit-scope { color: var(--studio-accent); font-size: .8rem; }
 .studio-edit-bar strong { margin-right: auto; overflow-wrap: anywhere; }
 .studio-resolution { font-family: var(--mono); font-size: .8rem; color: var(--muted); margin-left: auto; white-space: nowrap; }
 .studio-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -101,9 +102,6 @@
 .studio-status[data-error="true"] { border-color: var(--coral); }
 [data-dragging="true"] { outline: 2px dashed var(--studio-accent); outline-offset: -3px; }
 
-@media (prefers-color-scheme: light) {
-  .theme-studio { color-scheme: light; --ink: #f4f1f9; --surface: #fff; --surface-hi: #f4f0fa; --surface-glass: #fffE; --paper: #252033; --muted: #534a65; --pink: #b03c8a; --mint: #186a60; --studio-on-accent: #fff; --line: #e0d8eb; --line-strong: #c8bcd9; --line-cyan: #6da99f; }
-}
 @media (max-width: 900px) {
   .studio-workspace { grid-template-columns: minmax(0, 1fr); }
 }

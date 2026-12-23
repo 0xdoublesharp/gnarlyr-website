@@ -916,6 +916,8 @@ test('The skip link keeps edits to a theme opened from the gallery', async () =>
   const page = await openStudio(`https://example.org/studio.html?theme=${galleryListing.id}`);
   try {
     await page.until(() => page.field('current-theme').textContent === galleryListing.name);
+    assert.equal(page.field('edit-scope').textContent, 'Includes artwork');
+    assert.match(page.field('open-companion').href, /^gnarlyr:\/\/theme\?p=/);
     page.edit('meta-name', 'My remix');
     page.visit('#main');
     await pause(100);
@@ -925,6 +927,7 @@ test('The skip link keeps edits to a theme opened from the gallery', async () =>
     page.visit('#p=' + encodeThemeLink(builtinPalette('classic')));
     await pause(20);
     assert.equal(page.field('current-theme').textContent, 'Shared theme');
+    assert.equal(page.field('edit-scope').textContent, 'Palette only');
   } finally { page.close(); }
 });
 
