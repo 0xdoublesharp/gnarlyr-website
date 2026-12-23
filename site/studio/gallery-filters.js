@@ -2,6 +2,7 @@ import { hexColor } from './art-codec.js';
 import { fromHex } from './palette.js';
 
 export const categories = {
+  anime: 'Anime',
   arcade: 'Arcade & games',
   cassette: 'Cassette & hi-fi',
   computers: 'Computers & web',
@@ -57,23 +58,27 @@ export function trackEditions(editions, track) {
 // The website keeps browsing metadata alongside its filters. The shared v1 catalog
 // is also read by released Companion builds that check for unknown fields.
 const listings = {
+  'last-train': ['2026-12-23', ['anime'], ['Anime', 'Dusk', 'Headphones']],
+  'rooftop-summer': ['2026-12-23', ['anime'], ['Anime', 'Light', 'Summer']],
+  encore: ['2026-12-23', ['anime'], ['Anime', 'Pastel', 'Stage']],
+  'hifi-receiver': ['2026-12-23', ['instruments'], ['Hi-fi', 'Phosphor', 'Walnut']],
   'gnaramp': ['2026-12-16', ['computers', 'instruments'], ['Winamp', 'Pixel art', 'Spectrum', 'Dark']],
   'pocket-scope': ['2026-11-26', ['instruments'], ['CRT', 'Dark', 'Phosphor']],
   'desktop-98': ['2026-11-26', ['computers'], ['Desktop UI', 'Light', 'Windows 98']],
-  'vice-86': ['2026-11-26', ['cassette', 'synthwave'], ['Cassette', 'Sunset', 'Vaporwave']],
+  'vice-86': ['2026-11-26', ['cassette', 'synthwave'], ['Palms', 'Sunset', 'Vaporwave']],
   'orbital-holiday': ['2026-11-28', ['space'], ['Poster art', 'Space travel', 'Warm']],
-  'poly-drift': ['2026-11-28', ['arcade', 'synthwave'], ['Low-poly', 'Neon', 'Racing']],
-  'dead-channel': ['2026-11-28', ['film'], ['Broadcast', 'CRT', 'Glitch']],
-  'prism-drive': ['2026-11-28', ['arcade'], ['Cartridge', 'Pastel', 'Translucent']],
-  'parallax-coast': ['2026-11-28', ['arcade'], ['Coast', 'Pixel art', 'Platformer']],
+  'poly-drift': ['2026-11-28', ['arcade', 'synthwave'], ['Neon', 'Night drive', 'Racing']],
+  'dead-channel': ['2026-11-28', ['film'], ['Broadcast', 'CRT', 'Television']],
+  'prism-drive': ['2026-11-28', ['arcade'], ['Compact disc', 'Pastel', 'Translucent']],
+  'parallax-coast': ['2026-11-28', ['arcade'], ['Coast', 'Platformer', 'Summer']],
   bathysignal: ['2026-11-28', ['instruments'], ['Dark', 'Sonar', 'Underwater']],
-  'webring-fm': ['2026-11-28', ['computers'], ['Desktop UI', 'Dial-up', 'Pixel art']],
-  'ghost-cartridge': ['2026-11-28', ['arcade'], ['Handheld', 'Monochrome', 'Pixel art']],
+  'webring-fm': ['2026-11-28', ['computers'], ['Desktop UI', 'Dial-up', 'Space travel']],
+  'ghost-cartridge': ['2026-11-28', ['arcade'], ['Handheld', 'Monochrome', 'Retro']],
   'rental-planet': ['2026-11-28', ['film', 'space'], ['Poster art', 'Space travel', 'VHS']],
-  'owl-really': ['2026-11-28', ['computers'], ['Forums', 'Meme', 'Pixel art']],
+  'owl-really': ['2026-11-28', ['computers'], ['Forums', 'Meme', 'Owl']],
   'rocket-relay': ['2026-11-28', ['space'], ['Comic art', 'Halftone', 'Robot']],
   'basement-copy': ['2026-11-28', ['cassette'], ['Cassette', 'Gig poster', 'Grunge']],
-  'ribbon-pop': ['2026-11-28', ['cassette'], ['Cassette', 'Pastel', 'Stickers']],
+  'ribbon-pop': ['2026-11-28', ['cassette'], ['Kitten', 'Pastel', 'Strawberry']],
   'side-a': ['2026-11-28', ['cassette'], ['Cassette', 'Metal', 'Portable stereo']],
   dcc: ['2026-12-20', ['synthwave'], ['Amber', 'Dark', 'Neon']],
 };

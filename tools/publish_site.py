@@ -200,7 +200,7 @@ def _track_key(track):
 
 
 def theme_editions(config, slug, *builds):
-    """One edition per track, best first: [{track, url, sha256, label}] from (url, sha256, pack) builds."""
+    """One edition per track, best first: [{track, url, sha256, version, label}] from (url, sha256, pack) builds."""
     labelled = []
     for url, digest, pack in builds:
         if pack["frames"] not in (0, 16):
@@ -213,7 +213,10 @@ def theme_editions(config, slug, *builds):
         found = next(((url, digest, label) for url, digest, since, label in labelled
                       if since is None or _track_key(track) >= _track_key(since)), None)
         if found:
-            editions.append({"track": track, "url": found[0], "sha256": found[1], "label": found[2]})
+            # Pack URLs end in -<version>.gtheme.
+            version = re.search(r"-(\d+\.\d+\.\d+)\.gtheme$", found[0])
+            editions.append({"track": track, "url": found[0], "sha256": found[1],
+                             **({"version": version[1]} if version else {}), "label": found[2]})
     return editions
 
 

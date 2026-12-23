@@ -583,23 +583,18 @@ class StudioPublicationTests(unittest.TestCase):
         self.assertIn(b'src="/studio/gallery.js?v=' + version + b'"', files['themes.html'])
 
     def test_gallery_packs_ship_with_their_catalog_digest_and_remix_sources(self):
-        items = ("gnaramp", "orbital-holiday", "poly-drift", "dead-channel", "prism-drive", "parallax-coast",
-                 "bathysignal", "webring-fm", "ghost-cartridge", "rental-planet", "owl-really")
         files = publisher.public_files()
         catalog = {theme["id"]: theme for theme in json.loads(files["themes-catalog.json"])["themes"]}
         screens = json.loads(files["studio/theme-compatibility.json"])
         # Released Companion builds reject unknown catalog fields; compatibility stays in the sidecar.
         self.assertEqual(json.loads(files["themes-catalog.json"]), json.loads((publisher.SITE / "themes-catalog.json").read_text()))
-        vice = catalog["vice-86"]
-        if json.loads(files[vice["source"]])["version"] == vice["version"]:
-            self.assertEqual(screens[vice["sha256"]], {
-                "screens": ["480x222"], "players": ["echo"],
-                # A classic pack loads on every track; MINI and DAP Neo, on 1.1 only, get it too.
-                "editions": [{"track": track, "url": vice["downloadUrl"], "sha256": vice["sha256"], "label": "Classic"}
-                             for track in ("1.0", "1.1")],
-            })
-        else:  # The listing follows the published release until the next one ships the newer pack.
-            self.assertNotIn(vice["sha256"], screens)
+        # A theme without motion additions offers its classic pack on every track.
+        dcc = catalog["dcc"]
+        self.assertEqual(screens[dcc["sha256"]], {
+            "screens": [], "players": ["echo", "echo-mini", "fosi-neo"],
+            "editions": [{"track": track, "url": dcc["downloadUrl"], "sha256": dcc["sha256"],
+                          "version": dcc["version"], "label": "Classic"} for track in ("1.0", "1.1")],
+        })
         classic = catalog["gnaramp"]
         editions = screens[classic["sha256"]]
         self.assertEqual(editions["screens"], ["320x170", "320x240", "480x222"])
@@ -607,16 +602,22 @@ class StudioPublicationTests(unittest.TestCase):
         motion = json.loads(files["studio/examples/gnaramp/motion.json"])
         self.assertEqual(editions["motion"], f"gnaramp-{motion['version']}.gtheme")
         self.assertEqual(editions["editions"], [
-            {"track": "1.0", "url": classic["downloadUrl"], "sha256": classic["sha256"], "label": "Classic"},
+            {"track": "1.0", "url": classic["downloadUrl"], "sha256": classic["sha256"],
+             "version": classic["version"], "label": "Classic"},
             {"track": "1.1", "url": publisher.GALLERY_PACK_ORIGIN + "studio/packs/" + editions["motion"],
-             "sha256": motion["sha256"], "label": "Animated"},
+             "sha256": motion["sha256"], "version": motion["version"], "label": "Animated"},
         ])
+        for slug, listing in catalog.items():
+            if slug != "dcc":
+                with self.subTest(theme=slug):
+                    self.assertEqual(screens[listing["sha256"]]["players"], ["echo", "echo-mini", "fosi-neo"])
+                    self.assertEqual([item["label"] for item in screens[listing["sha256"]]["editions"]], ["Classic", "Animated"])
         animated = files["studio/packs/" + editions["motion"]]
         self.assertEqual(hashlib.sha256(animated).hexdigest(), motion["sha256"])
         self.assertEqual(animated[20:36], UUID(classic["uuid"]).bytes)
         for entry in motion["assets"]:
             self.assertIn("studio/examples/gnaramp/" + entry["file"], files)
-        for slug in items:
+        for slug in catalog:
             with self.subTest(theme=slug):
                 listing = catalog[slug]
                 url = urlsplit(listing["downloadUrl"])
