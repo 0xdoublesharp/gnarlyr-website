@@ -91,7 +91,9 @@ class FosiDapNeoSiteTests(unittest.TestCase):
                 self.assertEqual([entry["screen"]["width"], entry["screen"]["height"]], guide_profile["screen"])
                 media = entry["media"]
                 self.assertTrue((SITE / media["hero"]).is_file())
-                self.assertEqual([media["width"], media["height"]], guide_profile["screen"])
+                # The DAP Neo starts in portrait, so its captures are upright.
+                size = guide_profile["screen"][::-1] if player_id == "fosi-neo" else guide_profile["screen"]
+                self.assertEqual([media["width"], media["height"]], size)
                 self.assertIn(entry["name"], media["alt"])
                 self.assertRegex(entry["shop"]["url"], r"^https://www\.amazon\.com/dp/[A-Z0-9]+\?tag=" + re.escape(BRAND.lower()) + "-20$")
                 self.assertIn(entry["shortName"], entry["shop"]["label"])
@@ -298,12 +300,12 @@ class FosiDapNeoSiteTests(unittest.TestCase):
             self.assertIn(detail, hardware)
 
         for detail in (
-            "Vol− + Wheel CCW",
-            "Vol− + Wheel CW",
+            "Double-click Center",
+            "Vol− + Wheel",
             "Power + Wheel",
-            "Power + Center Hold",
+            "Power + Center",
             "Power + Side Vol+",
-            "USB DAC Settings",
+            "Side Vol+ / Vol−",
         ):
             self.assertIn(detail, docs)
 

@@ -466,6 +466,11 @@ h3 { margin-bottom: 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.0
 .screen-image.screen-image--portrait { max-width: 244px; margin-inline: auto; padding: 10px 10px 24px; }
 .screen-image--portrait img { aspect-ratio: 222 / 480; }
 [data-player-guide] .screen-image img, .screen-image img[data-player-screen] { aspect-ratio: auto; }
+/* DAP Neo captures are upright. The figures and player screens are generated, so match them by image. */
+.screen-image:has(img[src*="/fosi-neo/"]:not([hidden], [src*="-landscape"])) { max-width: 264px; margin-inline: auto; padding: 10px 10px 24px; }
+.hardware-visual[data-player-panel="fosi-neo"] .device-display { max-width: 264px; margin-inline: auto; }
+.hardware-visual[data-player-panel="fosi-neo"] .player-card-screen { padding: 0; }
+.hardware-visual[data-player-panel="fosi-neo"] .player-card-screen img { height: auto; max-height: none; }
 
 /* Sections */
 .format-strip { border-block: 1px solid var(--line); background: var(--surface); }

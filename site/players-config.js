@@ -274,8 +274,8 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       },
       "media": {
         "hero": "assets/screens/fosi-neo/now-playing-spectrum.png",
-        "width": 320,
-        "height": 240,
+        "width": 240,
+        "height": 320,
         "alt": "Now Playing with the spectrum visualizer on Fosi Audio DAP Neo"
       },
       "shop": {
