@@ -626,17 +626,17 @@ test('the language builder reports downloaded packs and verified official import
     ['language_builder', { action: 'load-starter', code: 'es' }],
   ], '/languages.html');
 
-  fields.get('language-code').value = 'pl';
-  fields.get('language-name').value = 'Polski';
-  fields.get('translation-text').value = 'STR_CHIP_VOL = Głośność';
+  fields.get('language-code').value = 'ko';
+  fields.get('language-name').value = '한국어';
+  fields.get('translation-text').value = 'STR_CHIP_VOL = 음량';
   fields.get('language-builder').emit('submit', { preventDefault() {} });
   const stableFontHelp = /needs .*extra\.font.*USB.*Companion.*python3 tools\/echo_sync\.py/;
   const extraFontHelp = new RegExp(`needs music fonts.*Companion.*${domain}/fonts.*${identity.id}\\.FNT`);
   assert.match(fields.get('pack-summary').textContent, extraFontHelp);
   assert.equal(fields.get('download-pack').disabled, false);
-  const polish = environment.LanguagePacks.buildPack('pl', 'Polski', 'STR_CHIP_VOL = Głośność');
-  const polishFile = { size: polish.byteLength, arrayBuffer: async () => polish.buffer };
-  await fields.get('pack-file').emit('change', { target: { files: [polishFile] } });
+  const korean = environment.LanguagePacks.buildPack('ko', '한국어', 'STR_CHIP_VOL = 음량');
+  const koreanFile = { size: korean.byteLength, arrayBuffer: async () => korean.buffer };
+  await fields.get('pack-file').emit('change', { target: { files: [koreanFile] } });
   assert.match(fields.get('inspection-status').textContent, extraFontHelp);
   assert.equal(fields.get('edit-pack').disabled, false);
 
@@ -645,7 +645,7 @@ test('the language builder reports downloaded packs and verified official import
   firmware.emit('change');
   assert.equal(fields.get('edit-pack').disabled, true);
   assert.equal(fields.get('download-pack').disabled, true);
-  await fields.get('pack-file').emit('change', { target: { files: [polishFile] } });
+  await fields.get('pack-file').emit('change', { target: { files: [koreanFile] } });
   assert.match(fields.get('inspection-status').textContent, /different firmware template/);
 
   const stable = environment.LanguagePacks.buildPack('pl', 'Polski', 'STR_CHIP_VOL = Głośność', environment.LANGUAGE_STABLE_CATALOGUE);

@@ -40,7 +40,7 @@ export function decodeThemeLink(token) {
     controls /= radix;
     if (index) style.unshift({ kind: item.kind, target: item.target, value: item.values[index - 1] });
   }
-  if (controls >= 20n) throw new Error('Unknown theme link version or invalid controls');
+  if (controls >= BigInt(BASES.length * 4)) throw new Error('Unknown theme link version or invalid controls');
   const flags = Number(controls);
   return { palette, base: BASES[flags >>> 2], horizon: Boolean(flags & 1), header_rule: Boolean(flags & 2), style };
 }

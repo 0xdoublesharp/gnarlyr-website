@@ -131,7 +131,7 @@
       "id": "prism-drive",
       "name": "Prism Drive",
       "uuid": "15a47581-8b14-527e-9d2a-bdb50ac40d7c",
-      "version": "1.1.1",
+      "version": "1.2.1",
       "tagline": "A translucent cartridge with silver-lilac iridescence and mint diffraction.",
       "swatches": [
         "#eaeafd",
@@ -141,8 +141,8 @@
         "#434891"
       ],
       "previewUrl": "assets/themes/prism-drive.png",
-      "downloadUrl": "https://gnarlyr.com/studio/packs/prism-drive-1.1.1.gtheme",
-      "sha256": "1eaf8700b71a85fac47d731f1c6d5605c1e6f6f3a8d881198671fbbd8bf67479",
+      "downloadUrl": "https://gnarlyr.com/studio/packs/prism-drive-1.2.1.gtheme",
+      "sha256": "2aec93d02b3d3511cd9e8f58bebbaf249357f3227b250a5cb0992f3adc6bef8c",
       "creator": "doublesharp",
       "licence": "CC0-1.0",
       "source": "studio/examples/prism-drive/theme.json"

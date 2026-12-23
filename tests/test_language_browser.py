@@ -100,7 +100,7 @@ class LanguageBrowserTests(unittest.TestCase):
         self.assertEqual(base64.b64decode(result["result"]["pack"]),
                          self.pack(STR_SETTINGS="Ajustes"))
 
-    def test_polish_pack_matches_python_byte_for_byte_with_extra_font(self):
+    def test_polish_pack_matches_python_byte_for_byte_without_extra_font(self):
         text = "STR_LANGUAGE_NAME = Polski\nSTR_CHIP_VOL = Głośność\nSTR_SETTINGS = ĄąĆćĘęŁłŃńÓóŚśŹźŻż\n"
         with tempfile.TemporaryDirectory() as directory:
             languages = Path(directory)
@@ -111,9 +111,9 @@ class LanguageBrowserTests(unittest.TestCase):
         self.assertTrue(response["ok"], response)
         pack = base64.b64decode(response["result"]["pack"])
         self.assertEqual(pack, expected)
-        self.assertEqual(struct.unpack_from("<H", pack, lang_pack.HEADER.size + 2), (1,))
+        self.assertEqual(struct.unpack_from("<H", pack, lang_pack.HEADER.size + 2), (0,))
         info = self.validate(pack)
-        self.assertTrue(info["needs_extra_font"])
+        self.assertFalse(info["needs_extra_font"])
         self.assertEqual(response["result"]["info"], info)
 
     def test_polish_starter_matches_the_firmware_without_english_fallbacks(self):
@@ -143,15 +143,15 @@ class LanguageBrowserTests(unittest.TestCase):
                 self.assertEqual(response["result"]["info"], self.validate(pack))
 
     def test_unsupported_characters_report_the_codepoint(self):
-        response = self.browser("build", code="en", name="English", text="STR_SETTINGS = Music 🎵")
+        response = self.browser("build", code="en", name="English", text="STR_SETTINGS = Music 𝄞")
         self.assertFalse(response["ok"], response)
         self.assertIn("STR_SETTINGS", response["message"])
-        self.assertIn("U+1F3B5", response["message"])
-        with self.assertRaisesRegex(lang_pack.PackError, r"U\+1F3B5"):
-            self.validate(self.pack(STR_SETTINGS="Music 🎵"))
+        self.assertIn("U+1D11E", response["message"])
+        with self.assertRaisesRegex(lang_pack.PackError, r"U\+1D11E"):
+            self.validate(self.pack(STR_SETTINGS="Music 𝄞"))
 
     def test_inspection_rejects_both_extra_font_flag_mismatches(self):
-        for text, flags in (("Głośność", 0), ("Volume", 1)):
+        for text, flags in (("음량", 0), ("Volume", 1)):
             with self.subTest(text=text, flags=flags):
                 pack = bytearray(self.pack(STR_CHIP_VOL=text))
                 struct.pack_into("<H", pack, lang_pack.HEADER.size + 2, flags)
@@ -175,7 +175,7 @@ class LanguageBrowserTests(unittest.TestCase):
             {"text": "STR_UNKNOWN_TRANSLATION = A"},
             {"text": "this is not a catalogue entry"},
             {"text": "STR_PLACE = {0}"},
-            {"text": "STR_SETTINGS = Music 😀"},
+            {"text": "STR_SETTINGS = Music 𝄞"},
             {"text": "STR_LANGUAGE_NAME = Different"},
             {"code": "longer"},
             {"code": "a/b"},

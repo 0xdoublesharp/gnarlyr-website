@@ -592,12 +592,15 @@ class StudioPublicationTests(unittest.TestCase):
         # Released Companion builds reject unknown catalog fields; compatibility stays in the sidecar.
         self.assertEqual(json.loads(files["themes-catalog.json"]), json.loads((publisher.SITE / "themes-catalog.json").read_text()))
         vice = catalog["vice-86"]
-        self.assertEqual(screens[vice["sha256"]], {
-            "screens": ["480x222"], "players": ["echo"],
-            # A classic pack loads on every track; MINI and DAP Neo, on 1.1 only, get it too.
-            "editions": [{"track": track, "url": vice["downloadUrl"], "sha256": vice["sha256"], "label": "Classic"}
-                         for track in ("1.0", "1.1")],
-        })
+        if json.loads(files[vice["source"]])["version"] == vice["version"]:
+            self.assertEqual(screens[vice["sha256"]], {
+                "screens": ["480x222"], "players": ["echo"],
+                # A classic pack loads on every track; MINI and DAP Neo, on 1.1 only, get it too.
+                "editions": [{"track": track, "url": vice["downloadUrl"], "sha256": vice["sha256"], "label": "Classic"}
+                             for track in ("1.0", "1.1")],
+            })
+        else:  # The listing follows the published release until the next one ships the newer pack.
+            self.assertNotIn(vice["sha256"], screens)
         classic = catalog["gnaramp"]
         editions = screens[classic["sha256"]]
         self.assertEqual(editions["screens"], ["320x170", "320x240", "480x222"])

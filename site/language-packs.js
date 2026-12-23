@@ -139,18 +139,20 @@
   }
 
   function textBlock(ids, texts) {
-    const strings = ids.map(id => encode(texts[id], id));
     const table = ids.length * 2;
-    const size = table + strings.reduce((total, item) => total + item.length + 1, 0);
+    const places = new Map();
+    let size = table;
+    for (const id of ids) {
+      if (places.has(texts[id])) continue;
+      const bytes = encode(texts[id], id);
+      places.set(texts[id], {at: size, bytes});
+      size += bytes.length + 1;
+    }
     if (size - table > 0x10000) fail("This pack's text is too long for the player.");
     const block = new Uint8Array(size);
     const view = new DataView(block.buffer);
-    let cursor = table;
-    strings.forEach((item, index) => {
-      view.setUint16(index * 2, cursor - table, true);
-      block.set(item, cursor);
-      cursor += item.length + 1;
-    });
+    ids.forEach((id, index) => view.setUint16(index * 2, places.get(texts[id]).at - table, true));
+    for (const {at, bytes} of places.values()) block.set(bytes, at);
     return block;
   }
 

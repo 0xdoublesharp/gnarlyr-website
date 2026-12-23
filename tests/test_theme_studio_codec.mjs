@@ -1045,13 +1045,14 @@ test('each built-in palette is selectable in the Theme Studio preset menu', asyn
   } finally { page.close(); }
 });
 
-test('the five firmware palettes match Theme Studio after RGB565 conversion', async () => {
+test('the firmware palettes match Theme Studio after RGB565 conversion', async () => {
   const { BUILTINS } = await import(new URL('builtins.js', studio));
   const { BASES, ROLES } = await import(new URL('gtheme-codec.js', studio));
   const { builtinPalette } = await import(new URL('palette.js', studio));
   const { rgb565 } = await import(new URL('art-codec.js', studio));
   const source = readFileSync(join(root, 'firmware/src/app/default_theme.c'), 'utf8');
-  const blocks = source.split('.colors = {').slice(1);
+  const blocks = source.slice(source.indexOf('PALETTES['), source.indexOf('}};')).split('{.background').slice(1)
+    .map(block => '.background' + block);
   assert.deepEqual(Object.keys(BUILTINS), BASES);
   assert.equal(blocks.length, BASES.length);
   for (const [index, base] of BASES.entries()) {
@@ -1060,10 +1061,12 @@ test('the five firmware palettes match Theme Studio after RGB565 conversion', as
     ), ([, role, r, g, b]) => [role, rgb565(+r, +g, +b)]));
     const theme = builtinPalette(base);
     assert.deepEqual(Array.from(theme.palette), ROLES.map(role => colors[role]), base);
-    for (const flag of ['horizon', 'header_rule']) {
-      assert.ok(blocks[index].includes('.' + flag + ' = ' + theme[flag]), base + ' ' + flag);
-    }
   }
+  const flagged = Array.from(source.match(/header_rule = (.*?);/s)[1].matchAll(/APPEARANCE_(\w+)/g), ([, name]) => name);
+  assert.match(source, /theme->horizon = false;/);
+  assert.deepEqual(BASES.filter(base => builtinPalette(base).horizon), []);
+  assert.deepEqual(BASES.filter(base => builtinPalette(base).header_rule), ['neon', 'sunset']);
+  assert.deepEqual(flagged, ['NEON_NOIR', 'SUNSET']);
 });
 
 test('built-in themes keep labels and controls legible on native displays', async () => {
@@ -1088,9 +1091,10 @@ test('built-in themes keep labels and controls legible on native displays', asyn
     }
     check('background', 'text text_secondary text_tertiary accent accent_alt success danger');
     check('header_background', 'header_text');
-    check('focus', 'selection_text text_secondary accent danger');
+    // Sleeve fills the selected row and draws everything on it in the selection inks.
+    check('focus', base === 'sleeve' ? 'selection_text selection_shine' : 'selection_text text_secondary accent danger');
     check('background', 'scrollbar_thumb chevron', 3);
-    check('focus', 'chevron', 3);
+    if (base !== 'sleeve') check('focus', 'chevron', 3);
     check('backdrop_bottom', 'text accent');
   }
   assert.deepEqual(failures, []);

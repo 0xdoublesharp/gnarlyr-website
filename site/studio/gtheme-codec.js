@@ -5,7 +5,7 @@ export const ROLES = Object.freeze([
   'selection_shine', 'selection_text', 'header_background', 'header_top', 'header_text', 'divider',
   'scrollbar_thumb', 'danger', 'success', 'chevron', 'accent', 'accent_alt', 'backdrop_top', 'backdrop_bottom',
 ]);
-export const BASES = ['graphite', 'neon', 'sunset', 'glass', 'classic'];
+export const BASES = ['graphite', 'neon', 'sunset', 'glass', 'classic', 'instrument', 'sleeve'];
 export const ORIENTATIONS = ['landscape', 'portrait', 'any'];
 export const TEXT_SIZES = ['small', 'medium', 'large', 'any'];
 export const MAX_BYTES = 2_097_152;
