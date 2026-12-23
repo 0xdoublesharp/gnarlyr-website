@@ -29,6 +29,7 @@ REPEATED_KEY = re.compile(r"(.+)\*([0-9]{1,2})\Z")
 NATIVE_TESTS = ("test_usb_screen", "test_usb_dac_looks")
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 ANIMATION_FRAME_STEP = 5
+LOG_LINES = 20
 ANIMATION_FRAME_MS = ANIMATION_FRAME_STEP * 16
 
 
@@ -200,7 +201,8 @@ def run(command, log, env, cwd=FIRMWARE, timeout=180):
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
     log.write_text(result.stdout)
     if result.returncode:
-        raise ValueError(f"Command failed; see {log}")
+        tail = "\n".join(result.stdout.splitlines()[-LOG_LINES:])
+        raise ValueError(f"Command failed; see {log}\n{tail}")
     return result.stdout
 
 
@@ -266,7 +268,7 @@ def create_demo(config, work, env, source_root=FIRMWARE):
         run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-f", "ffmetadata", "-i", metadata,
              "-t", str(count * 10), "-map_metadata", "1", "-map_chapters", "1", "-c:a", "aac", "-b:a", "32k", folder / "City Stories.m4b"], work / "book.log", env)
     library = work / "library.db"
-    python = source_root / "firmware/.venv/bin/python"
+    python = build_python(source_root / "firmware")
     run([python, source_root / "firmware/tools/library_index.py", "--music", card, "--output", library], work / "index.log", env)
     if artwork:
         # Reserve stamp and record space as the player does, so its idle cover
@@ -293,7 +295,7 @@ def prepare_language(case, internal, system, work, env, source_root):
     output = internal / IDENTITY["data_directory"] / "lang"
     output.mkdir(parents=True)
     pack = output / (code + ".pack")
-    run([source_root / "firmware/.venv/bin/python", source_root / "firmware/tools/lang_pack.py",
+    run([build_python(source_root / "firmware"), source_root / "firmware/tools/lang_pack.py",
          "--languages", source, "--pack", code, "--output", pack],
         work / (case["name"] + "-language.log"), env)
     # Older source checkouts resolve language packs through the system directory.
@@ -346,7 +348,7 @@ def render_case(case, context):
         shutil.copytree(context["card"], card)
         packs = card / IDENTITY["data_directory"] / "themes"
         packs.mkdir(parents=True, exist_ok=True)
-        built = run([source_root / "firmware/.venv/bin/python", source_root / "firmware/tools/theme_pack.py",
+        built = run([build_python(source_root / "firmware"), source_root / "firmware/tools/theme_pack.py",
                      example, "--output", packs / (case["theme_example"] + ".gtheme")],
                     work / (case["name"] + "-theme.log"), env)
         theme_id = uuid.UUID(json.loads(built)["id"]).bytes
@@ -361,7 +363,7 @@ def render_case(case, context):
         prepare_language(case, internal, system, work, env, source_root)
     if case.get("combined_library"):
         shutil.copyfile(next(card.glob("*/*.flac")), internal / "Sample.flac")
-        run([source_root / "firmware/.venv/bin/python", source_root / "firmware/tools/library_index.py",
+        run([build_python(source_root / "firmware"), source_root / "firmware/tools/library_index.py",
              "--music", card, "--internal", internal, "--output", system / "library.db"],
             work / (case["name"] + "-index.log"), env)
     if case.get("keys"):
@@ -436,10 +438,16 @@ def build_directory(root, source_root, preset):
     return root / hashlib.sha256(str(source_root).encode()).hexdigest()[:8] / preset
 
 
+def build_python(firmware):
+    """The firmware's own Python tools: its linked .venv, or ECHO_VENV in a fresh checkout such as CI."""
+    folders = [firmware / ".venv", *([Path(os.environ["ECHO_VENV"])] if os.environ.get("ECHO_VENV") else [])]
+    return next((path for folder in folders if (path := folder / "bin/python").is_file()), Path(sys.executable))
+
+
 def build_simulator(source_root, build, preset, targets, jobs, work, env):
     firmware = source_root / "firmware"
     command = ["cmake", "--preset", preset, "-S", firmware, "-B", build,
-               f"-DPython3_EXECUTABLE={firmware / '.venv/bin/python'}",
+               f"-DPython3_EXECUTABLE={build_python(firmware)}",
                f"-DCMAKE_PROJECT_INCLUDE={SIMULATOR_EXTRAS}"]
     if launcher := shutil.which("sccache", path=env["PATH"]):
         command.append(f"-DCMAKE_C_COMPILER_LAUNCHER={launcher}")
