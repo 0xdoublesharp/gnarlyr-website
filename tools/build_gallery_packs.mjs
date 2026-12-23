@@ -39,9 +39,11 @@ async function editions(slug, motion) {
   const manifest = JSON.parse(await read('theme.json'));
   const pack = await buildPack(slug, read, manifest);
   if (motion) {
+    // 1.1 draws the tape itself in the theme's colors, so only a label listed in motion.json replaces it.
+    const kept = manifest.assets.filter(({ slot }) => slot !== 'cassette_label');
     const extra = JSON.parse(await read('motion.json'));
     pack.motion = await buildPack(slug, read, {
-      ...manifest, version: extra.version, assets: [...manifest.assets, ...extra.assets],
+      ...manifest, version: extra.version, assets: [...kept, ...extra.assets],
     });
   }
   return pack;
