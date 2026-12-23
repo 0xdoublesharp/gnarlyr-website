@@ -1,15 +1,22 @@
 {
   "version": 1,
-  "defaults": {
-    "frames": 900,
-    "battery": 80
-  },
+  "notes": [
+    "Sleeve is the look of a new player, so every scene uses it unless its name has a theme.",
+    "The simulator has no USB connection. USB drive and USB audio scenes are snapshots from the firmware host tests test_usb_screen and test_usb_dac_looks. The number in each file name picks the theme, orientation and text size.",
+    "\"down*7\" is seven presses. On DAP Neo, cw and ccw turn the wheel one click. up+cw and up+ccw turn it with Vol- held, for Quick Settings and Back.",
+    "DAP Neo scenes are upright, its default. Scenes named -landscape are turned. Scenes named -portrait show another album for the guide."
+  ],
+  "defaults": {"frames": 900, "battery": 80, "clock": 1797968520, "utc_offset": -480},
   "players": {
     "echo-mini": {
       "preset": "mini-512-dev",
       "size": [320, 170],
       "screens": {
-        "home": {},
+        "bluetooth": {},
+        "settings-text-size": {},
+        "settings-parametric": {},
+        "search-results": {},
+        "track-delete-confirm": {},
         "album-list": {},
         "artists": {},
         "favorites": {},
@@ -21,1899 +28,357 @@
         "music": {},
         "clock": {},
         "now-playing-full": {},
-        "equalizer-middle": {},
-        "equalizer-more": {},
-        "parametric-eq": {},
-        "sound-shaping-more": {},
-        "power": {},
-        "parametric-eq-more": {},
-        "sound-shaping-middle": {},
-        "sound-shaping-detail": {},
-        "theme-pocket-scope-list": {},
-        "theme-pocket-scope-portrait": {},
-        "theme-picker-packs": {},
-        "theme-desktop-98-list": {},
-        "theme-desktop-98-portrait": {},
-        "theme-vice-86-now-playing": {},
-        "theme-vice-86-list": {},
-        "theme-vice-86-portrait": {},
-        "usb-storage-link": {},
-        "home-playing": {},
-        "usb-mode": {
-          "keys": ["down", "down", "down", "play"],
-          "frames": 470
-        },
-        "usb-storage-overview": {},
-        "usb-storage-details": {},
+        "home": {},
+        "cover-flow": {},
+        "combined-library": {},
+        "search": {},
+        "now-playing": {},
+        "scrub-preview": {},
+        "up-next": {},
+        "mixtapes": {},
+        "listening": {},
+        "lyrics": {},
+        "audiobook-chapters": {},
+        "equalizer": {},
+        "controls": {},
+        "theme-picker": {"expected_title": "Theme", "keys": ["up", "play", "down*2", "play", "down*2", "play"], "frames": 420},
+        "usb-mode": {},
         "settings": {},
         "settings-display": {},
-        "settings-text-size": {},
-        "headphones": {
-          "keys": ["up", "play", "play", "down", "play"]
-        },
-        "headphone-profile": {
-          "keys": ["up", "play", "play", "down", "play", "down", "play"]
-        },
-        "dac-filter": {
-          "keys": ["up", "play", "play", "down", "down", "down", "down", "down", "down", "down", "play"]
-        },
-        "replay-gain": {
-          "keys": ["up", "play", "play", "down", "down", "down", "down", "down", "down", "play"]
-        },
-        "crossfeed": {
-          "keys": ["up", "play", "play", "down", "down", "down", "down", "down", "down", "down", "down", "play"]
-        },
         "settings-audio": {},
-        "equalizer": {},
-        "sound-shaping": {},
-        "settings-parametric": {},
-        "settings-comfort": {
-          "keys": ["up", "play", "down", "play", "up"]
-        },
-        "settings-power": {},
-        "settings-connections": {},
         "settings-system": {},
-        "status-bar": {},
-        "status-bar-more": {},
-        "controls": {},
         "controls-more": {},
-        "home-editor": {
-          "keys": ["up", "play", "down", "down", "play", "down", "down", "down", "down", "down", "down", "down", "play"]
-        },
+        "equalizer-middle": {},
+        "equalizer-more": {},
+        "settings-comfort": {},
+        "settings-connections": {},
+        "smart-lists": {},
+        "headphones": {},
+        "home-editor": {},
         "home-es": {},
         "home-fr": {},
         "home-de": {},
         "home-ru": {},
-        "when-plugged-in": {
-          "keys": ["up", "play", "down", "down", "down", "down", "down", "play", "down", "down", "play"]
-        },
-        "when-plugged-in-more": {
-          "keys": ["up", "play", "down", "down", "down", "down", "down", "play", "down", "down", "play", "up"]
-        },
-        "usb-mode-more": {
-          "keys": ["down", "down", "down", "play", "up"]
-        },
-        "usb-dac-overview": {},
-        "usb-dac-details": {},
-        "bluetooth": {},
-        "cover-flow": {},
-        "search": {
-          "keys": ["play", "down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "play", "play"],
-          "frames": 530
-        },
-        "search-results": {},
-        "combined-library": {},
-        "artist-albums": {},
-        "track-actions": {},
-        "track-delete-confirm": {},
-        "smart-lists": {
-          "keys": ["play", "down", "down", "down", "down", "down", "down", "play"],
-          "frames": 470
-        },
-        "now-playing": {},
-        "up-next": {},
-        "scrub-preview": {},
+        "tape-length": {},
+        "moments": {},
+        "date-time": {},
+        "home-playing": {},
         "quick-settings": {},
         "quick-settings-more": {},
-        "quick-settings-speed": {},
-        "quick-settings-style": {},
+        "status-bar": {},
+        "clear-history": {},
+        "settings-power": {},
+        "parametric-eq": {},
+        "sound-shaping": {},
+        "sound-shaping-more": {},
+        "dac-filter": {},
+        "power": {},
+        "status-bar-more": {},
+        "parametric-eq-more": {"keys": ["up", "play*2", "down*5", "play*2", "down*4"]},
+        "sound-shaping-middle": {},
+        "sound-shaping-detail": {},
+        "playback-speed": {},
+        "sleep-timer": {},
+        "sleep-timer-more": {},
+        "recap": {},
+        "replay-gain": {},
+        "when-plugged-in": {},
+        "when-plugged-in-more": {},
+        "usb-mode-more": {},
+        "artist-albums": {},
+        "playback-speed-more": {},
+        "now-playing-style": {},
+        "crossfeed": {},
+        "headphone-profile": {},
         "now-playing-cassette": {},
         "now-playing-vu": {},
         "now-playing-spectrum": {},
-        "now-playing-style": {
-          "keys": ["up", "play", "down", "down", "play", "down", "down", "down", "down", "down", "play"],
-          "frames": 490
-        },
-        "playback-speed": {
-          "keys": ["up", "play", "down", "play", "down", "down", "down", "down", "down", "play"],
-          "frames": 500
-        },
-        "playback-speed-more": {
-          "keys": ["up", "play", "down", "play", "down", "down", "down", "down", "down", "play", "down", "down", "down", "down", "down", "down"],
-          "frames": 530
-        },
-        "sleep-timer": {
-          "keys": ["up", "play", "down", "play", "down", "down", "play"],
-          "frames": 470
-        },
-        "sleep-timer-more": {
-          "keys": ["up", "play", "down", "play", "down", "down", "play", "up"],
-          "frames": 470
-        },
-        "mixtapes": {
-          "keys": ["play", "down", "down", "down", "down", "down", "down", "down", "play", "play", "back:long", "down", "down", "play", "play", "play:long"],
-          "frames": 630
-        },
-        "tape-length": {
-          "expected_title": "Mix format",
-          "keys": ["down", "play", "down", "play"],
-          "frames": 470
-        },
-        "moments": {},
-        "listening": {
-          "keys": ["play", "down", "down", "down", "down", "down", "down", "down", "play", "play", "menu+down:held", "back:long", "down", "down", "down", "down", "play"],
-          "frames": 890
-        },
-        "clear-history": {},
-        "recap": {
-          "keys": ["down", "down", "play", "play"],
-          "frames": 395
-        },
-        "audiobook-chapters": {},
-        "lyrics": {},
-        "date-time": {
-          "keys": ["up", "play", "down", "down", "play", "down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "play"],
-          "frames": 530
-        },
-        "theme-picker": {
-          "expected_title": "Theme",
-          "keys": ["up", "play", "down", "down", "play", "down", "down", "play"],
-          "frames": 420
-        },
         "theme-pocket-scope": {},
         "theme-pocket-scope-now-playing": {},
+        "theme-pocket-scope-list": {},
+        "theme-pocket-scope-portrait": {},
+        "theme-picker-packs": {},
         "theme-desktop-98": {},
         "theme-desktop-98-now-playing": {},
-        "theme-vice-86": {}
+        "theme-desktop-98-list": {},
+        "theme-desktop-98-portrait": {},
+        "theme-vice-86": {},
+        "theme-vice-86-now-playing": {},
+        "theme-vice-86-list": {},
+        "theme-vice-86-portrait": {},
+        "usb-storage-overview": {},
+        "usb-storage-details": {},
+        "usb-storage-link": {},
+        "usb-dac-overview": {},
+        "usb-dac-details": {},
+        "track-actions": {},
+        "quick-settings-style": {},
+        "quick-settings-speed": {},
+        "now-playing-scope": {},
+        "volume-steps": {},
+        "recap-card": {},
+        "theme-neon-noir": {},
+        "theme-neon-noir-now-playing": {},
+        "usb-dac-vu": {},
+        "usb-dac-spectrum": {},
+        "usb-dac-scope": {}
       }
     },
     "fosi-neo": {
       "preset": "fosi-neo-dev",
-      "size": [320, 240],
-      "shared_routes": "echo-mini",
-      "screens": {}
+      "size": [240, 320],
+      "portrait_views": [],
+      "screens": {
+        "bluetooth": {"keys": ["ccw", "play", "cw*5", "play*2"], "frames": 302},
+        "settings-text-size": {"keys": ["ccw", "play", "cw*2", "play", "cw*3", "play"], "frames": 302},
+        "settings-parametric": {"keys": ["ccw", "play*2", "cw*5"], "frames": 280},
+        "search-results": {"keys": ["play", "cw*11", "play*2", "play:long"], "frames": 492},
+        "track-delete-confirm": {"keys": ["play", "cw*7", "play", "play:long", "cw*7", "play"], "frames": 552},
+        "album-list": {"keys": ["play*2"], "frames": 160},
+        "artists": {"keys": ["play", "cw", "play"], "frames": 180},
+        "favorites": {"keys": ["play*2", "play:long", "cw*3", "play:long", "cw*2", "play:long", "up+ccw", "cw*2", "play"], "frames": 616},
+        "playlists": {"keys": ["play", "cw*3", "play"], "frames": 220},
+        "all-songs": {"keys": ["play", "cw*7", "play"], "frames": 300},
+        "album-artists": {"keys": ["play", "cw*8", "play"], "frames": 320},
+        "genres": {"keys": ["play", "cw*9", "play"], "frames": 340},
+        "my-tags": {"keys": ["play", "cw*10", "play"], "frames": 360},
+        "music": {"keys": ["play"], "frames": 138},
+        "clock": {"keys": ["ccw*2", "play"], "frames": 178},
+        "now-playing-full": {"keys": ["ccw", "play", "cw*2", "play", "cw*6", "play", "cw", "play", "up+ccw*2", "cw", "play", "cw*7", "play*2"], "frames": 933},
+        "home": {"keys": [], "frames": 625},
+        "cover-flow": {"keys": ["play", "cw*5", "play", "cw*3"], "frames": 320},
+        "combined-library": {"keys": ["play", "cw*4", "play"], "frames": 240},
+        "search": {"keys": ["play", "cw*11", "play"], "frames": 380},
+        "now-playing": {"keys": ["play", "cw*7", "play*2"], "frames": 477},
+        "scrub-preview": {"keys": ["play", "cw*7", "play", "cw*5", "play", "cw*3"], "frames": 449},
+        "up-next": {"keys": ["play", "cw*7", "play*2", "up+cw", "play"], "frames": 368},
+        "mixtapes": {"keys": ["play", "cw*7", "play*2", "up+ccw*3", "cw*2", "play*2", "play:long"], "frames": 773},
+        "listening": {"keys": ["play", "cw*7", "play*2", "up+ccw*3", "menu:held*30", "cw*4", "play"], "frames": 10096},
+        "lyrics": {"keys": ["play", "cw*7", "play", "cw*2", "play", "up+cw", "cw*8", "play"], "frames": 1023},
+        "audiobook-chapters": {"keys": ["play", "cw*12", "play", "play:long"], "frames": 490},
+        "equalizer": {"keys": ["ccw", "play*3", "cw"], "frames": 222},
+        "controls": {"keys": ["ccw", "play", "cw*6", "play"], "frames": 300},
+        "theme-picker": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play"], "frames": 282, "expected_title": "Theme"},
+        "usb-mode": {"keys": ["cw*3", "play"], "frames": 198},
+        "settings": {"keys": ["ccw", "play"], "frames": 158},
+        "settings-display": {"keys": ["ccw", "play", "cw*2", "play"], "frames": 220},
+        "settings-audio": {"keys": ["ccw", "play*2"], "frames": 180},
+        "settings-system": {"keys": ["ccw", "play", "cw*7", "play"], "frames": 320},
+        "controls-more": {"keys": ["ccw", "play", "cw*6", "play", "cw*14"], "frames": 580},
+        "equalizer-middle": {"keys": ["ccw", "play*3", "cw*4"], "frames": 282},
+        "equalizer-more": {"keys": ["ccw", "play*3", "cw*8"], "frames": 362},
+        "settings-comfort": {"keys": ["ccw", "play", "cw", "play", "cw*6"], "frames": 320},
+        "settings-connections": {"keys": ["ccw", "play", "cw*5", "play"], "frames": 280},
+        "smart-lists": {"keys": ["play", "cw*6", "play"], "frames": 280},
+        "headphones": {"keys": ["ccw", "play*2", "cw", "play"], "frames": 222},
+        "home-editor": {"keys": ["ccw", "play", "cw*2", "play", "cw*8", "play"], "frames": 402},
+        "home-es": {"keys": ["ccw", "play", "cw*3", "play", "cw", "play", "up+ccw*2", "cw"], "frames": 900},
+        "home-fr": {"keys": ["ccw", "play", "cw*3", "play", "cw", "play", "up+ccw*2", "cw"], "frames": 1300},
+        "home-de": {"keys": ["ccw", "play", "cw*3", "play", "cw", "play", "up+ccw*2", "cw"], "frames": 1600},
+        "home-ru": {"keys": ["ccw", "play", "cw*3", "play", "cw", "play", "up+ccw*2", "cw"], "frames": 1900},
+        "tape-length": {"keys": ["cw", "play", "cw", "play"], "frames": 200},
+        "moments": {"keys": ["play", "cw*7", "play", "cw*2", "play", "up+ccw*3", "cw*4", "play", "cw*5", "play*2"], "frames": 885},
+        "date-time": {"keys": ["ccw", "play", "cw*2", "play", "cw*11", "play"], "frames": 462},
+        "home-playing": {"keys": ["play", "cw*7", "play", "cw*2", "play", "up+ccw*3"], "frames": 434},
+        "quick-settings": {"keys": ["play", "cw*7", "play*2", "up+cw"], "frames": 346},
+        "quick-settings-more": {"keys": ["play", "cw*7", "play*2", "up+cw", "cw*10"], "frames": 546},
+        "status-bar": {"keys": ["ccw", "play", "cw*2", "play", "cw*7", "play"], "frames": 382},
+        "clear-history": {"keys": ["play", "cw*7", "play*2", "up+ccw*3", "menu:held*30", "cw*4", "play", "play:long"], "frames": 10186},
+        "settings-power": {"keys": ["ccw", "play", "cw*4", "play"], "frames": 260},
+        "parametric-eq": {"keys": ["ccw", "play*2", "cw*5", "play*2"], "frames": 324},
+        "sound-shaping": {"keys": ["ccw", "play*3", "ccw*2", "play"], "frames": 264},
+        "sound-shaping-more": {"keys": ["ccw", "play*3", "ccw*2", "play", "cw*9"], "frames": 444},
+        "dac-filter": {"keys": ["ccw", "play*2", "cw*7", "play"], "frames": 342},
+        "power": {"keys": ["ccw", "play", "cw*4", "play", "cw*4"], "frames": 340},
+        "status-bar-more": {"keys": ["ccw", "play", "cw*2", "play", "cw*7", "play", "cw*5"], "frames": 482},
+        "parametric-eq-more": {"keys": ["ccw", "play*2", "cw*5", "play*2", "cw*5"], "frames": 424},
+        "sound-shaping-middle": {"keys": ["ccw", "play*3", "ccw*2", "play", "cw*3"], "frames": 324},
+        "sound-shaping-detail": {"keys": ["ccw", "play*3", "ccw*2", "play", "cw*6"], "frames": 384},
+        "playback-speed": {"keys": ["ccw", "play", "cw", "play", "cw*5", "play"], "frames": 322},
+        "sleep-timer": {"keys": ["ccw", "play", "cw", "play", "cw*2", "play"], "frames": 262},
+        "sleep-timer-more": {"keys": ["ccw", "play", "cw", "play", "cw*2", "play", "cw*8"], "frames": 422},
+        "recap": {"keys": ["play", "cw*7", "play*2", "up+ccw*3", "menu:held*30", "cw*4", "play*2"], "frames": 10118},
+        "replay-gain": {"keys": ["ccw", "play*2", "cw*6", "play"], "frames": 322},
+        "when-plugged-in": {"keys": ["ccw", "play", "cw*5", "play", "cw*2", "play"], "frames": 342},
+        "when-plugged-in-more": {"keys": ["ccw", "play", "cw*5", "play", "cw*2", "play", "cw*5"], "frames": 442},
+        "usb-mode-more": {"keys": ["cw*3", "play", "cw*2"], "frames": 238},
+        "artist-albums": {"keys": ["play", "cw", "play", "cw*2", "play"], "frames": 547},
+        "playback-speed-more": {"keys": ["ccw", "play", "cw", "play", "cw*5", "play", "cw*6"], "frames": 442},
+        "now-playing-style": {"keys": ["ccw", "play", "cw*2", "play", "cw*6", "play"], "frames": 362},
+        "crossfeed": {"keys": ["ccw", "play*2", "cw*8", "play"], "frames": 362},
+        "headphone-profile": {"keys": ["ccw", "play*2", "cw", "play", "cw", "play"], "frames": 264},
+        "now-playing-cassette": {"keys": ["ccw", "play", "cw*2", "play", "cw*6", "play", "cw*2", "play", "up+ccw*2", "cw", "play", "cw*7", "play*2"], "frames": 953},
+        "now-playing-vu": {"keys": ["ccw", "play", "cw*2", "play", "cw*6", "play", "cw*3", "play", "up+ccw*2", "cw", "play", "cw*7", "play", "cw*7", "down:held*2", "play"], "frames": 2253},
+        "now-playing-spectrum": {"keys": ["ccw", "play", "cw*2", "play", "cw*6", "play", "cw*4", "play", "up+ccw*2", "cw", "play", "cw*7", "play", "cw*6", "down:held*2", "play"], "frames": 2253},
+        "theme-pocket-scope": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "cw", "play", "up+ccw*2", "cw"], "frames": 1450},
+        "theme-pocket-scope-now-playing": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "cw", "play", "up+ccw*2", "cw", "play", "cw*7", "play", "cw*6", "play"], "frames": 923},
+        "theme-pocket-scope-list": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "cw", "play", "up+ccw*2", "cw", "play"], "frames": 414},
+        "theme-picker-packs": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "cw", "play*2"], "frames": 346},
+        "theme-desktop-98": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "cw", "play", "up+ccw*2", "cw"], "frames": 625},
+        "theme-desktop-98-now-playing": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "cw", "play", "up+ccw*2", "cw", "play", "cw*7", "play*2"], "frames": 803},
+        "theme-desktop-98-list": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "cw", "play", "up+ccw*2", "cw", "play"], "frames": 414},
+        "theme-vice-86": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "cw", "play", "up+ccw*2", "cw"], "frames": 1175},
+        "theme-vice-86-now-playing": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "cw", "play", "up+ccw*2", "cw", "play", "cw*7", "play", "cw*4", "play"], "frames": 883},
+        "theme-vice-86-list": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "cw", "play", "up+ccw*2", "cw", "play"], "frames": 414},
+        "usb-storage-overview": {"native_snapshot": "storage-copying-4003.ppm"},
+        "usb-storage-details": {"native_snapshot": "storage-details-4013.ppm"},
+        "usb-storage-link": {"native_snapshot": "storage-details-2-4014.ppm"},
+        "usb-dac-overview": {"native_snapshot": "levels-theme-106.ppm"},
+        "usb-dac-details": {"native_snapshot": "dac-details-4022.ppm"},
+        "track-actions": {"keys": ["play", "cw*7", "play", "play:long"], "frames": 390},
+        "quick-settings-style": {"keys": ["play", "cw*7", "play*2", "up+cw", "cw*10", "play"], "frames": 568},
+        "quick-settings-speed": {"keys": ["play", "cw*7", "play*2", "up+cw", "cw*7", "play"], "frames": 508},
+        "now-playing-scope": {"keys": ["ccw", "play", "cw*2", "play", "cw*6", "play", "cw*5", "play", "up+ccw*2", "cw", "play", "cw*7", "play", "cw*4", "down:held*2", "play"], "frames": 2233},
+        "volume-steps": {"keys": ["ccw", "play*2", "cw*9", "play"], "frames": 382},
+        "recap-card": {"keys": ["play", "cw*7", "play*2", "up+ccw*3", "menu:held*30", "cw*4", "play*3"], "frames": 10215},
+        "theme-neon-noir": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "ccw*5", "play", "up+ccw*2", "cw"], "frames": 625},
+        "theme-neon-noir-now-playing": {"keys": ["ccw", "play", "cw*2", "play", "cw*2", "play", "ccw*5", "play", "up+ccw*2", "cw", "play", "cw*7", "play*2"], "frames": 883},
+        "usb-dac-vu": {"native_snapshot": "vu-theme-106.ppm"},
+        "usb-dac-spectrum": {"native_snapshot": "spectrum-theme-106.ppm"},
+        "usb-dac-scope": {"native_snapshot": "scope-theme-106.ppm"},
+        "home-portrait": {"expected_title": "Home", "keys": [], "frames": 1450, "size": [240, 320]},
+        "now-playing-portrait": {"expected_title": "Now Playing", "keys": ["play", "cw*7", "play", "cw*5", "play"], "frames": 577, "size": [240, 320]},
+        "home-landscape": {"expected_title": "Home", "keys": ["ccw", "play", "cw*2", "play", "cw*4", "play", "ccw*2", "play", "up+ccw*2", "cw"], "frames": 467, "size": [320, 240]},
+        "now-playing-landscape": {"expected_title": "Now Playing", "keys": ["ccw", "play", "cw*2", "play", "cw*4", "play", "ccw*2", "play", "up+ccw*2", "cw", "play", "cw*7", "play*2"], "frames": 1013, "size": [320, 240]},
+        "cover-flow-landscape": {"expected_title": "Cover Flow", "keys": ["ccw", "play", "cw*2", "play", "cw*4", "play", "ccw*2", "play", "up+ccw*2", "cw", "play", "cw*5", "play", "cw*3"], "frames": 656, "size": [320, 240]},
+        "up-next-landscape": {"expected_title": "Up Next", "keys": ["ccw", "play", "cw*2", "play", "cw*4", "play", "ccw*2", "play", "up+ccw*2", "cw", "play", "cw*7", "play*2", "up+cw", "play"], "frames": 704, "size": [320, 240]},
+        "quick-settings-landscape": {"expected_title": "Quick Settings", "keys": ["ccw", "play", "cw*2", "play", "cw*4", "play", "ccw*2", "play", "up+ccw*2", "cw", "play", "cw*7", "play", "cw*2", "play", "up+cw"], "frames": 722, "size": [320, 240]},
+        "now-playing-cassette-landscape": {"expected_title": "Now Playing", "keys": ["ccw", "play", "cw*2", "play", "cw*6", "play", "cw*2", "play", "ccw*2", "play", "ccw*2", "play", "up+ccw*2", "cw", "play", "cw*7", "play*2"], "frames": 1077, "size": [320, 240]},
+        "now-playing-vu-landscape": {"expected_title": "Now Playing", "keys": ["ccw", "play", "cw*2", "play", "cw*6", "play", "cw*3", "play", "ccw*2", "play", "ccw*2", "play", "up+ccw*2", "cw", "play", "cw*7", "play", "cw*7", "down:held*2", "play"], "frames": 2377, "size": [320, 240]},
+        "now-playing-spectrum-landscape": {"expected_title": "Now Playing", "keys": ["ccw", "play", "cw*2", "play", "cw*6", "play", "cw*4", "play", "ccw*2", "play", "ccw*2", "play", "up+ccw*2", "cw", "play", "cw*7", "play", "cw*6", "down:held*2", "play"], "frames": 2377, "size": [320, 240]},
+        "now-playing-scope-landscape": {"expected_title": "Now Playing", "keys": ["ccw", "play", "cw*2", "play", "cw*6", "play", "cw*5", "play", "ccw*2", "play", "ccw*2", "play", "up+ccw*2", "cw", "play", "cw*7", "play", "cw*4", "down:held*2", "play"], "frames": 2357, "size": [320, 240]}
+      }
     }
   },
   "demo": {
     "tracks": [
-      {
-        "seconds": 30,
-        "album_index": 0,
-        "track_index": 0
-      },
-      {
-        "seconds": 30,
-        "album_index": 1,
-        "track_index": 0
-      },
-      {
-        "seconds": 30,
-        "album_index": 2,
-        "track_index": 0
-      },
-      {
-        "seconds": 30,
-        "album_index": 3,
-        "track_index": 0
-      },
-      {
-        "seconds": 30,
-        "album_index": 4,
-        "track_index": 0
-      },
-      {
-        "seconds": 30,
-        "album_index": 5,
-        "track_index": 0
-      },
-      {
-        "seconds": 30,
-        "album_index": 6,
-        "track_index": 0
-      },
-      {
-        "seconds": 30,
-        "album_index": 7,
-        "track_index": 0
-      },
-      {
-        "seconds": 30,
-        "album_index": 8,
-        "track_index": 0
-      },
-      {
-        "seconds": 30,
-        "album_index": 9,
-        "track_index": 0
-      }
+      {"seconds": 30, "album_index": 0, "track_index": 0},
+      {"seconds": 30, "album_index": 1, "track_index": 0},
+      {"seconds": 30, "album_index": 2, "track_index": 0},
+      {"seconds": 30, "album_index": 3, "track_index": 0},
+      {"seconds": 30, "album_index": 4, "track_index": 0},
+      {"seconds": 30, "album_index": 5, "track_index": 0},
+      {"seconds": 30, "album_index": 6, "track_index": 0},
+      {"seconds": 30, "album_index": 7, "track_index": 0},
+      {"seconds": 30, "album_index": 8, "track_index": 0},
+      {"seconds": 30, "album_index": 9, "track_index": 0}
     ],
     "lyrics": "[00:00.00]A new day begins\n[00:03.00]Take the long way home\n[00:10.00]One more song\n",
-    "audiobook": {
-      "chapters": [
-        "Opening",
-        "The Middle",
-        "Finale"
-      ],
-      "title": "City Stories",
-      "artist": "{firmware_name} Demo"
-    },
+    "audiobook": {"chapters": ["Opening", "The Middle", "Finale"], "title": "City Stories", "artist": "{firmware_name} Demo"},
     "audio_source": "tone",
     "licensed_artwork": true
   },
-  "portrait_views": ["home", "music", "now-playing", "now-playing-full", "now-playing-cassette", "now-playing-vu", "now-playing-spectrum", "cover-flow", "up-next", "quick-settings", "controls", "settings", "mixtapes", "search"],
+  "portrait_views": ["home", "music", "now-playing", "now-playing-full", "now-playing-cassette", "now-playing-vu", "now-playing-spectrum", "now-playing-scope", "cover-flow", "up-next", "quick-settings", "controls", "settings", "mixtapes", "search"],
   "screens": [
-    {"name": "bluetooth", "file": "bluetooth.png", "expected_title": "Bluetooth", "keys": ["up", "play", "down", "down", "down", "down", "down", "play", "play"]},
-    {"name": "settings-text-size", "file": "settings-text-size.png", "expected_title": "Text size", "keys": ["up", "play", "down", "down", "play", "down", "down", "down", "play"], "frames": 400},
-    {"name": "settings-parametric", "file": "settings-parametric.png", "expected_title": "Sound", "keys": ["up", "play", "play", "down", "down", "down", "down", "down"]},
-    {"name": "search-results", "file": "search-results.png", "expected_title": "Results", "keys": ["play", "down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "play", "play", "play:long"], "frames": 570},
-    {"name": "track-delete-confirm", "file": "track-delete-confirm.png", "expected_title": "Delete file?", "keys": ["play", "down", "down", "down", "down", "down", "down", "down", "play", "play:long", "up", "play"]},
-    {"name": "album-list", "file": "album-list.png", "expected_title": "Albums", "keys": ["play", "play"]},
+    {"name": "bluetooth", "file": "bluetooth.png", "expected_title": "Bluetooth", "keys": ["up", "play", "down*5", "play*2"]},
+    {"name": "settings-text-size", "file": "settings-text-size.png", "expected_title": "Text size", "keys": ["up", "play", "down*2", "play", "down*3", "play"], "frames": 400},
+    {"name": "settings-parametric", "file": "settings-parametric.png", "expected_title": "Sound", "keys": ["up", "play*2", "down*5"]},
+    {"name": "search-results", "file": "search-results.png", "expected_title": "Results", "keys": ["play", "down*11", "play*2", "play:long"], "frames": 570},
+    {"name": "track-delete-confirm", "file": "track-delete-confirm.png", "expected_title": "Delete file?", "keys": ["play", "down*7", "play", "play:long", "up", "play"]},
+    {"name": "album-list", "file": "album-list.png", "expected_title": "Albums", "keys": ["play*2"]},
     {"name": "artists", "file": "artists.png", "expected_title": "Artists", "keys": ["play", "down", "play"]},
-    {"name": "favorites", "file": "favorites.png", "expected_title": "Favorites", "keys": ["play", "down", "down", "play"]},
-    {"name": "playlists", "file": "playlists.png", "expected_title": "Playlists", "keys": ["play", "down", "down", "down", "play"]},
-    {"name": "all-songs", "file": "all-songs.png", "expected_title": "All songs", "keys": ["play", "down", "down", "down", "down", "down", "down", "down", "play"]},
-    {"name": "album-artists", "file": "album-artists.png", "expected_title": "Album artists", "keys": ["play", "down", "down", "down", "down", "down", "down", "down", "down", "play"]},
-    {"name": "genres", "file": "genres.png", "expected_title": "Genres", "keys": ["play", "down", "down", "down", "down", "down", "down", "down", "down", "down", "play"]},
-    {"name": "my-tags", "file": "my-tags.png", "expected_title": "My tags", "keys": ["play", "down", "down", "down", "down", "down", "down", "down", "down", "down", "down", "play"]},
+    {"name": "favorites", "file": "favorites.png", "expected_title": "Favorites", "keys": ["play*2", "play:long", "down*3", "play:long", "down*2", "play:long", "back", "down*2", "play"]},
+    {"name": "playlists", "file": "playlists.png", "expected_title": "Playlists", "keys": ["play", "down*3", "play"]},
+    {"name": "all-songs", "file": "all-songs.png", "expected_title": "All songs", "keys": ["play", "down*7", "play"]},
+    {"name": "album-artists", "file": "album-artists.png", "expected_title": "Album artists", "keys": ["play", "down*8", "play"]},
+    {"name": "genres", "file": "genres.png", "expected_title": "Genres", "keys": ["play", "down*9", "play"]},
+    {"name": "my-tags", "file": "my-tags.png", "expected_title": "My tags", "keys": ["play", "down*10", "play"]},
     {"name": "music", "file": "music.png", "expected_title": "Music", "keys": ["play"]},
-    {"name": "clock", "file": "clock.png", "expected_title": "Clock", "keys": ["up", "up", "play"]},
-    {"name": "now-playing-full", "file": "now-playing-full.png", "expected_title": "Now Playing", "keys": ["play", "down", "down", "down", "down", "down", "down", "down", "play", "play", "menu", "up", "play", "down", "play", "back"], "frames": 420},
-    {
-      "name": "home",
-      "file": "home.png",
-      "expected_title": "Home",
-      "keys": [],
-      "frames": 625
-    },
-    {
-      "name": "cover-flow",
-      "file": "cover-flow.png",
-      "expected_title": "Cover Flow",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down"
-      ]
-    },
-    {
-      "name": "combined-library",
-      "file": "combined-library.png",
-      "expected_title": "Folders",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ],
-      "combined_library": true
-    },
-    {
-      "name": "search",
-      "file": "search.png",
-      "expected_title": "Search",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "now-playing",
-      "file": "now-playing.png",
-      "expected_title": "Now Playing",
-      "keys": ["play", "down", "down", "down", "down", "down", "down", "down", "play", "play"],
-      "frames": 389
-    },
-    {
-      "name": "scrub-preview",
-      "file": "scrub-preview.png",
-      "expected_title": "Now Playing",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "menu+down:held"
-      ],
-      "frames": 360
-    },
-    {
-      "name": "up-next",
-      "file": "up-next.png",
-      "expected_title": "Up Next",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "menu",
-        "play"
-      ]
-    },
-    {
-      "name": "mixtapes",
-      "file": "mixtapes.png",
-      "expected_title": "Mixtapes",
-      "keys": [
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "listening",
-      "file": "listening.png",
-      "expected_title": "Recap",
-      "keys": [
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "lyrics",
-      "file": "lyrics.png",
-      "expected_title": "Lyrics",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "menu:long"
-      ]
-    },
-    {
-      "name": "audiobook-chapters",
-      "file": "audiobook-chapters.png",
-      "expected_title": "City Stories",
-      "keys": [
-        "play",
-        "up",
-        "play",
-        "play:long"
-      ]
-    },
-    {
-      "name": "equalizer",
-      "file": "equalizer.png",
-      "expected_title": "Equalizer",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "play",
-        "down"
-      ]
-    },
-    {
-      "name": "controls",
-      "file": "controls.png",
-      "expected_title": "Buttons",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "themes",
-      "file": "themes.png",
-      "expected_title": "Theme",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "usb-mode",
-      "file": "usb-mode.png",
-      "expected_title": "USB mode",
-      "keys": [
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "settings",
-      "file": "settings.png",
-      "expected_title": "Settings",
-      "keys": [
-        "up",
-        "play"
-      ],
-      "group": "settings",
-      "view_label": "Playback and power"
-    },
-    {
-      "name": "settings-display",
-      "file": "settings-display.png",
-      "expected_title": "Display & text",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play"
-      ],
-      "group": "settings",
-      "view_label": "Display and navigation"
-    },
-    {
-      "name": "settings-audio",
-      "file": "settings-audio.png",
-      "expected_title": "Sound",
-      "keys": [
-        "up",
-        "play",
-        "play"
-      ],
-      "group": "settings",
-      "view_label": "Sound controls"
-    },
-    {
-      "name": "settings-system",
-      "file": "settings-system.png",
-      "expected_title": "Library",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ],
-      "group": "settings",
-      "view_label": "Library settings"
-    },
-    {
-      "name": "controls-more",
-      "file": "controls-more.png",
-      "expected_title": "Buttons",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down"
-      ],
-      "group": "controls",
-      "view_label": "Remaining button actions"
-    },
-    {
-      "name": "equalizer-middle",
-      "file": "equalizer-middle.png",
-      "expected_title": "Equalizer",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down"
-      ],
-      "group": "equalizer",
-      "view_label": "More built-in presets"
-    },
-    {
-      "name": "equalizer-more",
-      "file": "equalizer-more.png",
-      "expected_title": "Equalizer",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down"
-      ],
-      "group": "equalizer",
-      "view_label": "Custom sounds and saved slots"
-    },
-    {
-      "name": "settings-comfort",
-      "file": "settings-comfort.png",
-      "expected_title": "Playback",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down"
-      ],
-      "group": "settings",
-      "view_label": "Listening comfort"
-    },
-    {
-      "name": "settings-connections",
-      "file": "settings-connections.png",
-      "expected_title": "Connections",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ],
-      "group": "settings",
-      "view_label": "Connections and customization"
-    },
-    {
-      "name": "smart-lists",
-      "file": "smart-lists.png",
-      "expected_title": "Smart Lists",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "headphones",
-      "file": "headphones.png",
-      "expected_title": "Headphones",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "home-editor",
-      "file": "home-editor.png",
-      "expected_title": "Home screen",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "home-es",
-      "file": "home-es.png",
-      "expected_title": "Inicio",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "play",
-        "back:long"
-      ],
-      "group": "languages",
-      "view_label": "Español",
-      "language": {
-        "code": "es",
-        "strings": {
-          "STR_HOME": "Inicio",
-          "STR_LANGUAGE_NAME": "Español",
-          "STR_MUSIC": "Música",
-          "STR_AUDIOBOOKS": "Audiolibros",
-          "STR_SETTINGS": "Ajustes",
-          "STR_MIXTAPES": "Mezclas",
-          "STR_LISTENING": "Estadísticas",
-          "STR_USB_MODE": "Modo USB",
-          "STR_CLOCK": "Reloj",
-          "STR_LISTENING_STATS": "Estadísticas"
-        }
-      },
-      "frames": 900
-    },
-    {
-      "name": "home-fr",
-      "file": "home-fr.png",
-      "expected_title": "Accueil",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "play",
-        "back:long"
-      ],
-      "group": "languages",
-      "view_label": "Français",
-      "language": {
-        "code": "fr",
-        "strings": {
-          "STR_HOME": "Accueil",
-          "STR_LANGUAGE_NAME": "Français",
-          "STR_MUSIC": "Musique",
-          "STR_AUDIOBOOKS": "Livres audio",
-          "STR_SETTINGS": "Paramètres",
-          "STR_MIXTAPES": "Mixtapes",
-          "STR_LISTENING": "Statistiques",
-          "STR_USB_MODE": "Mode USB",
-          "STR_CLOCK": "Horloge",
-          "STR_LISTENING_STATS": "Statistiques"
-        }
-      },
-      "frames": 1175
-    },
-    {
-      "name": "home-de",
-      "file": "home-de.png",
-      "expected_title": "Startseite",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "play",
-        "back:long"
-      ],
-      "group": "languages",
-      "view_label": "Deutsch",
-      "language": {
-        "code": "de",
-        "strings": {
-          "STR_HOME": "Startseite",
-          "STR_LANGUAGE_NAME": "Deutsch",
-          "STR_MUSIC": "Musik",
-          "STR_AUDIOBOOKS": "Hörbücher",
-          "STR_SETTINGS": "Einstellungen",
-          "STR_MIXTAPES": "Mixtapes",
-          "STR_LISTENING": "Hörstatistik",
-          "STR_USB_MODE": "USB-Modus",
-          "STR_CLOCK": "Uhr",
-          "STR_LISTENING_STATS": "Hörstatistik"
-        }
-      },
-      "frames": 1450
-    },
-    {
-      "name": "home-ru",
-      "file": "home-ru.png",
-      "expected_title": "Главная",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "play",
-        "back:long"
-      ],
-      "group": "languages",
-      "view_label": "Русский",
-      "language": {
-        "code": "ru",
-        "strings": {
-          "STR_HOME": "Главная",
-          "STR_LANGUAGE_NAME": "Русский",
-          "STR_MUSIC": "Музыка",
-          "STR_AUDIOBOOKS": "Аудиокниги",
-          "STR_SETTINGS": "Настройки",
-          "STR_MIXTAPES": "Микстейпы",
-          "STR_LISTENING": "Статистика",
-          "STR_USB_MODE": "Режим USB",
-          "STR_CLOCK": "Часы",
-          "STR_LISTENING_STATS": "Статистика"
-        }
-      },
-      "frames": 1725
-    },
-    {
-      "name": "tape-length",
-      "file": "tape-length.png",
-      "expected_title": "Mix format",
-      "keys": [
-        "down",
-        "play",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "moments",
-      "file": "moments.png",
-      "expected_title": "Moments",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "back:long",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "up",
-        "play",
-        "play"
-      ]
-    },
-    {
-      "name": "date-time",
-      "file": "date-time.png",
-      "expected_title": "Date & time",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "home-playing",
-      "file": "home-playing.png",
-      "expected_title": "Home",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "back:long"
-      ]
-    },
-    {
-      "name": "quick-settings",
-      "file": "quick-settings.png",
-      "expected_title": "Quick Settings",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "menu"
-      ],
-      "group": "quick-settings",
-      "view_label": "Playback shortcuts"
-    },
-    {
-      "name": "quick-settings-more",
-      "file": "quick-settings-more.png",
-      "expected_title": "Quick Settings",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "menu",
-        "up"
-      ],
-      "group": "quick-settings",
-      "view_label": "Remaining shortcuts"
-    },
-    {
-      "name": "status-bar",
-      "file": "status-bar.png",
-      "expected_title": "Status bar",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "clear-history",
-      "file": "clear-history.png",
-      "expected_title": "Clear history?",
-      "keys": [
-        "down",
-        "down",
-        "play",
-        "play:long"
-      ]
-    },
-    {
-      "name": "settings-power",
-      "file": "settings-power.png",
-      "expected_title": "Power & battery",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ],
-      "group": "settings",
-      "view_label": "Power and button controls"
-    },
-    {
-      "name": "parametric-eq",
-      "file": "parametric-eq.png",
-      "expected_title": "Parametric EQ",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "play"
-      ]
-    },
-    {
-      "name": "sound-shaping",
-      "file": "sound-shaping.png",
-      "expected_title": "Sound shaping",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "play",
-        "up",
-        "play"
-      ]
-    },
-    {
-      "name": "sound-shaping-more",
-      "file": "sound-shaping-more.png",
-      "expected_title": "Sound shaping",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "play",
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down"
-      ],
-      "group": "sound-shaping",
-      "view_label": "Correction and saved sounds"
-    },
-    {
-      "name": "dac-filter",
-      "file": "dac-filter.png",
-      "expected_title": "DAC filter",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "power",
-      "file": "power.png",
-      "expected_title": "Power & battery",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down"
-      ]
-    },
-    {
-      "name": "status-bar-more",
-      "file": "status-bar-more.png",
-      "expected_title": "Status bar",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "up"
-      ],
-      "group": "status-bar",
-      "view_label": "Battery and layout"
-    },
-    {
-      "name": "parametric-eq-more",
-      "file": "parametric-eq-more.png",
-      "expected_title": "Parametric EQ",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down"
-      ],
-      "group": "parametric-eq",
-      "view_label": "Gain, Q and removing a filter"
-    },
-    {
-      "name": "sound-shaping-middle",
-      "file": "sound-shaping-middle.png",
-      "expected_title": "Sound shaping",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "play",
-        "up",
-        "play",
-        "down",
-        "down",
-        "down"
-      ],
-      "group": "sound-shaping",
-      "view_label": "Brightness, Bass and Punch"
-    },
-    {
-      "name": "sound-shaping-detail",
-      "file": "sound-shaping-detail.png",
-      "expected_title": "Sound shaping",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "play",
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down"
-      ],
-      "group": "sound-shaping",
-      "view_label": "Vocals, Air and Clarity"
-    },
-    {
-      "name": "playback-speed",
-      "file": "playback-speed.png",
-      "expected_title": "Playback speed",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "sleep-timer",
-      "file": "sleep-timer.png",
-      "expected_title": "Sleep timer",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "sleep-timer-more",
-      "file": "sleep-timer-more.png",
-      "expected_title": "Sleep timer",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up"
-      ]
-    },
-    {
-      "name": "recap",
-      "file": "recap.png",
-      "expected_title": "Highlights",
-      "keys": [
-        "down",
-        "down",
-        "play",
-        "play"
-      ]
-    },
-    {
-      "name": "replay-gain",
-      "file": "replay-gain.png",
-      "expected_title": "ReplayGain",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "when-plugged-in",
-      "file": "when-plugged-in.png",
-      "expected_title": "When plugged in",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "when-plugged-in-more",
-      "file": "when-plugged-in-more.png",
-      "expected_title": "When plugged in",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up"
-      ]
-    },
-    {
-      "name": "usb-mode-more",
-      "file": "usb-mode-more.png",
-      "expected_title": "USB mode",
-      "keys": [
-        "down",
-        "down",
-        "down",
-        "play",
-        "up"
-      ]
-    },
-    {
-      "name": "artist-albums",
-      "file": "artist-albums.png",
-      "expected_title": "Pacaya",
-      "keys": [
-        "play",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "playback-speed-more",
-      "file": "playback-speed-more.png",
-      "expected_title": "Playback speed",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down"
-      ]
-    },
-    {
-      "name": "now-playing-style",
-      "file": "now-playing-style.png",
-      "expected_title": "Now Playing style",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "crossfeed",
-      "file": "crossfeed.png",
-      "expected_title": "Crossfeed",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "headphone-profile",
-      "file": "headphone-profile.png",
-      "expected_title": "Profile 1",
-      "keys": [
-        "up",
-        "play",
-        "play",
-        "down",
-        "play",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "now-playing-cassette",
-      "file": "now-playing-cassette.png",
-      "expected_title": "Now Playing",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "play",
-        "menu",
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "back"
-      ],
-      "frames": 420,
-      "animation_frames": 15
-    },
-    {
-      "name": "now-playing-vu",
-      "file": "now-playing-vu.png",
-      "expected_title": "Now Playing",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "menu",
-        "up",
-        "play",
-        "down",
-        "down",
-        "down",
-        "play",
-        "back",
-        "down:held",
-        "down:held"
-      ],
-      "frames": 1100,
-      "animation_frames": 30
-    },
-    {
-      "name": "now-playing-spectrum",
-      "file": "now-playing-spectrum.png",
-      "expected_title": "Now Playing",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "menu",
-        "up",
-        "play",
-        "up",
-        "play",
-        "back",
-        "down:held",
-        "down:held"
-      ],
-      "frames": 1100,
-      "animation_frames": 30
-    },
-    {
-      "name": "theme-pocket-scope",
-      "file": "theme-pocket-scope.png",
-      "expected_title": "Home",
-      "theme_example": "pocket-scope",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "back:long",
-        "down"
-      ],
-      "frames": 1450
-    },
-    {
-      "name": "theme-pocket-scope-now-playing",
-      "file": "theme-pocket-scope-now-playing.png",
-      "expected_title": "Now Playing",
-      "theme_example": "pocket-scope",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "back:long",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "theme-pocket-scope-list",
-      "file": "theme-pocket-scope-list.png",
-      "expected_title": "Music",
-      "theme_example": "pocket-scope",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "back:long",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "theme-pocket-scope-portrait",
-      "file": "theme-pocket-scope-portrait.png",
-      "expected_title": "Home",
-      "theme_example": "pocket-scope",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "play",
-        "back:long",
-        "up"
-      ],
-      "size": [
-        222,
-        480
-      ],
-      "frames": 1450
-    },
-    {
-      "name": "theme-picker-packs",
-      "file": "theme-picker-packs.png",
-      "expected_title": "Theme",
-      "theme_example": "vice-86",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "back",
-        "play",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "theme-desktop-98",
-      "file": "theme-desktop-98.png",
-      "expected_title": "Home",
-      "theme_example": "desktop-98",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "back:long",
-        "down"
-      ],
-      "frames": 625
-    },
-    {
-      "name": "theme-desktop-98-now-playing",
-      "file": "theme-desktop-98-now-playing.png",
-      "expected_title": "Now Playing",
-      "theme_example": "desktop-98",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "back:long",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "play"
-      ]
-    },
-    {
-      "name": "theme-desktop-98-list",
-      "file": "theme-desktop-98-list.png",
-      "expected_title": "Music",
-      "theme_example": "desktop-98",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "back:long",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "theme-desktop-98-portrait",
-      "file": "theme-desktop-98-portrait.png",
-      "expected_title": "Home",
-      "theme_example": "desktop-98",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "play",
-        "back:long",
-        "up"
-      ],
-      "size": [
-        222,
-        480
-      ],
-      "frames": 625
-    },
-    {
-      "name": "theme-vice-86",
-      "file": "theme-vice-86.png",
-      "expected_title": "Home",
-      "theme_example": "vice-86",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "back:long",
-        "down"
-      ],
-      "frames": 1175
-    },
-    {
-      "name": "theme-vice-86-now-playing",
-      "file": "theme-vice-86-now-playing.png",
-      "expected_title": "Now Playing",
-      "theme_example": "vice-86",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "back:long",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "theme-vice-86-list",
-      "file": "theme-vice-86-list.png",
-      "expected_title": "Music",
-      "theme_example": "vice-86",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "back:long",
-        "down",
-        "play"
-      ]
-    },
-    {
-      "name": "theme-vice-86-portrait",
-      "file": "theme-vice-86-portrait.png",
-      "expected_title": "Home",
-      "theme_example": "vice-86",
-      "keys": [
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "up",
-        "up",
-        "play",
-        "down",
-        "down",
-        "play",
-        "down",
-        "play",
-        "back:long",
-        "up"
-      ],
-      "size": [
-        222,
-        480
-      ],
-      "frames": 1175
-    },
-    {
-      "name": "usb-storage-overview",
-      "file": "usb-storage-overview.png",
-      "expected_title": "USB",
-      "native_snapshot": "storage-copying-703.ppm"
-    },
-    {
-      "name": "usb-storage-details",
-      "file": "usb-storage-details.png",
-      "expected_title": "USB",
-      "native_snapshot": "storage-details-712.ppm"
-    },
-    {
-      "name": "usb-storage-link",
-      "file": "usb-storage-link.png",
-      "expected_title": "USB",
-      "native_snapshot": "storage-details-2-713.ppm"
-    },
-    {
-      "name": "usb-dac-overview",
-      "file": "usb-dac-overview.png",
-      "expected_title": "USB",
-      "native_snapshot": "dac-playing-718.ppm"
-    },
-    {
-      "name": "usb-dac-details",
-      "file": "usb-dac-details.png",
-      "expected_title": "USB",
-      "native_snapshot": "dac-details-721.ppm"
-    },
-    {
-      "name": "track-actions",
-      "file": "track-actions.png",
-      "expected_title": "A Delicate Dare",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "play:long",
-        "up"
-      ]
-    },
-    {
-      "name": "quick-settings-style",
-      "file": "quick-settings-style.png",
-      "expected_title": "Now Playing style",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "play",
-        "menu",
-        "up",
-        "play"
-      ]
-    },
-    {
-      "name": "quick-settings-speed",
-      "file": "quick-settings-speed.png",
-      "expected_title": "Playback speed",
-      "keys": [
-        "play",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play",
-        "down",
-        "down",
-        "play",
-        "menu",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "down",
-        "play"
-      ]
-    }
+    {"name": "clock", "file": "clock.png", "expected_title": "Clock", "keys": ["up*2", "play"]},
+    {"name": "now-playing-full", "file": "now-playing-full.png", "expected_title": "Now Playing", "keys": ["play", "down*7", "play*2", "menu", "up", "play", "down", "play", "back"], "frames": 481},
+    {"name": "home", "file": "home.png", "expected_title": "Home", "keys": [], "frames": 625},
+    {"name": "cover-flow", "file": "cover-flow.png", "expected_title": "Cover Flow", "keys": ["play", "down*5", "play", "down*3"]},
+    {"name": "combined-library", "file": "combined-library.png", "expected_title": "Folders", "combined_library": true, "keys": ["play", "down*4", "play"]},
+    {"name": "search", "file": "search.png", "expected_title": "Search", "keys": ["play", "down*11", "play"]},
+    {"name": "now-playing", "file": "now-playing.png", "expected_title": "Now Playing", "keys": ["play", "down*7", "play*2"], "frames": 389},
+    {"name": "scrub-preview", "file": "scrub-preview.png", "expected_title": "Now Playing", "keys": ["play", "down*7", "play", "down*2", "play", "menu+down:held"], "frames": 360},
+    {"name": "up-next", "file": "up-next.png", "expected_title": "Up Next", "keys": ["play", "down*7", "play*2", "menu", "play"], "frames": 900, "portrait_frames": 464},
+    {"name": "mixtapes", "file": "mixtapes.png", "expected_title": "Mixtapes", "keys": ["play", "down*7", "play*2", "back:long", "down*2", "play*2", "play:long"], "frames": 427},
+    {"name": "listening", "file": "listening.png", "expected_title": "Recap", "keys": ["play", "down*7", "play*2", "back:long", "back:held*30", "down*4", "play"], "frames": 9599},
+    {"name": "lyrics", "file": "lyrics.png", "expected_title": "Lyrics", "keys": ["play", "down*7", "play", "down*2", "play", "menu:long"]},
+    {"name": "audiobook-chapters", "file": "audiobook-chapters.png", "expected_title": "City Stories", "keys": ["play", "up", "play", "play:long"]},
+    {"name": "equalizer", "file": "equalizer.png", "expected_title": "Equalizer", "keys": ["up", "play*3", "down"]},
+    {"name": "controls", "file": "controls.png", "expected_title": "Buttons", "keys": ["up", "play", "down*6", "play"], "frames": 900, "portrait_frames": 434},
+    {"name": "themes", "file": "themes.png", "expected_title": "Theme", "keys": ["up", "play", "down*2", "play", "down*2", "play"]},
+    {"name": "usb-mode", "file": "usb-mode.png", "expected_title": "USB mode", "keys": ["down*3", "play"]},
+    {"name": "settings", "file": "settings.png", "expected_title": "Settings", "group": "settings", "view_label": "Playback and power", "keys": ["up", "play"]},
+    {"name": "settings-display", "file": "settings-display.png", "expected_title": "Display & text", "group": "settings", "view_label": "Display and navigation", "keys": ["up", "play", "down*2", "play"]},
+    {"name": "settings-audio", "file": "settings-audio.png", "expected_title": "Sound", "group": "settings", "view_label": "Sound controls", "keys": ["up", "play*2"]},
+    {"name": "settings-system", "file": "settings-system.png", "expected_title": "Library", "group": "settings", "view_label": "Library settings", "keys": ["up", "play", "down*7", "play"]},
+    {"name": "controls-more", "file": "controls-more.png", "expected_title": "Buttons", "group": "controls", "view_label": "Remaining button actions", "keys": ["up", "play", "down*6", "play", "down*7"]},
+    {"name": "equalizer-middle", "file": "equalizer-middle.png", "expected_title": "Equalizer", "group": "equalizer", "view_label": "More built-in presets", "keys": ["up", "play*3", "down*4"]},
+    {"name": "equalizer-more", "file": "equalizer-more.png", "expected_title": "Equalizer", "group": "equalizer", "view_label": "Custom sounds and saved slots", "keys": ["up", "play*3", "down*8"]},
+    {"name": "settings-comfort", "file": "settings-comfort.png", "expected_title": "Playback", "group": "settings", "view_label": "Listening comfort", "keys": ["up", "play", "down", "play", "down*6"]},
+    {"name": "settings-connections", "file": "settings-connections.png", "expected_title": "Connections", "group": "settings", "view_label": "Connections and customization", "keys": ["up", "play", "down*5", "play"]},
+    {"name": "smart-lists", "file": "smart-lists.png", "expected_title": "Smart Lists", "keys": ["play", "down*6", "play"]},
+    {"name": "headphones", "file": "headphones.png", "expected_title": "Headphones", "keys": ["up", "play*2", "down", "play"]},
+    {"name": "home-editor", "file": "home-editor.png", "expected_title": "Home screen", "keys": ["up", "play", "down*2", "play", "down*7", "play"]},
+    {"name": "home-es", "file": "home-es.png", "expected_title": "Inicio", "group": "languages", "view_label": "Español", "language": {"code": "es", "strings": {"STR_HOME": "Inicio", "STR_LANGUAGE_NAME": "Español", "STR_MUSIC": "Música", "STR_AUDIOBOOKS": "Audiolibros", "STR_SETTINGS": "Ajustes", "STR_MIXTAPES": "Mezclas", "STR_LISTENING": "Estadísticas", "STR_USB_MODE": "Modo USB", "STR_CLOCK": "Reloj", "STR_LISTENING_STATS": "Estadísticas"}}, "keys": ["up", "play", "down*3", "play", "down", "play", "back:long"], "frames": 900},
+    {"name": "home-fr", "file": "home-fr.png", "expected_title": "Accueil", "group": "languages", "view_label": "Français", "language": {"code": "fr", "strings": {"STR_HOME": "Accueil", "STR_LANGUAGE_NAME": "Français", "STR_MUSIC": "Musique", "STR_AUDIOBOOKS": "Livres audio", "STR_SETTINGS": "Paramètres", "STR_MIXTAPES": "Mixtapes", "STR_LISTENING": "Statistiques", "STR_USB_MODE": "Mode USB", "STR_CLOCK": "Horloge", "STR_LISTENING_STATS": "Statistiques"}}, "keys": ["up", "play", "down*3", "play", "down", "play", "back:long"], "frames": 1175},
+    {"name": "home-de", "file": "home-de.png", "expected_title": "Startseite", "group": "languages", "view_label": "Deutsch", "language": {"code": "de", "strings": {"STR_HOME": "Startseite", "STR_LANGUAGE_NAME": "Deutsch", "STR_MUSIC": "Musik", "STR_AUDIOBOOKS": "Hörbücher", "STR_SETTINGS": "Einstellungen", "STR_MIXTAPES": "Mixtapes", "STR_LISTENING": "Hörstatistik", "STR_USB_MODE": "USB-Modus", "STR_CLOCK": "Uhr", "STR_LISTENING_STATS": "Hörstatistik"}}, "keys": ["up", "play", "down*3", "play", "down", "play", "back:long"], "frames": 1600},
+    {"name": "home-ru", "file": "home-ru.png", "expected_title": "Главная", "group": "languages", "view_label": "Русский", "language": {"code": "ru", "strings": {"STR_HOME": "Главная", "STR_LANGUAGE_NAME": "Русский", "STR_MUSIC": "Музыка", "STR_AUDIOBOOKS": "Аудиокниги", "STR_SETTINGS": "Настройки", "STR_MIXTAPES": "Микстейпы", "STR_LISTENING": "Статистика", "STR_USB_MODE": "Режим USB", "STR_CLOCK": "Часы", "STR_LISTENING_STATS": "Статистика"}}, "keys": ["up", "play", "down*3", "play", "down", "play", "back:long"], "frames": 1900},
+    {"name": "tape-length", "file": "tape-length.png", "expected_title": "Mix format", "keys": ["down", "play", "down", "play"]},
+    {"name": "moments", "file": "moments.png", "expected_title": "Moments", "keys": ["play", "down*7", "play", "down*2", "play", "back:long", "down*4", "play", "up", "play*2"]},
+    {"name": "date-time", "file": "date-time.png", "expected_title": "Date & time", "keys": ["up", "play", "down*2", "play", "down*10", "play"]},
+    {"name": "home-playing", "file": "home-playing.png", "expected_title": "Home", "keys": ["play", "down*7", "play", "down*2", "play", "back:long"]},
+    {"name": "quick-settings", "file": "quick-settings.png", "expected_title": "Quick Settings", "group": "quick-settings", "view_label": "Playback shortcuts", "keys": ["play", "down*7", "play", "down*2", "play", "menu"], "frames": 900, "portrait_frames": 474},
+    {"name": "quick-settings-more", "file": "quick-settings-more.png", "expected_title": "Quick Settings", "group": "quick-settings", "view_label": "Remaining shortcuts", "keys": ["play", "down*7", "play", "down*2", "play", "menu", "up"]},
+    {"name": "status-bar", "file": "status-bar.png", "expected_title": "Status bar", "keys": ["up", "play", "down*2", "play", "down*6", "play"]},
+    {"name": "clear-history", "file": "clear-history.png", "expected_title": "Clear history?", "keys": ["play", "down*7", "play*2", "back:long", "back:held*30", "down*4", "play", "play:long"], "frames": 9677},
+    {"name": "settings-power", "file": "settings-power.png", "expected_title": "Power & battery", "group": "settings", "view_label": "Power and button controls", "keys": ["up", "play", "down*4", "play"]},
+    {"name": "parametric-eq", "file": "parametric-eq.png", "expected_title": "Parametric EQ", "keys": ["up", "play*2", "down*5", "play*2"]},
+    {"name": "sound-shaping", "file": "sound-shaping.png", "expected_title": "Sound shaping", "keys": ["up", "play*3", "up", "play"]},
+    {"name": "sound-shaping-more", "file": "sound-shaping-more.png", "expected_title": "Sound shaping", "group": "sound-shaping", "view_label": "Correction and saved sounds", "keys": ["up", "play*3", "up", "play", "down*9"]},
+    {"name": "dac-filter", "file": "dac-filter.png", "expected_title": "DAC filter", "keys": ["up", "play*2", "down*7", "play"]},
+    {"name": "power", "file": "power.png", "expected_title": "Power & battery", "keys": ["up", "play", "down*4", "play", "down"]},
+    {"name": "status-bar-more", "file": "status-bar-more.png", "expected_title": "Status bar", "group": "status-bar", "view_label": "Battery and layout", "keys": ["up", "play", "down*2", "play", "down*6", "play", "up"]},
+    {"name": "parametric-eq-more", "file": "parametric-eq-more.png", "expected_title": "Parametric EQ", "group": "parametric-eq", "view_label": "Gain, Q and removing a filter", "keys": ["up", "play*2", "down*5", "play*2", "down*5"]},
+    {"name": "sound-shaping-middle", "file": "sound-shaping-middle.png", "expected_title": "Sound shaping", "group": "sound-shaping", "view_label": "Brightness, Bass and Punch", "keys": ["up", "play*3", "up", "play", "down*3"]},
+    {"name": "sound-shaping-detail", "file": "sound-shaping-detail.png", "expected_title": "Sound shaping", "group": "sound-shaping", "view_label": "Vocals, Air and Clarity", "keys": ["up", "play*3", "up", "play", "down*6"]},
+    {"name": "playback-speed", "file": "playback-speed.png", "expected_title": "Playback speed", "keys": ["up", "play", "down", "play", "down*5", "play"]},
+    {"name": "sleep-timer", "file": "sleep-timer.png", "expected_title": "Sleep timer", "keys": ["up", "play", "down", "play", "down*2", "play"]},
+    {"name": "sleep-timer-more", "file": "sleep-timer-more.png", "expected_title": "Sleep timer", "keys": ["up", "play", "down", "play", "down*2", "play", "up"]},
+    {"name": "recap", "file": "recap.png", "expected_title": "Highlights", "keys": ["play", "down*7", "play*2", "back:long", "back:held*30", "down*4", "play*2"], "frames": 9609},
+    {"name": "replay-gain", "file": "replay-gain.png", "expected_title": "ReplayGain", "keys": ["up", "play*2", "down*6", "play"]},
+    {"name": "when-plugged-in", "file": "when-plugged-in.png", "expected_title": "When plugged in", "keys": ["up", "play", "down*5", "play", "down*2", "play"]},
+    {"name": "when-plugged-in-more", "file": "when-plugged-in-more.png", "expected_title": "When plugged in", "keys": ["up", "play", "down*5", "play", "down*2", "play", "up"]},
+    {"name": "usb-mode-more", "file": "usb-mode-more.png", "expected_title": "USB mode", "keys": ["down*3", "play", "up"]},
+    {"name": "artist-albums", "file": "artist-albums.png", "expected_title": "Pacaya", "keys": ["play", "down", "play", "down*2", "play"]},
+    {"name": "playback-speed-more", "file": "playback-speed-more.png", "expected_title": "Playback speed", "keys": ["up", "play", "down", "play", "down*5", "play", "down*6"]},
+    {"name": "now-playing-style", "file": "now-playing-style.png", "expected_title": "Player style", "keys": ["up", "play", "down*2", "play", "down*5", "play"]},
+    {"name": "crossfeed", "file": "crossfeed.png", "expected_title": "Crossfeed", "keys": ["up", "play*2", "down*8", "play"]},
+    {"name": "headphone-profile", "file": "headphone-profile.png", "expected_title": "Profile 1", "keys": ["up", "play*2", "down", "play", "down", "play"]},
+    {"name": "now-playing-cassette", "file": "now-playing-cassette.png", "expected_title": "Now Playing", "keys": ["play", "down*7", "play*2", "menu", "up", "play", "down*2", "play", "back"], "frames": 420, "animation_frames": 15},
+    {"name": "now-playing-vu", "file": "now-playing-vu.png", "expected_title": "Now Playing", "keys": ["play", "down*7", "play", "down*7", "play", "menu", "up", "play", "down*3", "play", "back", "down:held*2"], "frames": 1100, "animation_frames": 30},
+    {"name": "now-playing-spectrum", "file": "now-playing-spectrum.png", "expected_title": "Now Playing", "keys": ["play", "down*7", "play", "down*6", "play", "menu", "up", "play", "down*4", "play", "back", "down:held*2"], "frames": 1100, "animation_frames": 30},
+    {"name": "theme-pocket-scope", "file": "theme-pocket-scope.png", "expected_title": "Home", "theme_example": "pocket-scope", "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "back:long", "down"], "frames": 1450},
+    {"name": "theme-pocket-scope-now-playing", "file": "theme-pocket-scope-now-playing.png", "expected_title": "Now Playing", "theme_example": "pocket-scope", "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "back:long", "down", "play", "down*7", "play", "down*6", "play"], "frames": 669},
+    {"name": "theme-pocket-scope-list", "file": "theme-pocket-scope-list.png", "expected_title": "Music", "theme_example": "pocket-scope", "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "back:long", "down", "play"], "frames": 329},
+    {"name": "theme-pocket-scope-portrait", "file": "theme-pocket-scope-portrait.png", "expected_title": "Home", "theme_example": "pocket-scope", "size": [222, 480], "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "down*2", "play", "down*2", "play", "back:long", "up"], "frames": 1450},
+    {"name": "theme-picker-packs", "file": "theme-picker-packs.png", "expected_title": "Theme", "theme_example": "vice-86", "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "back", "play", "down*2", "play"], "frames": 281},
+    {"name": "theme-desktop-98", "file": "theme-desktop-98.png", "expected_title": "Home", "theme_example": "desktop-98", "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "back:long", "down"], "frames": 625},
+    {"name": "theme-desktop-98-now-playing", "file": "theme-desktop-98-now-playing.png", "expected_title": "Now Playing", "theme_example": "desktop-98", "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "back:long", "down", "play", "down*7", "play*2"], "frames": 609},
+    {"name": "theme-desktop-98-list", "file": "theme-desktop-98-list.png", "expected_title": "Music", "theme_example": "desktop-98", "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "back:long", "down", "play"], "frames": 329},
+    {"name": "theme-desktop-98-portrait", "file": "theme-desktop-98-portrait.png", "expected_title": "Home", "theme_example": "desktop-98", "size": [222, 480], "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "down*2", "play", "down*2", "play", "back:long", "up"], "frames": 625},
+    {"name": "theme-vice-86", "file": "theme-vice-86.png", "expected_title": "Home", "theme_example": "vice-86", "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "back:long", "down"], "frames": 1175},
+    {"name": "theme-vice-86-now-playing", "file": "theme-vice-86-now-playing.png", "expected_title": "Now Playing", "theme_example": "vice-86", "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "back:long", "down", "play", "down*7", "play", "down*4", "play"], "frames": 649},
+    {"name": "theme-vice-86-list", "file": "theme-vice-86-list.png", "expected_title": "Music", "theme_example": "vice-86", "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "back:long", "down", "play"], "frames": 329},
+    {"name": "theme-vice-86-portrait", "file": "theme-vice-86-portrait.png", "expected_title": "Home", "theme_example": "vice-86", "size": [222, 480], "keys": ["up", "play", "down*2", "play", "down*2", "play", "down", "play", "down*2", "play", "down*2", "play", "back:long", "up"], "frames": 1175},
+    {"name": "usb-storage-overview", "file": "usb-storage-overview.png", "expected_title": "USB", "native_snapshot": "storage-copying-3703.ppm"},
+    {"name": "usb-storage-details", "file": "usb-storage-details.png", "expected_title": "USB", "native_snapshot": "storage-details-3713.ppm"},
+    {"name": "usb-storage-link", "file": "usb-storage-link.png", "expected_title": "USB", "native_snapshot": "storage-details-2-3714.ppm"},
+    {"name": "usb-dac-overview", "file": "usb-dac-overview.png", "expected_title": "USB", "native_snapshot": "levels-theme-6.ppm", "native_test": "test_usb_dac_looks"},
+    {"name": "usb-dac-details", "file": "usb-dac-details.png", "expected_title": "USB", "native_snapshot": "dac-details-3722.ppm"},
+    {"name": "track-actions", "file": "track-actions.png", "expected_title": "A Delicate Dare", "keys": ["play", "down*7", "play", "play:long", "up"]},
+    {"name": "quick-settings-style", "file": "quick-settings-style.png", "expected_title": "Player style", "keys": ["play", "down*7", "play*2", "menu", "up", "play"]},
+    {"name": "quick-settings-speed", "file": "quick-settings-speed.png", "expected_title": "Playback speed", "keys": ["play", "down*7", "play", "down*2", "play", "menu", "down*7", "play"]},
+    {"name": "now-playing-scope", "file": "now-playing-scope.png", "expected_title": "Now Playing", "keys": ["play", "down*7", "play", "down*4", "play", "menu", "up", "play", "down*5", "play", "back", "down:held*2"], "frames": 1100, "animation_frames": 30},
+    {"name": "volume-steps", "file": "volume-steps.png", "expected_title": "Volume steps", "keys": ["up", "play*2", "down*9", "play"]},
+    {"name": "recap-card", "file": "recap-card.png", "expected_title": "Highlights", "keys": ["play", "down*7", "play*2", "back:long", "back:held*30", "down*4", "play*3"], "frames": 9679},
+    {"name": "theme-neon-noir", "file": "theme-neon-noir.png", "expected_title": "Home", "keys": ["up", "play", "down*2", "play", "down*2", "play", "up*5", "play", "back:long", "down"], "frames": 625},
+    {"name": "theme-neon-noir-now-playing", "file": "theme-neon-noir-now-playing.png", "expected_title": "Now Playing", "keys": ["up", "play", "down*2", "play", "down*2", "play", "up*5", "play", "back:long", "down", "play", "down*7", "play*2"], "frames": 649},
+    {"name": "usb-dac-vu", "file": "usb-dac-vu.png", "expected_title": "USB", "native_snapshot": "vu-theme-6.ppm", "native_test": "test_usb_dac_looks"},
+    {"name": "usb-dac-spectrum", "file": "usb-dac-spectrum.png", "expected_title": "USB", "native_snapshot": "spectrum-theme-6.ppm", "native_test": "test_usb_dac_looks"},
+    {"name": "usb-dac-scope", "file": "usb-dac-scope.png", "expected_title": "USB", "native_snapshot": "scope-theme-6.ppm", "native_test": "test_usb_dac_looks"}
   ]
 }

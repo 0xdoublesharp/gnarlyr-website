@@ -1,9 +1,11 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
 import struct
 import tempfile
 import unittest
+from unittest import mock
 import zlib
 
 SPEC = importlib.util.spec_from_file_location("site_screenshots", Path(__file__).parents[1] / "tools/site_screenshots.py")
@@ -65,8 +67,9 @@ class ScreenshotConfigTests(unittest.TestCase):
             self.config([case], portrait_views=["missing"])
 
     def test_native_scenes_match_across_players(self):
+        # DAP Neo is upright, so its snapshots have their own numbers. The scene and test stay the same.
         def native_scenes(model):
-            return {case["name"]: case["native_snapshot"]
+            return {case["name"]: (re.sub(r"-[0-9]+\.ppm$", "", case["native_snapshot"]), case.get("native_test"))
                     for case in shots.load_config(shots.DEFAULT_CONFIG, model)["screens"]
                     if "native_snapshot" in case}
 
@@ -74,6 +77,21 @@ class ScreenshotConfigTests(unittest.TestCase):
         self.assertIn("usb-storage-overview", source)
         for model in ("echo-mini", "fosi-neo"):
             self.assertEqual(native_scenes(model), source)
+
+    def test_every_player_has_the_same_documented_screens(self):
+        def names(model):
+            return {"themes" if case["name"] == "theme-picker" else case["name"]
+                    for case in shots.load_config(shots.DEFAULT_CONFIG, model)["screens"]}
+
+        echo = names("echo")
+        self.assertEqual(names("echo-mini"), echo)
+        plain = {name for name in echo if not name.endswith("-portrait")}
+        # Already upright, the DAP Neo needs only the portrait names its guide shows.
+        self.assertEqual({name for name in names("fosi-neo") if not name.endswith("-landscape")},
+                         plain | {"home-portrait", "now-playing-portrait"})
+        sizes = {tuple(case["size"]) for case in shots.load_config(shots.DEFAULT_CONFIG, "fosi-neo")["screens"]
+                 if not case["name"].endswith("-landscape")}
+        self.assertEqual(sizes, {(240, 320)})
 
     def test_player_screens_inherit_routes_and_use_native_dimensions(self):
         home = {"name": "home", "file": "home.png", "expected_title": "Home", "animation_frames": 10}
@@ -112,6 +130,26 @@ class ScreenshotConfigTests(unittest.TestCase):
             with self.subTest(keys=keys, frames=frames), self.assertRaises(ValueError):
                 self.config([{"name": "home", "file": "home.png", "expected_title": "Home", "keys": keys, "frames": frames}])
 
+    def test_repeated_keys_and_wheel_clicks_expand_before_validation(self):
+        scene = {"name": "home", "file": "home.png", "expected_title": "Home"}
+        loaded = self.config([{**scene, "keys": ["down*3", "play", "cw*2", "up+ccw", "down:held*2"]}])["screens"][0]
+        self.assertEqual(loaded["keys"], ["down"] * 3 + ["play", "cw", "cw", "up+ccw"] + ["down:held"] * 2)
+        for keys in (["down*65"], ["down*100"], ["down*x"], ["cw:long"], ["down+cw"]):
+            with self.subTest(keys=keys), self.assertRaises(ValueError):
+                self.config([{**scene, "keys": keys}])
+
+    def test_portrait_capture_time_is_bounded_and_replaces_the_default(self):
+        scene = {"name": "home", "file": "home.png", "expected_title": "Home", "keys": []}
+        self.assertEqual(self.config([scene], portrait_views=["home"])["screens"][1]["frames"], 800)
+        timed = self.config([{**scene, "portrait_frames": 650}], portrait_views=["home"])["screens"]
+        self.assertEqual(timed[1]["frames"], 650)
+        with self.assertRaises(ValueError):
+            self.config([{**scene, "portrait_frames": 20001}])
+
+    def test_the_demo_clock_is_optional_and_bounded(self):
+        self.assertEqual(shots.clock_options({}), [])
+        self.assertEqual(shots.clock_options({"clock": 10, "utc_offset": -480}), ["--clock", "10", "--utc-offset", "-480"])
+
     def test_animation_frames_must_fit_the_simulator_capture(self):
         scene = {"name": "home", "file": "home.png", "expected_title": "Home", "animation_frames": 15}
         self.assertEqual(self.config([scene])["screens"], [scene])
@@ -123,6 +161,7 @@ class ScreenshotConfigTests(unittest.TestCase):
     def test_native_and_theme_sources_cannot_escape_the_capture_inputs(self):
         for field, value in (("native_snapshot", "../outside.ppm"),
                              ("native_snapshot", "/outside.ppm"),
+                             ("native_test", "../test_usb_screen"),
                              ("theme_example", "../outside")):
             with self.subTest(field=field, value=value), self.assertRaises(ValueError):
                 self.config([{"name": "home", "file": "home.png", "expected_title": "Home",
@@ -135,6 +174,24 @@ class ScreenshotConfigTests(unittest.TestCase):
             with self.subTest(language=language), self.assertRaises(ValueError):
                 self.config([{"name": "home-es", "file": "home-es.png", "expected_title": "Home",
                               "language": language}])
+
+
+class ScreenshotRenderTests(unittest.TestCase):
+    def test_builds_stay_out_of_the_firmware_checkout(self):
+        first, second = (shots.build_directory(shots.BUILDS, Path(root), "dev") for root in ("/a/gnarlyr", "/b/gnarlyr"))
+        self.assertNotEqual(first, second)
+        self.assertTrue(first.is_relative_to("/Volumes/Scratch"))
+
+    def test_all_failed_scenes_are_reported_together(self):
+        def render(case, context):
+            if case["name"] != "good":
+                raise ValueError("wrong screen")
+            return {"good.png": b"image"}
+
+        with mock.patch.object(shots, "render_scene", render):
+            rendered, failures = shots.render_all([{"name": n} for n in ("late", "good", "early")], {}, 2)
+        self.assertEqual(rendered, {"good.png": b"image"})
+        self.assertEqual(failures, ["early: wrong screen", "late: wrong screen"])
 
 
 class ScreenshotStateTests(unittest.TestCase):
