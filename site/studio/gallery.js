@@ -2,7 +2,7 @@ import { fetchCatalog, fetchManifest, fetchThemeSource, filterDeployedThemes } f
 import { cardColors, categories, colorRegions, galleryResults, listingDetails, paletteColors, paletteRegions,
   players, playerSupport, sortThemes, trackEditions } from './gallery-filters.js';
 import { decodeTheme, encodeTheme } from './gtheme-codec.js';
-import { themeDeepLink } from './theme-link.js';
+import { companionFallback, themeDeepLink } from './theme-link.js';
 
 const results = document.getElementById('catalog-themes');
 const profiles = document.getElementById('creator-profiles');
@@ -198,16 +198,28 @@ function packEditions(theme) {
     .filter(({ href }) => href);
 }
 
+function offerDownloads(link, theme, container) {
+  companionFallback(link, container, (help) => {
+    const editions = packEditions(theme);
+    if (!editions.length) return appendDownload(help, theme, 'download .gtheme', '');
+    editions.forEach(({ track, href }, index) => {
+      if (index) help.append(' / ');
+      appendDownload(help, theme, 'download .gtheme for ' + track, '', href);
+    });
+  });
+}
+
 // The opened theme gets the bright button. Cards keep the same actions as quiet shortcuts.
 // Companion installs the edition that suits the connected player.
 function appendPackActions(parent, theme, detail = false) {
   const primary = detail ? 'button' : 'theme-card-shortcut';
   const secondary = detail ? 'button language-secondary' : 'theme-card-shortcut';
   const editions = packEditions(theme);
-  append(parent, 'a', detail ? 'Install in Companion' : 'Install', {
+  const install = append(parent, 'a', detail ? 'Install in Companion' : 'Install', {
     class: primary, href: 'gnarlyr://theme?' + new URLSearchParams({ id: theme.id }),
     'aria-label': `Install ${theme.name} in Companion`, 'data-theme-action': 'companion',
   });
+  offerDownloads(install, theme, detail ? parent : parent.parentElement);
   if (theme.motionUrl || editions.some(({ track }) => editionTrack() && track !== editionTrack())) {
     for (const { track, label, href } of editions) {
       appendDownload(parent, theme, editionLabel(track, label, detail), secondary, href);
@@ -457,6 +469,7 @@ function renderCard(theme, themes, creator, screens, listed) {
         class: 'text-link', href: themeDeepLink(entry.manifest), 'data-theme-action': 'companion',
       });
       Object.assign(palette.dataset, themeDataset(theme));
+      if (theme.downloadUrl) offerDownloads(palette, theme, palette.parentElement);
     }).catch(() => { /* The example remains usable without the palette. */ });
   }
   const keywords = [theme.name, theme.id, theme.creator, creator?.name, theme.tagline, theme.licence,
@@ -577,6 +590,7 @@ function revealLinkedTheme(event) {
 function renderEditions() {
   for (const { theme, actions } of cards) {
     if (!actions) continue;
+    actions.parentElement.querySelector('.companion-fallback')?.remove();
     actions.replaceChildren();
     appendPackActions(actions, theme);
   }

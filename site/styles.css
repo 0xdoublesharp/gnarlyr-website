@@ -2167,6 +2167,16 @@ footer p { margin-top: 12px; max-width: 760px; }
 .theme-cover-open::after { content: ""; position: absolute; inset: 0; }
 .theme-gallery-card:hover .theme-cover-open, .theme-cover-open:focus-visible { background: var(--card-accent, var(--mint)); color: var(--card-background, var(--ink)); }
 .theme-card-actions { position: relative; z-index: 1; display: flex; flex-shrink: 0; justify-content: flex-end; gap: 1px; margin-left: auto; white-space: nowrap; }
+.companion-fallback:empty { display: none; }
+.companion-fallback {
+  position: relative;
+  z-index: 1;
+  flex-basis: 100%;
+  padding-block: 6px;
+  color: var(--card-ink, var(--paper));
+  font-size: 14px;
+}
+.companion-fallback a { color: inherit; font-weight: 600; text-decoration-color: currentColor; }
 .theme-card-shortcut {
   display: inline-flex;
   align-items: center;

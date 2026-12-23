@@ -144,6 +144,12 @@ export async function galleryNavigation(page, url) {
 	await page.waitForURL((link) => !link.searchParams.has("theme"));
 	await page.locator("#gallery-theme-pocket-scope .theme-cover-open").click();
 	assert.equal(new URL(page.url()).searchParams.get("theme"), "pocket-scope");
+	const install = dialog.locator('[data-theme-action="companion"]');
+	await install.evaluate(link => link.addEventListener("click", e => e.preventDefault(), { once: true }));
+	await install.click();
+	const help = dialog.locator(".companion-fallback");
+	await help.getByText("Get Companion").waitFor();
+	assert.match(await help.locator("a[download]").first().getAttribute("href"), /pocket-scope-[\d.]+\.gtheme$/);
 	await page.goBack();
 	await dialog.waitFor({ state: "hidden" });
 	assert.equal(await page.locator(":focus").getAttribute("aria-label"), "Open theme: Pocket Scope");

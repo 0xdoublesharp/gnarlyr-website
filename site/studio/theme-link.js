@@ -46,3 +46,30 @@ export function decodeThemeLink(token) {
 }
 
 export const themeDeepLink = (theme) => 'gnarlyr://theme?p=' + encodeThemeLink(theme);
+
+// Browsers don't report whether a custom protocol opened an app. Offer another way
+// to continue if the visitor stays here, without inferring installation status.
+export function companionFallback(link, container, addDownloads) {
+  const help = document.createElement('div');
+  help.className = 'companion-fallback';
+  help.setAttribute('role', 'status');
+  container.append(help);
+  let timer;
+  const cancel = () => {
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', cancel);
+  };
+  link.addEventListener('click', () => {
+    cancel();
+    document.addEventListener('visibilitychange', cancel);
+    timer = setTimeout(() => {
+      cancel();
+      if (!link.isConnected || document.hidden || !link.getClientRects().length) return;
+      const get = document.createElement('a');
+      get.href = new URL('../companion.html#get', import.meta.url).href;
+      get.textContent = 'Get Companion';
+      help.replaceChildren('Didn’t open? ', get, ' or ');
+      addDownloads(help);
+    }, 1400);
+  });
+}

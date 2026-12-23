@@ -8,7 +8,7 @@ import { HOME_ROWS, LIST_ROWS, MODES, paintPlayer, renderPlayer, roleAt, SCREENS
 import { ART_SLOTS, artworkSize, assetKey, BASES, byteLength, decodeTheme, encodeTheme, ICONS, MAX_BYTES, METADATA,
   newThemeId, ROLES, STYLES, validateMetadata } from './gtheme-codec.js';
 import { autoPalette, builtinPalette, fromHex, photoColors } from './palette.js';
-import { decodeThemeLink, encodeThemeLink, themeDeepLink } from './theme-link.js';
+import { companionFallback, decodeThemeLink, encodeThemeLink, themeDeepLink } from './theme-link.js';
 
 const byId = (id) => document.getElementById(id);
 const all = (selector) => Array.from(document.querySelectorAll(selector));
@@ -177,6 +177,7 @@ function updatePack() {
     format(packed.bytes.length) + ' / ' + format(MAX_BYTES) + ' B' : failure;
   updateCpu();
   byId('open-companion').href = themeDeepLink(theme);
+  byId('share-actions').querySelector('.companion-fallback')?.replaceChildren();
   for (const id of ['download-pack', 'download-source']) byId(id).disabled = !packed;
   const list = byId('asset-list');
   list.replaceChildren(...theme.assets.map((asset, index) => {
@@ -1035,6 +1036,12 @@ function initEvents() {
     download(await showcaseCard({ ...subject, creator: validCreator() }, surface, options.orientation, previewProfile?.name), name + '-showcase.png');
     event('studio_export', 'showcase', subject);
   }));
+  companionFallback(byId('open-companion'), byId('share-actions'), (help) => {
+    const download = create('button', 'Download .gtheme', { type: 'button' });
+    download.disabled = byId('download-pack').disabled;
+    download.addEventListener('click', () => byId('download-pack').click());
+    help.append(download);
+  });
   on('open-companion', 'click', () => {
     openingCompanion = true;
     setTimeout(() => { openingCompanion = false; }, 1000);
