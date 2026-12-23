@@ -86,9 +86,7 @@ class ScreenshotConfigTests(unittest.TestCase):
         echo = names("echo")
         self.assertEqual(names("echo-mini"), echo)
         plain = {name for name in echo if not name.endswith("-portrait")}
-        # Already upright, the DAP Neo needs only the portrait names its guide shows.
-        self.assertEqual({name for name in names("fosi-neo") if not name.endswith("-landscape")},
-                         plain | {"home-portrait", "now-playing-portrait"})
+        self.assertEqual({name for name in names("fosi-neo") if not name.endswith("-landscape")}, plain)
         sizes = {tuple(case["size"]) for case in shots.load_config(shots.DEFAULT_CONFIG, "fosi-neo")["screens"]
                  if not case["name"].endswith("-landscape")}
         self.assertEqual(sizes, {(240, 320)})

@@ -4,7 +4,7 @@
     "Sleeve is the look of a new player, so every scene uses it unless its name has a theme.",
     "The simulator has no USB connection. USB drive and USB audio scenes are snapshots from the firmware host tests test_usb_screen and test_usb_dac_looks. The number in each file name picks the theme, orientation and text size.",
     "\"down*7\" is seven presses. On DAP Neo, cw and ccw turn the wheel one click. up+cw and up+ccw turn it with Vol- held, for Quick Settings and Back.",
-    "DAP Neo scenes are upright, its default. Scenes named -landscape are turned. Scenes named -portrait show another album for the guide."
+    "DAP Neo scenes are upright, its default. Scenes named -landscape are turned."
   ],
   "defaults": {"frames": 900, "battery": 80, "clock": 1797968520, "utc_offset": -480},
   "players": {
@@ -236,8 +236,6 @@
         "usb-dac-vu": {"native_snapshot": "vu-theme-106.ppm"},
         "usb-dac-spectrum": {"native_snapshot": "spectrum-theme-106.ppm"},
         "usb-dac-scope": {"native_snapshot": "scope-theme-106.ppm"},
-        "home-portrait": {"expected_title": "Home", "keys": [], "frames": 1450, "size": [240, 320]},
-        "now-playing-portrait": {"expected_title": "Now Playing", "keys": ["play", "cw*7", "play", "cw*5", "play"], "frames": 577, "size": [240, 320]},
         "home-landscape": {"expected_title": "Home", "keys": ["ccw", "play", "cw*2", "play", "cw*4", "play", "ccw*2", "play", "up+ccw*2", "cw"], "frames": 467, "size": [320, 240]},
         "now-playing-landscape": {"expected_title": "Now Playing", "keys": ["ccw", "play", "cw*2", "play", "cw*4", "play", "ccw*2", "play", "up+ccw*2", "cw", "play", "cw*7", "play*2"], "frames": 1013, "size": [320, 240]},
         "cover-flow-landscape": {"expected_title": "Cover Flow", "keys": ["ccw", "play", "cw*2", "play", "cw*4", "play", "ccw*2", "play", "up+ccw*2", "cw", "play", "cw*5", "play", "cw*3"], "frames": 656, "size": [320, 240]},
