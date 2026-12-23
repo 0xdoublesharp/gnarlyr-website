@@ -8,7 +8,7 @@ import { encodeTheme } from '../site/studio/gtheme-codec.js';
 const git = promisify(execFile);
 const screenSlots = new Set(['home', 'now_playing', 'list', 'splash']);
 const newBases = new Set(['instrument', 'sleeve']);
-const newSlot = /^(?:cassette_(?:shell|reel)|power)_/u;
+const newSlot = /^(?:cassette_(?:shell|reel)|icon_turn|power)_/u;
 
 async function buildPack(slug, read, manifest) {
   if ([manifest, ...manifest.assets].some(({ dither }) => dither && dither !== 'none')) {
