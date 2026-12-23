@@ -77,10 +77,11 @@
 <section class="doc-section" id="discovery" aria-labelledby="discovery-title">
 <h2 class="feature-heading" id="discovery-title"><svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-feature-search"/></svg><span>Browse your music</span></h2>
 <ul class="detail-list">
-<li><strong>Cover Flow.</strong> Flip through covers or browse an artist’s albums by year. Albums without art get an initials cover.</li>
+<li><strong>Cover Flow.</strong> Flip through covers or browse an artist’s albums by year. Albums without art get an initials cover. In 1.1 (alpha), landscape shows one large cover beside its title, and portrait scrolls top to bottom or side to side.</li>
 <li><strong>One library.</strong> <a href="docs.html#combined-library">Browse both drives together</a>.</li>
 <li><strong>Search and filter.</strong> Search titles, artists, albums, genres, or paths without worrying about case or accents. Combine filters and sort up to 65,535 songs.</li>
 <li><strong>Fast scrolling.</strong> Scroll faster through long lists or jump by letter.</li>
+<li><strong>Titles in more languages.</strong> 1.1 (alpha) shows emoji, common symbols, Greek, and accented European letters without an extra file. For Chinese, Japanese, Korean, and more, <a href="fonts.html">add a music font</a>.</li>
 <li><strong>Personal tags.</strong> Label songs with up to 32 moods or activities without modifying the music files.</li>
 <li><strong>Smart Lists.</strong> Recently Added, Recently Played, Most Played, Never Played, and Old Favorites.</li>
 <li><strong>Artist playback.</strong> Play the whole discography or shuffle albums in track order.</li>
@@ -97,7 +98,7 @@
 <li><strong>DSD.</strong> <span data-feature-players="board:AUDIO_HAS_DOP">ECHO and DAP Neo</span> play DSD64 as DoP over wired headphones with sound processing off. Other modes and <span data-feature-players="!board:AUDIO_HAS_DOP">ECHO MINI</span> use 88.2 kHz PCM.</li>
 <li><strong>Playlists and CUE.</strong> Play M3U and M3U8 files or split one-file albums (including FLAC, WAV, MP3, and APE in 1.1 (alpha)) into tracks with a CUE sheet. Save favorite albums and songs.</li>
 <li><strong>Shuffle and repeat.</strong> Shuffle songs or albums. Set a 0.5- to 6-second fade for shuffled songs.</li>
-<li><strong>Scrub as you listen.</strong> Preview a new spot before you jump. <a href="docs.html#playback">Playback controls →</a></li>
+<li><strong>Scrub as you listen.</strong> Preview a new spot before you jump. On <span data-feature-players="board:INPUT_HAS_WHEEL">DAP Neo</span>, just turn the wheel. <a href="docs.html#playback">Playback controls →</a></li>
 </ul>
 </section>
 <section class="doc-section" id="queues" aria-labelledby="queues-title">
@@ -124,7 +125,7 @@
 <li><strong>Timed lyrics.</strong> Add a matching LRC file beside the song, or read embedded synced lyrics from ID3v2, Vorbis/Opus, MP4, and APEv2 tags in 1.1 (alpha).</li>
 <li><strong>Saved Moments.</strong> <a href="docs.html#moments">Mark up to 64 spots</a> and jump back anytime.</li>
 <li><strong>Sleep timer and A–B repeat.</strong> Stop on a timer or loop a passage.</li>
-<li><strong>Comfort settings.</strong> Rewind on resume and set a startup volume limit.</li>
+<li><strong>Comfort settings.</strong> Rewind on resume and set a startup volume limit. In 1.1 (alpha), choose large, normal, or fine <a href="docs.html#sound">volume steps</a>.</li>
 </ul>
 </section>
 <section class="doc-section" id="spoken" aria-labelledby="spoken-title">
@@ -140,12 +141,13 @@
 <section class="doc-section" id="additions" aria-labelledby="additions-title">
 <h2 class="feature-heading" id="additions-title"><svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-feature-sliders"/></svg><span>Appearance and controls</span></h2>
 <ul class="detail-list">
-<li><strong>Five Now Playing styles.</strong> <a href="docs.html#playing-styles">Cover, Cover (Full), Cassette, VU meters, and Spectrum</a>.</li>
-<li><strong>Themes.</strong> Pick a built-in look or <a href="themes.html">browse custom packs</a>.</li>
-<li><strong>Readable layouts.</strong> Three text sizes in landscape or portrait.</li>
+<li><strong>Now Playing styles.</strong> <a href="docs.html#playing-styles">Cover, Cover (Full), Cassette, VU meters, and Spectrum</a>. 1.1 (alpha) adds Audio Scope, which draws your music as glowing loops, and winds the Cassette reels across the whole album.</li>
+<li><strong>Themes.</strong> Pick a built-in look or <a href="themes.html">browse custom packs</a>. In 1.1 (alpha), new players start with Sleeve, which takes its color from the album cover.</li>
+<li><strong>Readable layouts.</strong> Three text sizes in landscape or portrait. 1.1 (alpha) adds flipped landscape, so you can hold the player any way up.</li>
 <li><strong>Home screen.</strong> Reorder or hide items and add shortcuts to your shelves or queue.</li>
 <li><strong>Status bar.</strong> Choose Standard or Compact with optional volume, queue, and battery readouts.</li>
-<li><strong>Button shortcuts &amp; hints.</strong> <a href="docs.html#personalize">Assign tap and hold actions</a>, and toggle on-screen <strong>Button hints</strong> on or off in 1.1 (alpha).</li>
+<li><strong>Button shortcuts &amp; hints.</strong> <a href="docs.html#personalize">Assign tap and hold actions</a>, and toggle on-screen <strong>Button hints</strong> on or off in 1.1 (alpha), which also adds <strong>Buttons wake screen</strong> to light a dark screen with any button.</li>
+<li><strong>Wheel controls on <span data-feature-players="board:INPUT_HAS_WHEEL">DAP Neo</span>.</strong> Turn to browse, press Center to choose, and double-click to go back. The side keys change the volume, and <a href="docs.html?player=fosi-neo#fosi-neo-guide">holding them skips tracks</a>.</li>
 <li><strong>Inline remotes.</strong> <a href="docs.html#headset-remote">Use three-button 3.5 mm remotes</a> on <span data-feature-players="topic:headset-remote">ECHO and DAP Neo</span>.</li>
 <li><strong>Clock and calendar.</strong> 12- or 24-hour time and a monthly calendar.</li>
 <li><strong>Languages.</strong> Choose a built-in language or <a href="languages.html">add a language pack</a>.</li>
@@ -155,9 +157,9 @@
 <h2 class="feature-heading" id="daily-use-title"><svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-usb"/></svg><span>USB and connections</span></h2>
 <ul class="detail-list">
 <li><strong>USB modes.</strong> <a href="docs.html#usb">Transfer files or charge and play</a>. <span data-feature-players="setting:STR_PLUG_RUN_USB">ECHO and DAP Neo</span> can also run from USB power.</li>
-<li><strong>USB DAC.</strong> Play your computer’s audio at up to 192 kHz with live meters.</li>
+<li><strong>USB DAC.</strong> Play your computer’s audio at up to 192 kHz with live meters. 1.1 (alpha) has <a href="docs.html#usb-audio-looks">five looks</a> and its own screen brightness. <span data-feature-players="setting:STR_PLUG_RUN_USB">ECHO and DAP Neo</span> also save a charging choice for USB audio.</li>
 <li><strong>Faster transfers.</strong> <a href="hardware.html#usb-speed">See ECHO microSD speeds against stock</a>.</li>
-<li><strong>Transfer meters.</strong> See speed and drive activity on a wireframe terrain.</li>
+<li><strong>Transfer meters.</strong> See copy speed and drive activity, as a wireframe terrain on ECHO or lit bars on ECHO MINI and DAP Neo.</li>
 <li><strong>Safe eject.</strong> Get back to music with the cable still in.</li>
 <li><strong>Battery care on <span data-feature-players="setting:STR_PLUG_CARE_80">ECHO and DAP Neo</span>.</strong> Keep the battery near 80% while plugged in (with a quick toggle in Power &amp; battery in 1.1 (alpha)).</li>
 <li><strong>Bluetooth headphones.</strong> Keep separate wired and wireless volumes. Press Play to reconnect, or Center on <span data-feature-players="board:INPUT_HAS_WHEEL">DAP Neo</span>. Bluetooth on <span data-feature-players="experimental:bluetooth">DAP Neo</span> is experimental.</li>

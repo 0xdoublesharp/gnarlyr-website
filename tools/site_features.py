@@ -41,11 +41,15 @@ FEATURES = (
             "docs.html#sound", "settings-audio", since="1.1", needs=("setting:STR_STEREO_WIDTH",)),
     feature("animated-themes", "Animated themes", "Themes can play their own start and stop animation.",
             "themes.html", "theme-picker-packs", since="1.1"),
+    feature("audio-scope", "Audio Scope", "Watch your music draw glowing loops that swell with the beat.",
+            "docs.html#playing-styles", "now-playing-scope", since="1.1"),
+    feature("sleeve", "Sleeve theme", "Now Playing takes its color from the album cover and keeps the text readable.",
+            "docs.html#personalize", "now-playing", since="1.1"),
     feature("recap", "Listening Recap", "See which artists, albums, and songs you keep coming back to.",
             "docs.html#recap", "recap"),
     feature("qoa", "QOA playback", "Quite OK Audio files play beside your FLAC, MP3, and Opus.",
             "docs.html#music", since="1.1"),
-    feature("wheel", "Scroll-wheel browsing", "Spin through long lists and press Center to play.",
+    feature("wheel", "Scroll-wheel browsing", "Spin through long lists, press Center to play, and double-click to go back.",
             "docs.html#basics", needs=("board:INPUT_HAS_WHEEL",)),
     feature("headset-remote", "Inline remotes", "Play, skip, and change the volume from a three-button 3.5 mm remote.",
             "docs.html#headset-remote", needs=("topic:headset-remote",)),
@@ -65,6 +69,8 @@ EVIDENCE = {
     "mixcd": ("firmware/src/app/mixtape_screen.c", "STR_DISC_CD74"),
     "stereo-width": ("firmware/src/app/settings_screens.c", "STR_STEREO_WIDTH"),
     "animated-themes": ("firmware/src/app/theme_pack.c", "THEME_POWER_FRAMES"),
+    "audio-scope": ("firmware/src/app/screens/scope_now_playing.c", "scope_now_playing_draw"),
+    "sleeve": ("firmware/src/app/default_theme.c", "APPEARANCE_SLEEVE"),
     "qoa": ("firmware/platform/device/board/audio_source.c", "SOURCE_QOA"),
 }
 
@@ -172,7 +178,7 @@ def tiles(catalog, player, files, *, heading, link_prefix="", heading_level="h2"
     """The "What the firmware adds on {player}" block: screenshot tiles, then the rest as a list."""
     adds = catalog.adds(player)
     shown = [(item, screen(player, item["scene"], files, "/" if link_prefix else "")) for item in adds]
-    width, height = player["screen"]["width"], player["screen"]["height"]
+    width, height = player["media"]["width"], player["media"]["height"]
     cards, extras = [], []
     for item, image in shown:
         href = escape(link_prefix + item["link"], quote=True)

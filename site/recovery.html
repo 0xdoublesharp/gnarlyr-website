@@ -761,7 +761,7 @@ rkdeveloptool rd</span></code></pre>
 <section class="doc-section wrap model-guide" id="fosi-neo" aria-labelledby="fosi-neo-title" tabindex="-1">
   <h2 id="fosi-neo-title">Recover or restore a Fosi Audio DAP Neo</h2>
     <p class="callout"><strong>Do not run <code>rkdeveloptool-rknanod</code> write (<code>wl</code>) or full-size ECHO sector (<code>81920</code>) commands on a DAP Neo.</strong> The steps below only read and back up the player. If a DAP Neo won’t start or show its drive, contact <a href="https://support.fosiaudio.com/products/dapneo">Fosi Audio support ↗</a>. <code>Power + Side Vol+</code> with USB connected enters loader mode, which only Fosi Audio support tools use.</p>
-  <h3 id="fosi-neo-maskrom">MaskROM entry, inspection, and flash layout (verified on hardware)</h3>
+  <h3 id="fosi-neo-maskrom">MaskROM entry, inspection, and flash layout</h3>
   <ol class="sequence">
     <li><strong>Enter MaskROM.</strong> Power off the DAP Neo completely and unplug USB. Hold <strong>Vol+ + Vol− + Center (OK)</strong> while plugging a direct USB data cable into your computer (no hub). The screen stays black and the player enumerates as <code>2207:262d</code> (<code>Maskrom</code>, RKnanoD <code>C262</code>).</li>
     <li><strong>Inspect and back up both slots (read-only).</strong> Using the patched <a href="build.html#recovery-tools"><code>rkdeveloptool-rknanod</code></a>, check detection (<code>ld</code>, <code>rci</code>, <code>rid</code>, <code>rfi</code>) and read both 13 MiB factory slots twice (<code>53,248</code> sectors = 26 MiB) to confirm identical copies:
