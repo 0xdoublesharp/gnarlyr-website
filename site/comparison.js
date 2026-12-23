@@ -29,12 +29,16 @@
     playlists: ['74/80 min MixCDs · M3U8 export',
       'Reorder songs, make a two-sided tape, or finalize a MixCD with gapless playback or two-second pauses. Export a plain mix as M3U8 when its songs are on one drive.',
       'docs.html#tapes', 'Mixtapes and MixCDs'],
-    headphones: ['fine wired volume', 'Save trim, balance and a volume limit in each profile. You can also set crossfeed per profile and adjust wired volume in half steps.', 'docs.html#sound', 'Headphone settings'],
-    language: ['right-to-left menus', 'English, German, Spanish, French, Japanese, Portuguese and Simplified Chinese are built in. Add language packs and extra fonts for other scripts. Arabic and Hebrew packs use right-to-left menus.', 'docs.html#languages', 'Language and font settings'],
+    cover: ['large-cover Cover Flow', 'The chosen album sits in front of its smaller neighbors, in landscape or portrait. With the Sleeve theme, the color follows the album cover. Mark favorites in Cover Flow, see bigger art in Cover (Full), or browse an artist’s albums by year.', 'docs.html#music', 'Cover Flow'],
+    lyrics: ['embedded synced lyrics', 'Follow timed lyrics from an LRC file beside the song, or from the song’s own tags.', 'docs.html#words', 'Lyrics'],
+    headphones: ['selectable volume steps', 'Save trim, balance and a volume limit in each profile, and set crossfeed per profile. Volume steps can be large, normal or half a level on wired headphones.', 'docs.html#sound', 'Headphone settings'],
+    language: ['flipped landscape · right-to-left menus · emoji and symbols', 'English, German, Spanish, French, Japanese, Portuguese and Simplified Chinese are built in. Titles and lyrics show emoji, common symbols, Greek and accented letters without extra files. Add language packs and fonts for other scripts. Arabic and Hebrew packs use right-to-left menus.', 'docs.html#languages', 'Language and font settings'],
   };
   const alphaCodecs = {
     qoa: 'Mono and stereo files with a declared sample count and a fixed sample rate.',
     m3u: 'Export plain mixes as M3U8 from a single drive.',
+    cue: 'FLAC, WAV, MP3, or APE.',
+    'he-aac': 'HE-AACv1 plays its AAC-LC core. No HE-AACv2 or xHE-AAC.',
   };
   const priceOf = player => table.querySelector(`#player-price-row [data-player="${player}"] summary`)?.textContent;
   // First-install wording follows the target's stockInstallVerified and stockInstallAlpha flags.
@@ -48,10 +52,12 @@
       : `A first install with ${neoStock} on Fosi firmware is an unverified Early Preview step. Use ${neoUpdate} to update Gnarlyr. Copy the image to internal storage and eject.`;
   const screen = (id, fallback) => playerApi?.getProfile(id)?.screen?.label || fallback;
   const alphaViews = (id, size, deck) => [
-    screen(id, size) + ' · ' + deck + ' · screen transitions · animated themes',
-    `Choose Cover, Cover (Full), ${deck}, VU or Spectrum. Customize Home, the status bar and screen transitions. Themes can animate startup and shutdown.`,
+    screen(id, size) + ' · ' + deck + ' · 6 player views · Audio Scope · Sleeve theme · screen transitions · animated themes',
+    `Choose Cover, Cover (Full), ${deck}, VU meters, Spectrum or Audio Scope. Sleeve, the default of seven built-in themes, takes its color from the album cover. Customize Home, the status bar and screen transitions. Themes can animate startup and shutdown.`,
     'docs.html#playing-styles', 'Player views',
   ];
+  // ECHO and DAP Neo can set charging for USB audio. ECHO MINI cannot.
+  const dacWithCharging = 'five looks · saved charging choice · DoP64 · hardware EQ';
   const devices = {
     echo: { heading: 'ECHO', slug: 'echo', preset: 'echo' },
     'echo-mini': {
@@ -70,8 +76,8 @@
         install: ['choose 512 MB or 8 GB', 'Match the first-install image to the internal storage, then copy it to the ECHO MINI drive and eject.', 'install.html#choose-player', 'Select your MINI edition'],
         restore: ['512 MB file restore · 8 GB recovery tools', 'The 512 MB model can restore FiiO firmware by USB file copy. The 8 GB model needs separate recovery tools or FiiO support.', 'recovery.html#choose-player', 'ECHO MINI recovery guide', 3],
         battery: ['', 'Check the estimated time left and choose Charge & play to listen while the ECHO MINI charges over USB.', 'docs.html#power', 'ECHO MINI power settings'],
-        'usb-dac': ['PCM only', 'USB audio bypasses software EQ. Play sends play/pause to the computer. The volume buttons adjust the player. UAC1 supports 16- or 24-bit PCM at 44.1 or 48 kHz.', 'docs.html#usb-dac-audio', 'ECHO MINI USB audio guide'],
-        controls: ['8 tap/hold mappings · jumps & preview seek · configurable button combinations', 'Remap Play, Menu and both volume buttons. Hold Power and press a volume button to skip tracks while locked. The MINI does not support inline headset remotes.', 'docs.html', 'ECHO MINI player guide'],
+        'usb-dac': ['five looks · PCM only', 'Choose level bars, VU meters, a spectrum, Audio Scope or a quiet black screen. USB audio bypasses software EQ. Play sends play/pause to the computer. The volume buttons adjust the player. UAC1 supports 16- or 24-bit PCM at 44.1 or 48 kHz.', 'docs.html#usb-dac-audio', 'ECHO MINI USB audio guide'],
+        controls: ['8 tap/hold mappings · jumps & preview seek · configurable button combinations', 'Remap Play, Menu and both volume buttons. Hold Power and press a volume button to skip tracks while locked. Buttons can also wake the screen. The MINI does not support inline headset remotes.', 'docs.html', 'ECHO MINI player guide'],
         jacks: ['3.5 mm single-ended · 4.4 mm balanced', 'The ECHO MINI has both wired headphone outputs.', 'hardware.html#compatibility', 'ECHO MINI audio hardware'],
       },
     },
@@ -88,9 +94,9 @@
         price: [priceOf('fosi') || 'DAP Neo', 'Ships with Fosi firmware. Gnarlyr installs separately and is free.', 'install.html#fosi-neo', 'Check compatibility'],
         formats: ['DSD64 via DoP64 · QOA', 'DSD64 can play as DoP64 through the 3.5 mm output with processing bypassed. QOA files play too.', 'docs.html#music', 'Player guide'],
         install: ['', neoInstall, 'install.html#fosi-neo', 'DAP Neo install guide'],
-        restore: ['Stock DP3_V162.IMG copy', 'Copy the verified stock image to internal storage on a working DAP Neo. MaskROM inspection and read-back backup are verified on hardware; contact Fosi Audio support if the internal drive is unavailable.', 'recovery.html#fosi-neo', 'DAP Neo recovery guide', 2],
-        'usb-dac': ['DoP64 · hardware EQ', 'The single CS43198 applies compatible hardware EQ to PCM up to 176.4 kHz. Tap Center to send play/pause, hold Center for the DAC menu, and use the wheel or Vol± for volume.', 'docs.html#usb-dac-audio', 'DAP Neo USB audio guide'],
-        controls: ['scroll wheel · Center + Vol± to skip · Power + wheel to seek · configurable button combinations · inline remote', 'Turn the wheel to browse and press Center to select. Hold Vol− and turn left to go back. Wheel acceleration, the wheel indicator and Back hints are optional.', 'docs.html', 'DAP Neo player guide'],
+        restore: ['Stock DP3_V162.IMG copy', 'On a working DAP Neo, copy Fosi’s stock image to internal storage and eject. If the internal drive doesn’t open, contact Fosi Audio support.', 'recovery.html#fosi-neo', 'DAP Neo recovery guide', 2],
+        'usb-dac': [dacWithCharging, 'Choose level bars, VU meters, a spectrum, Audio Scope or a quiet black screen. The single CS43198 applies compatible hardware EQ to PCM up to 176.4 kHz. Tap Center to send play/pause, hold Center for settings, and use the side Vol± keys for volume. Choose how the battery charges during USB audio.', 'docs.html#usb-dac-audio', 'DAP Neo USB audio guide'],
+        controls: ['scroll wheel · double-click Center to go back · hold Vol± to skip · wheel scrubbing · configurable button combinations · inline remote', 'Turn the wheel to browse or scrub, press Center to select, and double-click it to go back. Tap the side keys for volume, or hold one to skip a track. Change the wheel, the double-click and the button shortcuts in Settings.', 'docs.html', 'DAP Neo player guide'],
         bluetooth: ['SBC output (experimental) · separate volume · 6 saved devices · Center to reconnect', 'Pair headphones or a speaker in Settings → Connections → Bluetooth. Press Center to reconnect the last device.', 'docs.html#usb', 'Bluetooth headphones'],
         jacks: ['3.5 mm single-ended · no balanced jack', 'The single CS43198 DAC feeds the 3.5 mm headphone jack.', 'hardware.html#fosi-neo-hardware', 'DAP Neo audio hardware', 2],
       },
@@ -106,7 +112,8 @@
           views: alphaViews('echo', '480 × 222', 'Cassette'),
           eq: ['hardware EQ · stereo width', 'Use the ECHO’s hardware EQ for compatible curves or adjust stereo width in software.', 'docs.html#sound', 'ECHO sound settings'],
           formats: ['DSD64 via DoP64 · QOA', 'Play QOA files or send DSD64 over PCM to the wired DACs.', 'docs.html#music', 'Player guide'],
-          controls: ['8 tap/hold mappings · jumps & preview seek · configurable button combinations · inline remote', 'Remap individual buttons and combinations, or use a compatible inline remote.', 'docs.html', 'ECHO player guide'],
+          controls: ['8 tap/hold mappings · jumps & preview seek · configurable button combinations · inline remote', 'Remap individual buttons and combinations, or use a compatible inline remote. Buttons can also wake the screen.', 'docs.html', 'ECHO player guide'],
+          'usb-dac': [dacWithCharging, 'Choose level bars, VU meters, a spectrum, Audio Scope or a quiet black screen. Compatible hardware EQ applies to PCM up to 176.4 kHz. Play sends play/pause to the computer, and the volume buttons adjust the ECHO. Choose how the battery charges during USB audio.', 'docs.html#usb-dac-audio', 'ECHO USB audio guide'],
         },
       },
     },

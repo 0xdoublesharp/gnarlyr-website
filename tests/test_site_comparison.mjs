@@ -282,7 +282,7 @@ function load(address, { restoredWeight, stored, clipboard = workingClipboard(),
     ]));
     for (const [key, score] of [
       ['battery'], ['formats', '3'], ['install'], ['bluetooth', '2'], ['usb-dac', '4'], ['restore', '4'],
-      ['playlists'], ['eq'], ['language'], ['headphones'], ['controls'], ['transfers'], ['browse'],
+      ['playlists'], ['eq'], ['language'], ['headphones'], ['controls'], ['transfers'], ['browse'], ['cover'], ['lyrics'],
     ]) {
       const markup = html.match(new RegExp(`data-${own}-spec="${key}"[^>]*><span[^>]*>.*?</span><details><summary>(.*?)</summary>`))?.[1];
       assert.ok(markup, `Missing feature summary for ${key}`);
@@ -296,7 +296,7 @@ function load(address, { restoredWeight, stored, clipboard = workingClipboard(),
       body.append(element('tr', {}, [cell, ...peers]));
     }
     const codecs = root.querySelector('#codecs tbody');
-    for (const key of ['dsd', 'qoa', 'm3u', 'usb-dac', 'bluetooth', 'bluetooth-in']) {
+    for (const key of ['dsd', 'qoa', 'm3u', 'cue', 'he-aac', 'usb-dac', 'bluetooth', 'bluetooth-in']) {
       const markup = html.match(new RegExp(`data-${own}-format="${key}"><span[^>]*>.*?</span>(.*?)</td>`))?.[1];
       assert.ok(markup, `Missing codec entry for ${key}`);
       const [prefix, variant] = markup.split('<span data-variant>');
@@ -661,7 +661,11 @@ test('shared capabilities stay identical and only different features stand out f
   assert.match(feature('views', neo).textContent, /Reel-to-reel/);
   assert.doesNotMatch(feature('views', neo).textContent, /cassette/i);
   assert.equal(feature('battery', neo).textContent, feature('battery', echo).textContent);
-  assert.equal(feature('usb-dac', neo).textContent, feature('usb-dac', echo).textContent);
+  assert.equal(feature('usb-dac', neo).textContent, feature('usb-dac', echoAlpha).textContent);
+  assert.match(feature('usb-dac', neo).textContent, /five looks.*saved charging choice/);
+  assert.match(feature('usb-dac', mini).textContent, /five looks/);
+  assert.doesNotMatch(view.query(spec('usb-dac', mini)).textContent, /charg/i);
+  assert.doesNotMatch(feature('usb-dac', echo).textContent, /five looks/);
   assert.equal(codec('usb-dac', neo), codec('usb-dac', echo));
   assert.equal(feature('bluetooth', mini).textContent, feature('bluetooth', echo).textContent);
   assert.match(codec('bluetooth', neo), /SBC \(experimental\)/);
@@ -678,6 +682,29 @@ test('shared capabilities stay identical and only different features stand out f
   view.toggle(neo);
   view.toggle('stock');
   assert.deepEqual(changes('jacks', mini), []);
+});
+
+test('each build names its player in both column headings and carries the 1.1 features', () => {
+  const view = load('?matrix-fixture&compare=' + own);
+  for (const [id, name] of [[echo, 'ECHO'], [echoAlpha, 'ECHO Preview'], [mini, 'ECHO MINI'], [neo, 'DAP Neo']]) {
+    const headings = view.queryAll(`thead [data-player="${id}"]`);
+    assert.deepEqual(headings.map(heading => heading.firstChild.textContent), Array(2).fill(`${ownName} · ${name}`));
+  }
+  const text = (key, id) => view.query(spec(key, id)).textContent;
+  const codec = (key, id) => view.query(`#codecs td[data-player="${id}"][data-${own}-format="${key}"]`).textContent;
+  for (const id of [echoAlpha, mini, neo]) {
+    assert.match(text('views', id), /6 player views.*Audio Scope.*Sleeve/);
+    assert.match(text('cover', id), /Cover \(Full\).*large-cover Cover Flow/);
+    assert.match(text('lyrics', id), /LRC.*embedded synced lyrics/);
+    assert.match(text('headphones', id), /volume steps/i);
+    assert.match(text('language', id), /flipped landscape.*emoji/);
+    assert.match(codec('cue', id), /APE/);
+    assert.match(codec('he-aac', id), /AAC-LC core/);
+  }
+  assert.match(text('controls', neo), /double-click Center to go back.*hold Vol± to skip/);
+  assert.doesNotMatch(text('lyrics', echo), /embedded/);
+  assert.doesNotMatch(codec('cue', echo), /APE/);
+  assert.match(codec('he-aac', echo), /×/);
 });
 
 test('the ECHO version preset compares features on identical hardware and survives sharing', async () => {
@@ -728,7 +755,7 @@ test('each player has independent ratings, setup instructions, audio modes and o
   const neoUsbDac = cell(neo, 'usb-dac');
   assert.equal(neoUsbDac.dataset.score, '4');
   assert.match(neoUsbDac.querySelector('summary').textContent, /UAC2 up to 192 kHz\/32-bit PCM.*hardware EQ/);
-  assert.match(neoUsbDac.querySelector('p').textContent, /single CS43198.*Center.*Vol±/);
+  assert.match(neoUsbDac.querySelector('p').textContent, /single CS43198.*Center.*side Vol±/);
   assert.equal(neoUsbDac.querySelector('a').getAttribute('href'), '/fosi-dap-neo/docs.html#usb-dac-audio');
   assert.match(cell(neo, 'restore').textContent, /Stock DP3_V162\.IMG copy/);
   assert.match(cell(neo, 'install').textContent, new RegExp(escapeRegExp(identity.fosi_neo.update_file)));
