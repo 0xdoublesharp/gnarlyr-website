@@ -125,6 +125,30 @@ async function chooseColor(page, role, color) {
 	);
 }
 
+export async function galleryNavigation(page, url) {
+	const shared = url + "/themes.html?theme=last-train";
+	const dialog = page.locator("#theme-preview");
+	await page.goto(shared);
+	await dialog.waitFor();
+	assert.equal(await dialog.locator("h2").textContent(), "Last Train");
+	await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+	await dialog.getByRole("button", { name: "Copy link" }).click();
+	await page.getByText("Link copied.", { exact: true }).waitFor();
+	assert.equal(await page.evaluate(() => navigator.clipboard.readText()), shared);
+	await page.goBack();
+	await dialog.waitFor({ state: "hidden" });
+	assert.equal(new URL(page.url()).searchParams.has("theme"), false);
+	await page.goForward();
+	await dialog.waitFor();
+	await page.keyboard.press("Escape");
+	await page.waitForURL((link) => !link.searchParams.has("theme"));
+	await page.locator("#gallery-theme-pocket-scope .theme-cover-open").click();
+	assert.equal(new URL(page.url()).searchParams.get("theme"), "pocket-scope");
+	await page.goBack();
+	await dialog.waitFor({ state: "hidden" });
+	assert.equal(await page.locator(":focus").getAttribute("aria-label"), "Open theme: Pocket Scope");
+}
+
 export async function studioExports(
 	chromium,
 	url,
@@ -394,6 +418,13 @@ export async function studioExports(
 			new URLSearchParams(fragment.slice(1)).get("p"),
 		);
 		assert.deepEqual(errors, [], "Studio page and console errors");
+		if (full) {
+			const gallery = await context.newPage();
+			// The source fixture has no published compatibility map or generated screenshots.
+			await gallery.route("**/studio/theme-compatibility.json*", route => route.fulfill({ body: "null" }));
+			await gallery.route("**/assets/screens/**", route => route.abort());
+			await galleryNavigation(gallery, url);
+		}
 		return { pack, link, fragment, expected, name };
 	} finally {
 		await browser.close();

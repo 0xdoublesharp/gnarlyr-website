@@ -137,10 +137,10 @@ def themes(files, player):
     for theme, fit in listed[:THEMES_SHOWN]:
         key = _attr(theme["id"])
         # Every preview is an ECHO capture; say so on other players.
-        note = "" if player["id"] == "echo" else " <small>Preview on ECHO.</small>"
+        note = "" if player["id"] == "echo" else " <small>Shown on ECHO.</small>"
         motion = ' <span class="release-badge release-badge--upcoming feature-badge">Animated</span>' if fit.get("motion") else ""
         cards.append(f'''<article class="showcase-card hub-theme">
-  <a class="screen-image" href="themes.html#{key}" aria-labelledby="theme-{key}-title"><img src="{_attr(theme["previewUrl"])}" width="480" height="222" loading="lazy" decoding="async" alt=""></a>
+  <a class="screen-image" href="themes.html?theme={key}" aria-labelledby="theme-{key}-title"><img src="{_attr(theme["previewUrl"])}" width="480" height="222" loading="lazy" decoding="async" alt=""></a>
   <h3 id="theme-{key}-title">{escape(theme["name"])}{motion}</h3>
   <p>{escape(theme["tagline"])}{note}</p>
 </article>''')

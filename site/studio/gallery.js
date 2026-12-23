@@ -26,6 +26,8 @@ const previewMeta = document.getElementById('theme-preview-meta');
 const previewDescription = document.getElementById('theme-preview-description');
 const previewTags = document.getElementById('theme-preview-tags');
 const previewActions = document.getElementById('theme-preview-actions');
+const linkStatus = document.getElementById('theme-link-status');
+const linkField = document.getElementById('theme-link-url');
 const previewCover = document.getElementById('theme-preview-cover');
 const previewControls = document.getElementById('theme-preview-controls');
 const previewScreen = document.getElementById('theme-preview-screen');
@@ -328,6 +330,21 @@ function showPlayerSupport(parent, screens, listed) {
   }
 }
 
+async function copyLink(theme) {
+  const url = new URL('../themes.html', import.meta.url);
+  url.searchParams.set('theme', theme.id);
+  try {
+    await navigator.clipboard.writeText(url.href);
+    if (currentPreview?.theme === theme) linkStatus.textContent = 'Link copied.';
+  } catch {
+    if (currentPreview?.theme !== theme || !previewDialog.open) return;
+    linkField.value = url.href;
+    linkField.hidden = false;
+    linkField.select();
+    linkStatus.textContent = 'The link is selected. Copy it to share.';
+  }
+}
+
 function openPreview(theme, creator, parent, example, screens, listed) {
   if (currentPreview?.theme !== theme) currentPreview = { theme };
   Object.assign(previewDialog.dataset, themeDataset(theme), { mode: results.dataset.mode });
@@ -349,11 +366,15 @@ function openPreview(theme, creator, parent, example, screens, listed) {
   showPlayerSupport(compatibility, screens, listed);
   renderTags(previewTags, listingDetails(theme.id).tags);
   previewActions.replaceChildren();
+  linkStatus.textContent = '';
+  linkField.hidden = true;
   if (theme.downloadUrl) {
     appendPackActions(previewActions, theme, true);
     appendPreviewLink(previewActions, 'USB install steps', '#install-theme');
   }
   if (theme.manifestUrl) appendRemix(previewActions, theme);
+  append(previewActions, 'button', 'Copy link', { type: 'button', class: 'button language-secondary' })
+    .addEventListener('click', () => copyLink(theme));
   if (parent) {
     const remix = appendPreviewLink(previewActions, `Remix of ${parent.name}`, '#' + cardId(parent.id), 'remix-parent');
     Object.assign(remix.dataset, themeDataset(parent));
@@ -373,7 +394,12 @@ function openPreview(theme, creator, parent, example, screens, listed) {
 function appendPreviewLink(container, label, href, action) {
   const link = append(container, 'a', label, { href, ...(container === previewActions && { class: 'text-link' }) });
   if (action) link.dataset.themeAction = action;
-  link.addEventListener('click', () => previewDialog.close());
+  link.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Let the anchor jump to its section without carrying the modal query along.
+    history.replaceState(null, '', galleryUrl());
+    previewDialog.close();
+  });
   return link;
 }
 
@@ -410,7 +436,11 @@ function renderCard(theme, themes, creator, screens, listed) {
     type: 'button', class: 'theme-cover-open', 'aria-haspopup': 'dialog',
     'aria-label': `Open theme: ${theme.name}`, 'data-theme-action': 'details',
   });
-  open.addEventListener('click', () => openPreview(theme, creator, themes.get(theme.remixedFrom), example, screens, listed));
+  const show = () => openPreview(theme, creator, themes.get(theme.remixedFrom), example, screens, listed);
+  open.addEventListener('click', () => {
+    pushTheme(theme.id);
+    show();
+  });
   let actions;
   if (theme.downloadUrl) {
     actions = append(footer, 'div', '', { class: 'theme-card-actions' });
@@ -433,7 +463,7 @@ function renderCard(theme, themes, creator, screens, listed) {
     ...details.categoryIds.map((id) => categories[id]), ...details.tags]
     .filter((value) => typeof value === 'string').join(' ').toLocaleLowerCase();
   const loadColors = async () => paletteColors((await loadManifest())?.manifest.palette, theme.swatches);
-  return { ...details, card, keywords, loadColors, screens, players: listed, regions: paletteRegions(colors),
+  return { ...details, card, open, show, keywords, loadColors, screens, players: listed, regions: paletteRegions(colors),
     colors: new Set(), id: theme.id, name: theme.name, creator: creator?.name ?? theme.creator, theme, actions };
 }
 
@@ -500,9 +530,41 @@ async function load() {
   void applySort();
   updateResults();
   if (restoreFocus && cards.length) search.focus();
-  if (/^#(?:gallery-theme|creator)-/u.test(location.hash)) {
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  syncPreview(true);
+}
+
+function galleryUrl() {
+  const url = new URL(location.href);
+  url.searchParams.delete('theme');
+  url.hash = '';
+  return url;
+}
+
+function pushTheme(id) {
+  const url = galleryUrl();
+  url.searchParams.set('theme', id);
+  history.pushState({ galleryTheme: id }, '', url);
+}
+
+function syncPreview(initial = false) {
+  // Accept old hub links on arrival. In-page hashes still lead to the screenshot sections.
+  const id = new URLSearchParams(location.search).get('theme')
+    ?? (initial && location.hash.slice(1).replace(/^gallery-theme-/u, ''));
+  const entry = cards.find((item) => item.id === id);
+  if (!entry) {
+    previewDialog.close();
+    if (initial && location.hash.startsWith('#creator-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    return;
   }
+  if (entry.card.hidden) resetFilters();
+  entry.card.scrollIntoView({ block: 'center', behavior: 'instant' });
+  entry.open.focus({ preventScroll: true });
+  // Give a direct visit a gallery entry to return to. Reload/Forward already have one.
+  if (initial && history.state?.galleryTheme !== id) {
+    history.replaceState(history.state, '', galleryUrl());
+    pushTheme(id);
+  }
+  entry.show();
 }
 
 function revealLinkedTheme(event) {
@@ -580,5 +642,12 @@ retry.addEventListener('click', load);
 for (const control of [previewScreen, previewOrientation, previewMode]) control.addEventListener('change', paintPreview);
 previewRetry.addEventListener('click', loadPreview);
 previewMotion.addEventListener('click', playMotion);
+window.addEventListener('popstate', () => syncPreview());
+function dismissPreview(event) {
+  event.preventDefault();
+  history.back();
+}
+previewDialog.addEventListener('cancel', dismissPreview);
+previewDialog.querySelector('form').addEventListener('submit', dismissPreview);
 previewDialog.addEventListener('close', stopMotion);
 void load();

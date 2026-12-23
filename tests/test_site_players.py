@@ -704,6 +704,8 @@ class PlayerPathTests(unittest.TestCase):
                 themes = site_hub.player_themes(self.files, player)
                 self.assertEqual(main.count('class="showcase-card hub-theme"'), min(len(themes), site_hub.THEMES_SHOWN))
                 self.assertTrue(themes)
+                self.assertEqual(re.findall(r'href="/[^/]+/themes.html\?theme=([a-z0-9-]+)"', main),
+                                 [theme["id"] for theme, _ in themes[:site_hub.THEMES_SHOWN]])
 
         mini = self.files["echo-mini/index.html"].decode()
         # Without JavaScript a generic fragment would open ECHO's steps; the MINI's go to its build choice.
