@@ -2150,11 +2150,11 @@ footer p { margin-top: 12px; max-width: 760px; }
 .theme-card-body .theme-swatch-chip:first-child { display: none; }
 .doc-section .theme-gallery-card h3 { margin: 14px 16px 0; color: var(--card-ink, var(--paper)); }
 .theme-card-body p { margin: 4px 16px 0; color: color-mix(in srgb, var(--card-ink, var(--paper)) 88%, var(--card-background, var(--surface))); font-size: 14px; line-height: 1.5; }
-.theme-card-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; padding: 10px 16px 12px; }
+.theme-card-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 11px 12px 16px; }
 .theme-cover-open {
   flex-shrink: 0;
   min-height: 32px;
-  padding: 4px 13px;
+  padding: 4px 11px;
   border: 1px solid var(--card-accent, var(--mint));
   border-radius: 999px;
   background: transparent;
@@ -2166,14 +2166,14 @@ footer p { margin-top: 12px; max-width: 760px; }
 /* The whole card opens the theme with one keyboard stop. The shortcuts sit above it. */
 .theme-cover-open::after { content: ""; position: absolute; inset: 0; }
 .theme-gallery-card:hover .theme-cover-open, .theme-cover-open:focus-visible { background: var(--card-accent, var(--mint)); color: var(--card-background, var(--ink)); }
-.theme-card-actions { position: relative; z-index: 1; display: flex; flex-shrink: 0; justify-content: flex-end; gap: 4px; margin-left: auto; white-space: nowrap; }
+.theme-card-actions { position: relative; z-index: 1; display: flex; flex-shrink: 0; justify-content: flex-end; gap: 1px; margin-left: auto; white-space: nowrap; }
 .theme-card-shortcut {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 32px;
   min-height: 32px;
-  padding: 0 7px;
+  padding: 0 5px;
   border-radius: 8px;
   color: var(--card-ink, var(--paper));
   font-size: 13px;
