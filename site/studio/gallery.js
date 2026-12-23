@@ -1,6 +1,6 @@
 import { fetchCatalog, fetchManifest, fetchThemeSource, filterDeployedThemes } from './catalog.js';
 import { cardColors, categories, colorRegions, galleryResults, listingDetails, paletteColors, paletteRegions,
-  players, playerSupport, sortThemes, trackEditions } from './gallery-filters.js';
+  players, playerSupport, sortThemes, themeChanges, trackEditions } from './gallery-filters.js';
 import { decodeTheme, encodeTheme } from './gtheme-codec.js';
 import { companionFallback, themeDeepLink } from './theme-link.js';
 
@@ -30,6 +30,9 @@ const linkStatus = document.getElementById('theme-link-status');
 const linkField = document.getElementById('theme-link-url');
 const previewCover = document.getElementById('theme-preview-cover');
 const previewControls = document.getElementById('theme-preview-controls');
+const previewPlayer = document.getElementById('theme-preview-player');
+const changes = document.getElementById('theme-changes');
+const displaySize = document.getElementById('theme-display-size');
 const previewScreen = document.getElementById('theme-preview-screen');
 const previewOrientation = document.getElementById('theme-preview-orientation');
 const previewPlayback = document.getElementById('theme-preview-playback');
@@ -238,7 +241,7 @@ function appendRemix(parent, theme) {
 }
 
 function previewDisplay() {
-  const activeId = player.value || window.gnarlyrPlayer?.get?.() || 'echo';
+  const activeId = previewPlayer.value;
   const profileScreen = window.gnarlyrPlayer?.getProfile?.(activeId)?.screen;
   if (profileScreen?.width && profileScreen?.height) return profileScreen;
   const screenText = players[activeId]?.screen;
@@ -276,20 +279,25 @@ function paintPreview() {
   previewPlayback.hidden = screen !== 'now_playing';
   if (!currentPreview?.model) return;
   const { theme, model, renderer, albumArt } = currentPreview;
-  previewMotion.hidden = !theme.motionUrl;
+  const display = previewDisplay();
+  const device = previewPlayer.selectedOptions[0].textContent;
+  previewMotion.hidden = !model.assets.some(({ slot }) => slot.startsWith('power_'));
   const label = previewScreen.selectedOptions[0].textContent;
   const playback = previewPlayback.hidden ? '' : `, ${previewMode.selectedOptions[0].textContent}`;
-  previewCanvas.setAttribute('aria-label', `${theme.name}, ${label}${playback}, ${orientation} orientation`);
+  previewCanvas.setAttribute('aria-label', `${theme.name} on ${device}, ${label}${playback}, ${orientation} orientation`);
   previewStage.dataset.orientation = orientation;
   renderer.paintPlayer(previewCanvas, renderer.renderPlayer(model, {
-    screen, orientation, mode, albumArt, display: previewDisplay(), contrast: false,
+    screen, orientation, mode, albumArt, display, contrast: false,
   }));
+  displaySize.textContent = `${device} · ${previewCanvas.width} × ${previewCanvas.height}`;
+  const summary = 'What changes · ' + themeChanges(model, display).join(' · ');
+  if (changes.textContent !== summary) changes.textContent = summary;
   previewStage.hidden = false;
   previewCover.hidden = true;
 }
 
-async function previewModel(theme) {
-  if (theme.motionUrl) {
+async function previewModel({ theme, animated }) {
+  if (animated) {
     const response = await fetch(theme.motionUrl, { credentials: 'omit', signal: AbortSignal.timeout?.(8000) });
     if (!response.ok) throw new Error('Could not load animated theme.');
     const model = decodeTheme(await response.arrayBuffer());
@@ -305,10 +313,10 @@ async function previewModel(theme) {
 async function loadPreview() {
   const request = currentPreview;
   if (!request.model) {
-    previewStatus.textContent = 'Loading preview…';
+    previewStatus.textContent = 'Loading theme…';
     previewRetry.hidden = true;
     request.pending ??= Promise.all([
-      previewModel(request.theme), import('./player-renderer.js'),
+      previewModel(request), import('./player-renderer.js'),
       import('./player-font.js').then(({ loadTextSize }) => loadTextSize(22)),
     ]).then(([model, renderer]) => {
       request.model = model;
@@ -323,7 +331,7 @@ async function loadPreview() {
     previewStatus.textContent = '';
   } catch {
     if (request !== currentPreview || !previewDialog.open) return;
-    previewStatus.textContent = 'Could not load this theme preview.';
+    previewStatus.textContent = 'Could not load this theme.';
     previewRetry.hidden = false;
   }
 }
@@ -358,13 +366,20 @@ async function copyLink(theme) {
 }
 
 function openPreview(theme, creator, parent, example, screens, listed) {
-  if (currentPreview?.theme !== theme) currentPreview = { theme };
+  const edition = packEditions(theme)[0];
+  const animated = Boolean(theme.motionUrl && edition?.href === theme.motionUrl);
+  if (currentPreview?.theme !== theme || currentPreview.animated !== animated) currentPreview = { theme, animated };
+  previewPlayer.value = player.value || window.gnarlyrPlayer?.get?.() || 'echo';
+  if (!previewPlayer.value) previewPlayer.selectedIndex = 0;
+  changes.textContent = '';
   Object.assign(previewDialog.dataset, themeDataset(theme), { mode: results.dataset.mode });
   previewTitle.textContent = theme.name;
   previewMeta.replaceChildren();
-  if (creator) appendPreviewLink(previewMeta, '@' + theme.creator, '#creator-' + theme.creator, 'creator');
-  else previewMeta.append('@' + theme.creator);
-  previewMeta.append(' · ' + [theme.licence, !theme.motionUrl && typeof theme.version === 'string' && 'v' + theme.version].filter(Boolean).join(' · '));
+  previewMeta.append('By ');
+  if (creator) appendPreviewLink(previewMeta, creator.name, '#creator-' + theme.creator, 'creator');
+  else previewMeta.append(theme.creator);
+  const version = edition?.version ?? theme.version;
+  previewMeta.append(' · ' + [edition?.label, version && 'v' + version, theme.licence].filter(Boolean).join(' · '));
   const counts = [['download', 'downloads'], ['remix', 'remixes']].flatMap(([singular, plural]) => {
     const count = theme.counts?.[plural];
     return Number.isSafeInteger(count) && count >= 0
@@ -400,6 +415,7 @@ function openPreview(theme, creator, parent, example, screens, listed) {
   previewStatus.textContent = '';
   previewRetry.hidden = true;
   previewDialog.showModal();
+  previewDialog.scrollTop = 0;
   if (theme.manifestUrl) void loadPreview();
 }
 
@@ -608,6 +624,8 @@ function selectPlayer() {
   updateResults();
 }
 
+fillOptions(previewPlayer, Object.entries(players).map(([id, { name }]) =>
+  [id, window.gnarlyrPlayer?.getProfile?.(id)?.shortName || name]));
 fillOptions(player, Object.entries(players).map(([id, { name }]) => [id, name]));
 // An explicit ?player= wins, then the route's or the visitor's own player; otherwise All players.
 const initialGalleryPlayer = new URLSearchParams(location.search).get('player') ?? '';
@@ -653,7 +671,7 @@ search.addEventListener('change', () => {
   }));
 });
 retry.addEventListener('click', load);
-for (const control of [previewScreen, previewOrientation, previewMode]) control.addEventListener('change', paintPreview);
+for (const control of [previewPlayer, previewScreen, previewOrientation, previewMode]) control.addEventListener('change', paintPreview);
 previewRetry.addEventListener('click', loadPreview);
 previewMotion.addEventListener('click', playMotion);
 window.addEventListener('popstate', () => syncPreview());

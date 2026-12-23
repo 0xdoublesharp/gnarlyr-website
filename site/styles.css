@@ -2223,6 +2223,8 @@ html:has(.theme-preview[open]) { overflow: hidden; }
 #theme-link-status:empty { display: none; }
 #theme-link-status { color: var(--mint); font-size: 14px; }
 #theme-link-url { width: 100%; padding: 8px; margin-bottom: 12px; }
+#theme-changes { color: var(--muted); font-size: 14px; margin-top: 12px; }
+#theme-changes:empty { display: none; }
 .theme-preview-meta { margin-top: 5px; color: var(--muted); font-size: 13px; }
 #theme-preview-description, .theme-preview .theme-tags, #theme-preview-compatibility { margin-top: 10px; }
 .theme-player-support { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 14px; }

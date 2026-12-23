@@ -150,6 +150,21 @@ test('Gallery editions follow the active track and the listed players decide ful
   assert.equal(matchesFilters(entry, { terms: [], player: 'echo', fullArtwork: true }), false);
 });
 
+test('Gallery changes follow the displayed pack and panel size', async () => {
+  const { themeChanges } = await import(new URL('gallery-filters.js', studio));
+  const echo = { width: 480, height: 222 };
+  const mini = { width: 320, height: 170 };
+  const palette = new Uint16Array(20);
+  const model = { palette, assets: [] };
+  assert.deepEqual(themeChanges(model, echo), ['Colors']);
+  model.assets.push({ slot: 'home', width: 222, height: 480 }, { slot: 'list', tile: true },
+    { slot: 'icon_music' }, { slot: 'icon_usb' }, { slot: 'cassette_label' });
+  assert.deepEqual(themeChanges(model, echo), ['Colors', 'Home wallpaper', 'List background', 'Icons', 'Tape label']);
+  model.assets.pop();
+  model.assets.push({ slot: 'power_on_00' });
+  assert.deepEqual(themeChanges(model, mini), ['Colors', 'List background', 'Icons', 'Start and stop animation']);
+});
+
 test('Gallery filters distinguish shared art from full themes for each player', async () => {
   const { matchesFilters, playerFit } = await import(new URL('gallery-filters.js', studio));
   const echo = ['480x222'];

@@ -45,6 +45,26 @@ export function playerSupport(screens, listed) {
   return groups;
 }
 
+// Describe only art that fits this display. Tiled list backgrounds and icons are shared.
+export function themeChanges({ palette, assets, style }, { width, height }) {
+  const changes = [];
+  const slots = new Set(assets.filter((asset) => asset.tile ||
+    !['home', 'now_playing', 'list', 'splash'].includes(asset.slot) ||
+    (Math.max(asset.width, asset.height) === width && Math.min(asset.width, asset.height) === height))
+    .map(({ slot }) => slot));
+  const has = (prefix) => [...slots].some((slot) => slot.startsWith(prefix));
+  if (palette?.length) changes.push('Colors');
+  if (slots.has('home')) changes.push('Home wallpaper');
+  if (slots.has('now_playing')) changes.push('Now Playing background');
+  if (slots.has('list')) changes.push('List background');
+  if (has('icon_')) changes.push('Icons');
+  if (has('cassette_')) changes.push(slots.has('cassette_shell') ? 'Cassette artwork' : 'Tape label');
+  if (slots.has('splash')) changes.push('Startup screen');
+  if (has('power_')) changes.push('Start and stop animation');
+  if (style?.length) changes.push('Display style');
+  return changes;
+}
+
 // A pack lists one edition per track it loads on (docs/theme-format.md). With a track, show that
 // track's edition; without one, each distinct edition once, newest track first.
 export function trackEditions(editions, track) {

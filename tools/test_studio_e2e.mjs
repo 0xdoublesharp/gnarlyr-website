@@ -131,6 +131,13 @@ export async function galleryNavigation(page, url) {
 	await page.goto(shared);
 	await dialog.waitFor();
 	assert.equal(await dialog.locator("h2").textContent(), "Last Train");
+	await dialog.locator("canvas").waitFor();
+	assert.match(await dialog.locator("#theme-preview-meta").textContent(), /By Doublesharp .*v\d+\./);
+	for (const [id, size] of [["echo-mini", [320, 170]], ["fosi-neo", [320, 240]], ["echo", [480, 222]]]) {
+		await dialog.getByLabel("Player", { exact: true }).selectOption(id);
+		assert.deepEqual(await dialog.locator("canvas").evaluate(c => [c.width, c.height]), size);
+	}
+	assert.match(await dialog.locator("#theme-changes").textContent(), /Colors .*Home wallpaper.*Icons/);
 	await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
 	await dialog.getByRole("button", { name: "Copy link" }).click();
 	await page.getByText("Link copied.", { exact: true }).waitFor();
