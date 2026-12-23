@@ -40,6 +40,8 @@
     "STR_BUTTON_MENU_HOLD_EVERYWHERE": ["echo", "echo-mini"],
     "STR_CHIP_CENTER": ["fosi-neo"],
     "STR_CHIP_HOLD_CENTER": ["fosi-neo"],
+    "STR_CHIP_WHEEL": ["fosi-neo"],
+    "STR_BUTTON_DOUBLE_CENTER": ["fosi-neo"],
     "STR_SIDE_CW": ["fosi-neo"],
     "STR_SIDE_CCW": ["fosi-neo"],
     "STR_BUTTON_CENTER_VOL": ["fosi-neo"],
@@ -47,7 +49,7 @@
     "STR_WHEEL_ACCELERATION": ["fosi-neo"],
     "STR_WHEEL_FEEDBACK": ["fosi-neo"],
     "STR_WHEEL_BACK_HINT": ["fosi-neo"],
-    "STR_CHARGING": ["echo"],
+    "STR_CHARGING": ["echo", "fosi-neo"],
     "STR_PLUG_CARE_80": ["echo", "fosi-neo"],
     "STR_PLUG_FULL_ONCE": ["echo", "fosi-neo"],
     "STR_PLUG_RUN_USB": ["echo", "fosi-neo"]

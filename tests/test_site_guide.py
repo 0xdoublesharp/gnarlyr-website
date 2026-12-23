@@ -60,11 +60,11 @@ class GuideCoverageTests(unittest.TestCase):
         self.assertIn("echo documents a setting for another player: STR_WHEEL_ACCELERATION", errors)
         self.assertIn("echo-mini documents a setting for another player: STR_WHEEL_ACCELERATION", errors)
 
-    def test_charging_in_dac_mode_is_scoped_to_echo(self):
-        errors = self.issues('data-guide-model="echo" data-guide-setting="STR_CHARGING"',
+    def test_charging_in_dac_mode_is_scoped_to_players_with_charge_control(self):
+        errors = self.issues('data-guide-model="echo fosi-neo" data-guide-setting="STR_CHARGING"',
                              'data-guide-setting="STR_CHARGING"')
         self.assertIn("echo-mini documents a setting for another player: STR_CHARGING", errors)
-        self.assertIn("fosi-neo documents a setting for another player: STR_CHARGING", errors)
+        self.assertNotIn("fosi-neo documents a setting for another player: STR_CHARGING", errors)
 
     def test_hardware_specific_controls_cannot_leak_into_another_guide(self):
         errors = self.issues('data-guide-model="echo fosi-neo" data-guide-setting="STR_PLUG_RUN_USB"',
@@ -88,7 +88,7 @@ class GuideCoverageTests(unittest.TestCase):
         released = firmware_settings(FIRMWARE, stable)
         # 1.0 names its button rows LABELS; they must still count.
         self.assertTrue({"STR_BUTTON_VOL_UP_TAP", "STR_BUTTON_PLAY_TAP", "STR_BUTTON_MENU_HOLD"} <= released)
-        new = {"STR_STEREO_WIDTH", "STR_REVERSE_STEREO", "STR_FINE_VOLUME", "STR_SCREEN_TRANSITION", "STR_EVERSCROLL",
+        new = {"STR_STEREO_WIDTH", "STR_REVERSE_STEREO", "STR_VOLUME_STEPS", "STR_SCREEN_TRANSITION", "STR_EVERSCROLL",
                "STR_PREFERRED_OUTPUT", "STR_AUTO_SCAN", "STR_GENRE_VIEW", "STR_CHIP_HOLD_BACK", "STR_MUSIC"}
         self.assertEqual(released & new, set())
         self.assertTrue(new <= self.settings["1.1"])
