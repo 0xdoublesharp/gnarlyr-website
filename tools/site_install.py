@@ -37,7 +37,7 @@ FACTS = {
     "echo-mini-512": {
         "vendor": "FiiO",
         "companion": "1.1",
-        "intro": 'Install by copying one file, and update with <code>GNRM512.IMG</code>, in 1.1 (alpha). Check internal storage with the card removed. <a href="#echo-mini-8gb">Have the 8 GB MINI?</a>',
+        "intro": 'Install by copying one file, and update with <code>GNRM512.IMG</code>. Check internal storage with the card removed. <a href="#echo-mini-8gb">Have the 8 GB MINI?</a>',
         "first_install": [
             ("Copy.", "Put {stock_file} at the top of the {stock_drive} internal drive, with no other "
                       "<code>.IMG</code> file there."),
@@ -59,18 +59,15 @@ FACTS = {
         "vendor": "FiiO",
         "companion": "1.1",
         "intro": 'Check internal storage with the card removed. <a href="#echo-mini-512">Have the 512 MB MINI?</a>',
-        "caution": 'Back up first. Returning to FiiO requires <a href="recovery.html#echo-mini-8gb">8 GB recovery '
-                   "tools</a> and may erase internal storage.",
+        "caution": 'Back up your files first. To return to FiiO later, use the '
+                   '<a href="recovery.html#echo-mini-8gb">8 GB recovery guide</a>.',
         "first_install": [
             ("Copy.", "Put {stock_file} at the top level of the {stock_drive} internal drive as the only "
                       "update image."),
             ("Eject and wait.", "Eject the drives and wait for the update to finish."),
         ],
-        "after_first_install": [
-            ("Share your results.", '<a href="{feedback}">Share feedback ↗</a>, including a successful first boot.'),
-        ],
-        "no_return": "{brand} can’t return the 8 GB model to FiiO firmware by copying a file. Contact FiiO "
-                     "support, or use the 8 GB recovery tools, which may erase internal storage.",
+        "no_return": 'Back up your files, then follow the <a href="recovery.html#echo-mini-8gb">8 GB recovery '
+                     "guide</a>. It can erase internal storage.",
         "wont_start": "Contact FiiO support and say you have the 8 GB model. {recovery}",
     },
     "fosi-neo": {
@@ -225,7 +222,7 @@ def guide(config, target_id, offered):
         "recovery": recovery_link,
     }
     # A first install from an unverified stock route shows once a release carries its file (site.js and
-    # publish_site.py unhide it), with the caution the rest of the site uses.
+    # publish_site.py unhide it).
     gated = state == "alpha"
     checksum = (f'<li data-release-first-install-checksum="{key}" data-checksum-mode="step" hidden></li>')
     first_steps = (checksum + _steps(facts["first_install"], values)
@@ -234,9 +231,7 @@ def guide(config, target_id, offered):
                    + _steps(facts.get("after_first_install", ()), values))
     caution = f'<p class="callout">{facts["caution"]}</p>' if facts.get("caution") else ""
     if gated:
-        first_install = (f'<p class="callout"><strong>A first install from stock firmware is an unverified Early '
-                         f'Preview step.</strong> Back up your files first. After that, update {BRAND} over USB.</p>'
-                         f'{caution}'
+        first_install = (f'{caution}'
                          f'<p data-release-first-install-pending="{key}">First-install steps appear here when a '
                          f'release includes {values["stock_name"]}.</p>'
                          f'<div data-release-first-install-guide="{key}" hidden><ol class="sequence">{first_steps}</ol></div>')

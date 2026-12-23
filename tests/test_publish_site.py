@@ -291,44 +291,44 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
             card = re.findall(rf'<a [^>]*data-release-cta="{target}"[^>]*>[^<]+</a>', players)
             self.assertEqual([text for text in card if " hidden" not in text.split(">")[0]], [
                 f'<a class="button" href="{releases}" data-release-cta="{target}" '
-                'data-release-when="upcoming">Early Preview · Watch releases ↗</a>',
+                'data-release-when="upcoming">Coming soon · Watch releases ↗</a>',
                 f'<a class="text-link" href="build.html" data-release-cta="{target}" data-release-when="upcoming">Build guide →</a>',
             ], target)
         self.assertNotIn(" alpha →", players)
         self.assertEqual(re.findall(r'<span class="release-badge[^>]*>([^<]*)</span>', rows["1.0"]), [stable])
-        self.assertEqual(re.findall(r'<span class="release-badge[^>]*>([^<]*)</span>', rows["1.1"]), ["Early Preview"])
-        self.assertIn('release-badge--alpha" data-i18n="home.m186">Early Preview</span>', rows["1.1"])
+        self.assertEqual(re.findall(r'<span class="release-badge[^>]*>([^<]*)</span>', rows["1.1"]), ["Coming soon"])
+        self.assertIn('release-badge--alpha" data-i18n="home.m186">Coming soon</span>', rows["1.1"])
         install = pages["install.html"]
         self.assertIn(f'data-player-release-pill="echo" data-release-channel="stable">{stable}</span>', install)
-        self.assertIn('data-player-release-pill="fosi-neo" data-release-channel="upcoming">Early Preview</span>', install)
+        self.assertIn('data-player-release-pill="fosi-neo" data-release-channel="upcoming">Coming soon</span>', install)
         self.assertIn(f'data-release-badge-slot>{stable}</span>', install)
         preview = re.search(r'<article[^>]*id="echo-alpha"[^>]*>(.*?)</article>', install, re.S)[1]
-        self.assertIn('<span class="release-badge release-badge--upcoming">Early Preview</span><h3>ECHO preview</h3>', preview)
-        self.assertIn("<p>Alpha downloads will appear here when published.</p>", preview)
+        self.assertIn('<span class="release-badge release-badge--upcoming">Coming soon</span><h3>ECHO preview</h3>', preview)
+        self.assertIn("<p>Downloads appear here when 1.1 is published.</p>", preview)
         self.assertNotIn("/download/", preview)
         self.assertIn('<article class="download-card release-preview-card" data-player-preview-box="fosi-neo" hidden></article>', install)
-        # The generated guides' cards wait for a release with "Early Preview · Watch releases" and the build guide.
+        # The generated guides' cards wait for a release with "Coming soon · Watch releases" and the build guide.
         for target in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             card = re.search(rf'<article[^>]*data-player-release-box="{target}" data-release-mode="card">(.*?)</article>', install, re.S)[1]
             short = config["targets"][target]["shortName"]
-            self.assertIn(f'<span class="release-badge release-badge--upcoming">Early Preview</span><h3>{short} firmware releases</h3>', card)
+            self.assertIn(f'<span class="release-badge release-badge--upcoming">Coming soon</span><h3>{short} firmware releases</h3>', card)
             self.assertEqual(self.shown_links(card.replace('class="text-link" ', "")),
-                             [(releases, "Early Preview · Watch releases ↗"), ("build.html", "Build guide →")])
+                             [(releases, "Coming soon · Watch releases ↗"), ("build.html", "Build guide →")])
             self.assertNotIn("/download/", card)
             # companion.html still offers Companion 1.0, which doesn't know these players.
             self.assertNotIn(f'data-release-cta="{target}"', install)
         self.assertIn('data-player-release-badges="echo"><span class="release-badge release-badge--stable" data-release-channel="stable">'
                       f'{stable}</span><span class="release-badge release-badge--upcoming" data-release-channel="upcoming">'
-                      'Early Preview</span></div>', pages["players.html"])
-        self.assertIn(f'data-player-release-summary="echo" data-player-funnel-alternate>{stable} · Early Preview</p>', pages["hardware.html"])
-        self.assertIn('data-player-release-summary="fosi-neo" data-player-funnel-alternate hidden>Early Preview</p>', pages["hardware.html"])
+                      'Coming soon</span></div>', pages["players.html"])
+        self.assertIn(f'data-player-release-summary="echo" data-player-funnel-alternate>{stable} · Coming soon</p>', pages["hardware.html"])
+        self.assertIn('data-player-release-summary="fosi-neo" data-player-funnel-alternate hidden>Coming soon</p>', pages["hardware.html"])
         self.assertIn(f'data-release-track-option="1.0">{stable} · ECHO</option>', pages["languages.html"])
-        self.assertIn('data-release-track-option="1.1">Early Preview</option>', pages["languages.html"])
+        self.assertIn('data-release-track-option="1.1">Coming soon</option>', pages["languages.html"])
 
     def test_track_badges_and_player_lists_are_written_from_the_manifest(self):
         pages = self.bind(pages=("docs.html", "build.html", "hardware.html"))
         self.assertIn('<span class="release-badge release-badge--upcoming track-badge" data-track-badge="1.1">'
-                      'Early Preview</span>', pages["docs.html"])
+                      'New in 1.1</span>', pages["docs.html"])
         self.assertIn('<span data-track-players="1.0">ECHO</span>', pages["build.html"])
         self.assertIn('<span data-track-players="1.1">ECHO, ECHO MINI, and DAP Neo</span>', pages["build.html"])
         self.assertIn('<span data-player-tracks="echo">1.0 and 1.1</span>', pages["hardware.html"])
@@ -339,7 +339,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
         config["targets"]["echo-mini-8gb"]["releases"] = {"1.0": None, "1.1": None}
         pages = self.bind(config, pages=("docs.html", "build.html"))
         self.assertIn('<span class="release-badge release-badge--alpha track-badge" data-track-badge="1.1">'
-                      'v1.1.0-alpha.1 Preview</span>', pages["docs.html"])
+                      'New in 1.1</span>', pages["docs.html"])
         self.assertIn('<span data-track-players="1.0">ECHO and ECHO MINI</span>', pages["build.html"])
 
     def test_a_published_preview_replaces_early_preview_labels(self):
@@ -361,13 +361,12 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
     def test_first_install_wording_follows_the_stock_install_flags(self):
         pages = self.bind(pages=("index.html", "install.html", "players.html", "comparison.html"))
         del pages["install.html"]
-        neo = f"A first install from Fosi firmware is an unverified Early Preview step. After that, update {publisher.IDENTITY['name']} over USB."
+        neo = f"Install from Fosi firmware or update {publisher.IDENTITY['name']} over USB."
         self.assertIn(neo, pages["index.html"])
         self.assertIn(neo, pages["players.html"])
-        self.assertIn("First install from Fosi firmware: an unverified Early Preview step.", pages["comparison.html"])
+        self.assertIn("Installs from Fosi firmware.", pages["comparison.html"])
         for page in pages.values():
-            self.assertNotIn("Install from Fosi firmware or update", page)
-            self.assertNotIn("No first install of", page)
+            self.assertNotRegex(page, r"(?i)unverified early|early preview|isn’t available yet")
             self.assertEqual(page.count('data-stock-install="fosi-neo"'), 1)
         config = self.raw_config()
         config["targets"]["fosi-neo"]["stockInstallVerified"] = True
@@ -376,7 +375,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
         self.assertNotIn("unverified", pages["players.html"])
         # The homepage has no wording for a player without a first install, so the build stops.
         config["targets"]["fosi-neo"].update(stockInstallVerified=False, stockInstallAlpha=False)
-        self.assertIn("isn’t available yet", self.bind(config, pages=("players.html",))["players.html"])
+        self.assertIn(">Update Gnarlyr over USB.<", self.bind(config, pages=("players.html",))["players.html"])
         with self.assertRaisesRegex(ValueError, "no first-install wording for fosi-neo"):
             self.bind(config, pages=("index.html", "install.html"))
 

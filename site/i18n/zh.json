@@ -243,9 +243,9 @@
       "translation": "显示选项"
     },
     "home.m048": {
-      "source": "Change the text size or turn the screen to portrait. On Now Playing, choose Cover, Cover (Full), Cassette, VU meters, or Spectrum. Gnarlyr 1.1 (alpha) adds Audio Scope.",
-      "source_sha256": "4415ad9e9d778af9c6846d8ead2bf39fa0bbfa8772c33f05d2a3be4d8810a85a",
-      "translation": "调整字号或切换到竖屏。“正在播放”界面可选封面、全屏封面、磁带、VU 表或频谱。Gnarlyr 1.1（alpha）还新增了 Audio Scope。"
+      "source": "Change the text size or turn the screen to portrait. On Now Playing, choose Cover, Cover (Full), Cassette, VU meters, or Spectrum. Gnarlyr 1.1 adds Audio Scope.",
+      "source_sha256": "2f9e157b16c31be8022f867bd3fa4787d561ae7d0c160e9e7486a8394f0662a8",
+      "translation": "调整字号或切换到竖屏。“正在播放”界面可选封面、全屏封面、磁带、VU 表或频谱。Gnarlyr 1.1还新增了 Audio Scope。"
     },
     "home.m049": {
       "source": "Personalization →",
@@ -538,9 +538,9 @@
       "translation": "自定义主题"
     },
     "home.m128": {
-      "source": "Choose a built-in theme or add a custom .gtheme pack for new colors, artwork, and icons. In Gnarlyr 1.1 (alpha), Sleeve takes its color from the album you’re playing. Preview the result on the player before saving.",
-      "source_sha256": "30efe98cc14d212a0e0c2e31340afa23ef85544418e89beb0cf46125254c2a5e",
-      "translation": "选择一款内置主题，或添加自定义 .gtheme 主题包，换上新的配色、插画和图标。在 Gnarlyr 1.1（alpha）中，Sleeve 主题的颜色会随正在播放的专辑变化。保存前可在播放器上预览。"
+      "source": "Choose a built-in theme or add a custom .gtheme pack for new colors, artwork, and icons. In Gnarlyr 1.1, Sleeve takes its color from the album you’re playing. Preview the result on the player before saving.",
+      "source_sha256": "0a121202da3ac02af436dc250aa04736335859897d3b7f6bfa882da928c1efef",
+      "translation": "选择一款内置主题，或添加自定义 .gtheme 主题包，换上新的配色、插画和图标。在 Gnarlyr 1.1中，Sleeve 主题的颜色会随正在播放的专辑变化。保存前可在播放器上预览。"
     },
     "home.m129": {
       "source": "Explore custom themes →",
@@ -933,9 +933,9 @@
       "translation": "稳定版"
     },
     "home.m186": {
-      "source": "Early Preview",
-      "source_sha256": "555b0793c4306a8c2a2467362f598c3120972cecc22c77a296865b37e4e1c9e9",
-      "translation": "早期预览版"
+      "source": "Coming soon",
+      "source_sha256": "4f7d64017689437e6d93f5724f3f797054f3935d98a13148025b616b8db8fb2c",
+      "translation": "即将推出"
     },
     "home.m187": {
       "source": "Preview",
@@ -953,9 +953,9 @@
       "translation": "自制混音带"
     },
     "home.mix-copy": {
-      "source": "Build a two-sided tape for the ride home, or burn a MixCD with Gnarlyr 1.1 (alpha).",
-      "source_sha256": "2056f9794d4cb2d6c77f12e74df8b71d3e43557f13e20114a721669caa2e50b0",
-      "translation": "为回家的路做一盘双面磁带，或用 Gnarlyr 1.1 (alpha) 制作一张 MixCD。"
+      "source": "Build a two-sided tape for the ride home, or burn a MixCD with Gnarlyr 1.1.",
+      "source_sha256": "0db325c0c6e0d396d90ee2c3d498e323671cb5aef253741ed0bc9ccebbf88306",
+      "translation": "为回家的路做一盘双面磁带，或用 Gnarlyr 1.1 制作一张 MixCD。"
     },
     "home.recap": {
       "source": "Listening Recap",
@@ -1008,9 +1008,9 @@
       "translation": "恢复固件"
     },
     "home.m191": {
-      "source": "Known issues ↗",
-      "source_sha256": "a1f6c692e3d62b3cb4b98d91f66e8972d4ea6d477973cd81805446b0e03576e7",
-      "translation": "已知问题 ↗"
+      "source": "Help and limits ↗",
+      "source_sha256": "81d9f30843627e875b3a79fc4a3fad32946c4d047a49dd64d7bf1abd8ce59825",
+      "translation": "帮助与限制 ↗"
     },
     "home.m192": {
       "source": "Choose a player",
@@ -1028,9 +1028,9 @@
       "translation": "编译指南 →"
     },
     "home.neo-fit-alpha": {
-      "source": "A first install from Fosi firmware is an unverified Early Preview step. After that, update Gnarlyr over USB.",
-      "source_sha256": "76e9936e428f5d34b0b03fdf789e3a0268b98ebf86a7bdfe14b617ab64b0ecc3",
-      "translation": "从 Fosi 原厂固件首次安装的步骤仍处于早期预览阶段，尚未验证。之后可通过 USB 更新 Gnarlyr。"
+      "source": "Install from Fosi firmware or update Gnarlyr over USB.",
+      "source_sha256": "7dbbe53649647ff7eaad6262a902ad443cebc21d4a2bf86adce95256a1f3fb27",
+      "translation": "从 Fosi 原厂固件安装，或通过 USB 更新 Gnarlyr。"
     },
     "home.menu-player": {
       "source": "Your player",

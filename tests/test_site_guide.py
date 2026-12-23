@@ -112,5 +112,5 @@ class GuideCoverageTests(unittest.TestCase):
         self.assertTrue(any(error.startswith("Initial visibility differs") for error in errors), errors)
         self.assertNotIn("echo 1.0 documents settings its firmware lacks: STR_STEREO_WIDTH", errors)
         errors = self.issues('<dt>Stereo width <span class="release-badge release-badge--upcoming track-badge" '
-                             'data-track-badge="1.1">Early Preview</span></dt>', '<dt>Stereo width</dt>')
+                             'data-track-badge="1.1">New in 1.1</span></dt>', '<dt>Stereo width</dt>')
         self.assertTrue(any(error.startswith("An item since 1.1 needs one badge") for error in errors), errors)

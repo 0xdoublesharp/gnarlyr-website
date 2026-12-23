@@ -86,7 +86,7 @@ COMPARISONS = {
     "vs-fosi-neo.html": Comparison(
         "fosi-neo", "Fosi stock", "fosi", "now-playing-spectrum", "Turn the wheel in the interactive tour.",
         "Scroll through your music with the wheel, press Center to play, or make a MixCD with a 74- or 80-minute limit.",
-        f"Both support 3.5 mm headphones. SBC Bluetooth output is experimental in {BRAND} 1.1 (alpha).",
+        f"Both support 3.5 mm headphones and SBC Bluetooth output.",
         "https://support.fosiaudio.com/products/dapneo"),
     "vs-podium.html": Comparison(
         "echo", "Podium", "podium", "up-next", "Rearrange tracks without stopping playback.",
@@ -138,13 +138,13 @@ DISCLOSURE = ('<p class="affiliate-disclosure" id="shop-disclosure">Players ship
 
 def release_cta(config, scope, label, href, *, track=None, cls="", build="build.html"):
     """An install link once players-config.js pins a release for the scope (a target, a player or "*"),
-    and "Early Preview · Watch releases" with the build guide until then. publish_site.py and site.js
+    and "Coming soon · Watch releases" with the build guide until then. publish_site.py and site.js
     choose which shows."""
     attrs = f'data-release-cta="{escape(scope)}"' + (f' data-release-cta-track="{escape(track)}"' if track else "")
     css = f' class="{cls}"' if cls else ""
     return (f'<a{css} href="{escape(href)}" data-cta="install" {attrs} data-release-when="available">{escape(label)} →</a>'
             f'<a{css} href="{escape(config["releasesUrl"])}" {attrs} data-release-when="upcoming">'
-            f'Early Preview · Watch releases ↗</a>'
+            f'Coming soon · Watch releases ↗</a>'
             f'<a href="{escape(build)}" {attrs} data-release-when="upcoming">Build guide →</a>')
 
 
@@ -154,10 +154,9 @@ def setup(player, targets):
         return "Choose the 512 MB or 8 GB build to match your MINI’s internal storage.", "Choose a MINI build"
     state = stock_install_state(targets[player["defaultTarget"]])
     if state == "alpha":
-        return (f"A first install from stock firmware is an unverified Early Preview step. "
-                f"After that, update {BRAND} over USB."), f"Install {BRAND}"
+        return f"Install from stock firmware or update {BRAND} over USB. Back up your music first.", f"Install {BRAND}"
     if state == "none":
-        return f"Update {BRAND} over USB. A first install from stock firmware isn’t available yet.", f"Install {BRAND}"
+        return f"Update {BRAND} over USB.", f"Install {BRAND}"
     return 'Both storage sizes support installation. Back up your music before switching.', f"Install {BRAND}"
 
 
@@ -255,7 +254,7 @@ def guides(config):
             <p>The {echo["screen"]["label"]} display shows more of the record shelf. Choose {BRAND} {echo_tracks} on either the 4 GB or 8 GB ECHO.</p>
             <a href="vs-fiio-echo.html">Compare ECHO firmware →</a></section>
           <section>{screen(mini, "cover-flow", "ECHO MINI Cover Flow")}<h2>The compact display</h2>
-            <p>The MINI fits the same album shelf into {mini["screen"]["label"]}. {BRAND} 1.1 (alpha) has separate builds for 512 MB and 8 GB of internal storage.</p>
+            <p>The MINI fits the same album shelf into {mini["screen"]["label"]}. {BRAND} 1.1 has separate builds for 512 MB and 8 GB of internal storage.</p>
             <a href="vs-fiio-mini.html">Compare MINI firmware →</a></section>
         </div>
         <div class="discovery-links"><a href="hardware.html#compatibility">Compare hardware and audio specs →</a>{shop(echo)}<a href="players.html#echo-mini-512">Check MINI compatibility →</a></div>{DISCLOSURE}</main>''')

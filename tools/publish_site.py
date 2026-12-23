@@ -818,7 +818,7 @@ def _preview_card(config, target_id):
 
 def _release_card(config, target_id):
     """A generated guide's firmware card (data-release-mode="card"), as site.js renderReleaseBox draws it:
-    "Early Preview · Watch releases" and the build guide until the track has a release, then its downloads.
+    "Coming soon · Watch releases" and the build guide until the track has a release, then its downloads.
     A local preview build pins releases GitHub does not have, so their downloads stay disabled."""
     target = config["targets"][target_id]
     info = manifest_releases(config, target_id)
@@ -920,7 +920,7 @@ def bind_release_ctas(source, config):
 
     An element with data-release-cta="<target, player or *>" (and data-release-cta-track to name a
     track) and data-release-when="available" shows once that release exists; "upcoming" shows until
-    then, as "Early Preview · Watch releases" and the build guide. site.js swaps them when GitHub
+    then, as "Coming soon · Watch releases" and the build guide. site.js swaps them when GitHub
     publishes a release the manifest does not pin yet.
     """
     def show(match):
@@ -1056,7 +1056,8 @@ def bind_release_labels(files):
         # A guide item's badge is a track-badge; a feature tile's keeps its own class.
         kind = "feature-badge" if "feature-badge" in _attributes(tag).get("class", "").split() else "track-badge"
         return (_set_attribute(tag, "class", f"release-badge release-badge--{channel} {kind}"),
-                html_escape(_track_label(config, track_id)))
+                html_escape(f"New in {track_id}" if kind == "track-badge" or "data-badge-new" in tag
+                            else _track_label(config, track_id)))
 
     def players_on_track(tag, track_id, _):
         return tag, html_escape(_join(player["shortName"] for player in track_players(known("track", track_id, tracks))))

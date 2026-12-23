@@ -4,7 +4,6 @@ A feature names what it needs, and the site shows it on the players that have it
 - board:<FLAG>: a BOARD_<FLAG> capability in firmware/boards/*/board.cmake (defaults from
   firmware/cmake/board_profile.cmake), on every target of the player;
 - setting:<STR_ID>, topic:<id> or detail:<id>: the player lists in tools/site_guide.json;
-- experimental:<name>: a player's experimentalFeatures in site/players-config.js.
 A leading "!" inverts a requirement. `since` is the first release track that has the feature;
 tests/test_site_players.py checks that against each track's firmware.
 """
@@ -119,8 +118,6 @@ class Catalog:
             if kind != "setting" and name not in table:
                 raise ValueError(f"Unknown {kind} {name} in a feature requirement")
             value = player["id"] in table.get(name, self.players)
-        elif kind == "experimental":
-            value = name in player.get("experimentalFeatures", [])
         else:
             raise ValueError(f"Unknown feature requirement: {need}")
         return value != negate
@@ -169,8 +166,8 @@ def screen(player, scene, files, prefix=""):
 def badge(item):
     if not item["since"]:
         return ""
-    # publish_site.py and site.js write the track's label: "Early Preview", then its release.
-    return (f' <span class="release-badge release-badge--upcoming feature-badge" '
+    # publish_site.py and site.js write the track's label: "New in 1.1".
+    return (f' <span class="release-badge release-badge--upcoming feature-badge" data-badge-new '
             f'data-track-badge="{escape(item["since"])}">{escape(item["since"])}</span>')
 
 

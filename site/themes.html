@@ -38,7 +38,7 @@
   <div class="page-intro wrap themes-intro">
     <h1 class="page-title">Themes for Gnarlyr</h1>
     <p>Find a new look for your player or build your own <code>.gtheme</code> pack.</p>
-    <p>In Gnarlyr 1.1 (alpha), new players start with <strong>Sleeve</strong>, a built-in theme that takes its color from the album you’re playing. An update keeps the theme you already use. <a href="docs.html#personalize">Change themes on the player →</a></p>
+    <p>In Gnarlyr 1.1, new players start with <strong>Sleeve</strong>, a built-in theme that takes its color from the album you’re playing. An update keeps the theme you already use. <a href="docs.html#personalize">Change themes on the player →</a></p>
     <div class="actions">
       <a class="button" href="#gallery">Browse the theme gallery ↓</a>
       <a class="text-link" href="studio.html">Open Theme Studio →</a>
@@ -344,7 +344,7 @@
             <tr><th scope="row"><code>version</code></th><td><code>major.minor.patch</code>. Each number ranges from 0 to 65535, with no leading zeros.</td></tr>
             <tr><th scope="row"><code>licence</code></th><td>Up to 63 UTF-8 bytes. For example, <code>CC0-1.0</code> or <code>MIT</code>.</td></tr>
             <tr><th scope="row"><code>homepage</code>, <code>gallery</code></th><td>Optional HTTPS URLs up to 127 bytes each.</td></tr>
-            <tr><th scope="row"><code>base</code></th><td><code>graphite</code>, <code>neon</code>, <code>sunset</code>, <code>glass</code>, or <code>classic</code>. Gnarlyr 1.1 (alpha) also accepts <code>instrument</code> and <code>sleeve</code>.</td></tr>
+            <tr><th scope="row"><code>base</code></th><td><code>graphite</code>, <code>neon</code>, <code>sunset</code>, <code>glass</code>, or <code>classic</code>. Gnarlyr 1.1 also accepts <code>instrument</code> and <code>sleeve</code>.</td></tr>
           </tbody>
         </table>
         <p><a class="text-link" href="https://github.com/0xdoublesharp/gnarlyr/blob/main/docs/theme-format.md#manifest">Full manifest and pack format ↗</a></p>
@@ -378,10 +378,10 @@
             <tr><th scope="row"><code>list</code></th><td>Full screen or 1–64 px per side</td><td>Opaque, <code>indexed</code> or <code>lossless</code>. Use <code>"orientation": "any"</code> for a tile.</td></tr>
             <tr><th scope="row"><code>icon_&lt;name&gt;</code></th><td>20×20 menu, 14×14 status, or 9×14 narrow status</td><td><code>indexed</code> or <code>lossless</code>, with optional transparency.</td></tr>
             <tr><th scope="row"><code>cassette_label</code></th><td>160×48</td><td>Opaque. Use one shared label or one per orientation.</td></tr>
-            <tr><th scope="row"><code>power_on_00</code> to <code>power_on_07</code><br><code>power_off_00</code> to <code>power_off_07</code></th><td>160×96</td><td>Gnarlyr 1.1 (alpha). Include all 16 opaque, indexed frames. Use <code>any</code> for orientation and text size.</td></tr>
+            <tr><th scope="row"><code>power_on_00</code> to <code>power_on_07</code><br><code>power_off_00</code> to <code>power_off_07</code></th><td>160×96</td><td>Gnarlyr 1.1. Include all 16 opaque, indexed frames. Use <code>any</code> for orientation and text size.</td></tr>
           </tbody>
         </table>
-        <p>Gnarlyr 1.1 (alpha) can use artwork for all three screens in one pack. For a classic edition, use one screen size and leave out the power frames. Each <code>.gtheme</code> pack can hold up to 64 assets and 2 MiB. Put each PNG inside the theme folder.</p>
+        <p>Gnarlyr 1.1 can use artwork for all three screens in one pack. For a classic edition, use one screen size and leave out the power frames. Each <code>.gtheme</code> pack can hold up to 64 assets and 2 MiB. Put each PNG inside the theme folder.</p>
         <details>
           <summary>Icon slot names</summary>
           <div class="answer">
@@ -419,7 +419,7 @@
           <li>Copy the pack to <code>/.gnarlyr/themes/</code>, then safely eject every player drive. Use a version 2 pack with a lowercase <code>.gtheme</code> extension and a filename of up to 63 UTF-8 bytes.</li>
           <li>Open <strong>Settings → Display &amp; text → Theme</strong>. Highlight the pack to preview it and press <strong>Play</strong> to save.</li>
         </ol>
-        <p>For an animated theme like <strong>GnarAmp</strong>, choose the 1.1 (alpha) download and turn on <a href="docs.html#startup-animation">Start and stop animation</a> under Display &amp; text.</p>
+        <p>For an animated theme like <strong>GnarAmp</strong>, choose the 1.1 download and turn on <a href="docs.html#startup-animation">Start and stop animation</a> under Display &amp; text.</p>
         <figure>
           <a class="screen-image" href="assets/screens/theme-picker-packs.png" aria-label="Open Theme picker with custom packs screenshot at full size"><img src="assets/screens/theme-picker-packs.png" width="480" height="222" loading="lazy" decoding="async" alt="Gnarlyr Theme picker highlighting the Vice 86 custom pack"></a>
         </figure>

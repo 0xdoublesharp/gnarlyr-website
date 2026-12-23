@@ -635,8 +635,8 @@ test('per-player release resolver handles independent stable vs 1.1.0-alpha.1 pr
   assert.equal(initialNeo.status, 'upcoming');
   assert.equal(initialNeo.upcoming.targetVersion, '1.1.0-alpha');
   assert.equal(echoPreviewBox.hidden, false);
-  assert.equal(echoPreviewBox.querySelector('.release-badge').textContent, 'Early Preview');
-  assert.match(neoSummary.textContent, /Early Preview/);
+  assert.equal(echoPreviewBox.querySelector('.release-badge').textContent, 'Coming soon');
+  assert.match(neoSummary.textContent, /Coming soon/);
 
   // Refresh from mocked GitHub Releases API
   await window[releasesApiName].refresh({
@@ -744,7 +744,7 @@ test('pinned and cached alpha releases pair first installs with the matching upd
   }
 });
 
-test('experimental first installs require a matching alpha pair on one tag', async () => {
+test('alpha first installs require a matching alpha pair on one tag', async () => {
   const guide = new FakeElement('div', { 'data-release-first-install-guide': 'echo-mini-8gb' });
   const { window } = bootSite({ buildDom(body) { body.append(guide); } });
   const api = window[releasesApiName];
@@ -2194,7 +2194,7 @@ test('the header player menu persists selection, refreshes release labels, and s
   assert.equal(header.children[1], menu);
   assert.equal(menu.querySelector('.player-funnel-trigger').getAttribute('aria-label'), 'Choose your player: Snowsky ECHO');
   assert.equal(menu.querySelector('.player-funnel-current').textContent, 'ECHO');
-  assert.equal(menu.querySelector('.player-funnel-release').textContent, `${stableTag} Stable · Early Preview`);
+  assert.equal(menu.querySelector('.player-funnel-release').textContent, `${stableTag} Stable · Coming soon`);
   await window[releasesApiName].refresh({
     releases: [
       {
@@ -2209,7 +2209,7 @@ test('the header player menu persists selection, refreshes release labels, and s
       },
     ],
   });
-  assert.equal(menu.querySelector('.player-funnel-release').textContent, 'v1.0.2 Stable · Early Preview');
+  assert.equal(menu.querySelector('.player-funnel-release').textContent, 'v1.0.2 Stable · Coming soon');
   const options = menu.querySelectorAll('[data-player-choice]');
   assert.equal(options[0].getAttribute('aria-pressed'), 'true');
   const selectionEvents = dispatched.length;
@@ -2290,7 +2290,7 @@ test('the first 1.1.0 alpha release replaces upcoming placeholders without offer
     },
   });
   const preview = document.querySelector('[data-player-preview-box="echo"]');
-  assert.equal(preview.querySelector('.release-badge').textContent, 'Early Preview');
+  assert.equal(preview.querySelector('.release-badge').textContent, 'Coming soon');
   const tag = 'v1.1.0-alpha';
   await window[releasesApiName].refresh({
     releases: [
@@ -2312,7 +2312,7 @@ test('the first 1.1.0 alpha release replaces upcoming placeholders without offer
   for (const target of ['echo', 'echo-mini-512', 'echo-mini-8gb', 'fosi-neo']) {
     assert.equal(window[releasesApiName].get(target).upcoming, null, target);
     const box = document.querySelector(`[data-player-release-box="${target}"]`);
-    assert.doesNotMatch(box.collectText(), /Early Preview/);
+    assert.doesNotMatch(box.collectText(), /Coming soon/);
   }
   assert.equal(preview.hidden, false);
   assert.equal(preview.querySelector('.release-badge').textContent, 'v1.1.0-alpha Preview');
@@ -2699,7 +2699,7 @@ json.dump(load_players_config((SITE / 'players-config.js').read_bytes()), sys.st
     const config = JSON.parse(JSON.stringify(window[releasesApiName].config));
     assert.deepEqual(config, expected);
     assert.equal(config.players.find(player => player.id === 'echo').releaseTrack, 'stable');
-    assert.equal(config.targets['fosi-neo'].upcoming.label, 'Early Preview');
+    assert.equal(config.targets['fosi-neo'].upcoming.label, 'Coming soon');
   }
 });
 
@@ -2755,10 +2755,10 @@ test('the track follows ?track=, then the saved track, then the player default',
   assert.equal(byDefault.window[playerApiName].getTrack(), '1.0');
   assert.equal(byDefault.document.documentElement.dataset.selectedTrack, '1.0');
   assert.equal(byDefault.storage.has(trackStorageKey), false);
-  // A newer track's feature stays visible but collapsed, with the track's label.
+  // A newer track's feature stays visible but collapsed, marked with the version that added it.
   assert.equal(fresh.added.hidden, false);
   assert.equal(fresh.added.hasAttribute('data-guide-preview'), true);
-  assert.equal(fresh.badge.textContent, 'Early Preview');
+  assert.equal(fresh.badge.textContent, 'New in 1.1');
   assert.equal(fresh.badge.classList.contains('release-badge--upcoming'), true);
   assert.deepEqual([fresh.stable.hidden, fresh.preview.hidden, fresh.echoPreview.hidden], [false, true, true]);
 });
@@ -2801,7 +2801,7 @@ test('a track the player does not offer falls back to its default without replac
       assets: [{ name: neoImage, browser_download_url: `${repoReleases}/download/v1.1.0-alpha.1/${neoImage}` }],
     }],
   });
-  assert.equal(nodes.badge.textContent, 'v1.1.0-alpha.1 Preview');
+  assert.equal(nodes.badge.textContent, 'New in 1.1');
   assert.equal(nodes.badge.classList.contains('release-badge--alpha'), true);
 });
 
@@ -2816,7 +2816,7 @@ test('the header menu offers a track choice only for players with more than one 
   const group = menu.querySelector('.player-funnel-tracks');
   const choices = menu.querySelectorAll('[data-track-choice]');
   assert.deepEqual(choices.map(choice => choice.dataset.trackChoice), ['1.0', '1.1']);
-  assert.deepEqual(choices.map(choice => choice.collectText()), [`${brandName} 1.0 ${stableTag} Stable`, `${brandName} 1.1 Early Preview`]);
+  assert.deepEqual(choices.map(choice => choice.collectText()), [`${brandName} 1.0 ${stableTag} Stable`, `${brandName} 1.1 Coming soon`]);
   assert.equal(group.hidden, false);
   assert.deepEqual(choices.map(choice => choice.getAttribute('aria-pressed')), ['true', 'false']);
   // Track choices never join the player options' keyboard cycle.
@@ -2854,7 +2854,7 @@ test('switching to a player route drops a ?track= that player does not offer', (
   assert.deepEqual(navigations, [`${siteOrigin}/fosi-dap-neo/install.html`]);
 });
 
-test('the header Known issues link follows the shown track', () => {
+test('the header Help and limits link follows the shown track', () => {
   const { tracks } = runInNewContext(`${configSource}; ${configGlobalName};`, {});
   const link = new FakeElement('a', { 'data-track-link': 'knownIssues', href: tracks['1.0'].knownIssues });
   const { window } = bootSite({
@@ -2943,7 +2943,7 @@ test('the guide offers an in-page switch to the player\'s other track', () => {
   assert.equal(storage.get(trackStorageKey), '1.1');
   assert.equal(replacedUrls.at(-1), '/echo/docs.html?track=1.1');
   assert.equal(current.textContent, `${brandName} 1.1`);
-  assert.equal(badge.textContent, 'Early Preview');
+  assert.equal(badge.textContent, 'Coming soon');
   assert.equal(nodes.added.hasAttribute('data-guide-preview'), false);
   assert.deepEqual(buttons().map(btn => btn.textContent), [`Switch to ${brandName} 1.0`]);
   assert.equal(buttons()[0].focused, true);

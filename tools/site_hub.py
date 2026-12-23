@@ -53,7 +53,7 @@ def paths(player):
 
 def track_cards(config, player, changelog=""):
     """A card per release track: its label and version, what's new, and the install link or, until
-    the track has a release, "Early Preview · Watch releases" and the build guide."""
+    the track has a release, "Coming soon · Watch releases" and the build guide."""
     targets = config["targets"]
     warning, action = site_discovery.setup(player, targets)
     cards = []
@@ -106,7 +106,7 @@ def tasks(config, player):
         items = "".join(f'<a class="guide-link" href="{_attr(href)}"><strong>{escape(text)} →</strong></a>'
                         for text, href in links)
         known = (f'<a class="guide-link" data-track-link="knownIssues" href="{_attr(config["tracks"][track_id]["knownIssues"])}">'
-                 f'<strong>Check known issues ↗</strong></a>')
+                 f'<strong>Help and limits ↗</strong></a>')
         hidden = "" if track_id == player["defaultTrack"] else " hidden"
         panels.append(f'<nav class="guide-links hub-task-links" data-guide-track="{_attr(track_id)}"{hidden} '
                       f'aria-label="{_attr(player["shortName"])} guides for {BRAND} {_attr(track_id)}">{items}{known}</nav>')

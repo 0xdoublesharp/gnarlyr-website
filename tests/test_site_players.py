@@ -105,9 +105,9 @@ class FosiDapNeoSiteTests(unittest.TestCase):
         self.assertEqual(set(targets), {"echo", "echo-mini-512", "echo-mini-8gb", "fosi-neo"})
         previews = [target["upcoming"] for target in targets.values()]
         self.assertEqual({preview["summary"] for preview in previews},
-                         {"Alpha downloads will appear here when published."})
+                         {"Downloads appear here when 1.1 is published."})
         self.assertEqual({target["upcoming"]["targetVersion"] for target in targets.values()}, {"1.1.0-alpha"})
-        self.assertEqual({preview["label"] for preview in previews}, {"Early Preview"})
+        self.assertEqual({preview["label"] for preview in previews}, {"Coming soon"})
         for key, section in (("echo-mini-512", "mini"), ("echo-mini-8gb", "mini_8gb"), ("fosi-neo", "fosi_neo")):
             self.assertEqual(targets[key]["stockInstallVerified"], self.identity[section]["stock_install_verified"])
         self.assertEqual({target_id: target["stockReturnRoute"] for target_id, target in targets.items()}, {
@@ -354,7 +354,7 @@ class FosiDapNeoSiteTests(unittest.TestCase):
             self.assertNotIn(self.identity["mini"]["stock_install_file"], guide)
             self.assertNotIn(self.identity["mini"]["update_file"], guide)
             self.assertIn(f'href="/recovery.html#{key}"', guide)
-        self.assertIn("8 GB recovery tools", install)
+        self.assertIn("8 GB recovery guide", install)
         self.assertIn('href="install.html#echo-mini-8gb">ECHO MINI 8 GB', self.pages["hardware.html"])
         self.assertIn('href="install.html#echo-mini-512">ECHO MINI 512 MB', self.pages["hardware.html"])
 
@@ -368,7 +368,8 @@ class FosiDapNeoSiteTests(unittest.TestCase):
             self.assertNotIn(name, large)
         self.assertNotIn("HIFIEC50.IMG", restore)
         self.assertNotIn("can’t restore V5.0.0 directly", small)
-        self.assertIn("can’t return the 8 GB model", large)
+        self.assertIn("Rockusb recovery guide", large)
+        self.assertIn("can erase internal storage", large)
 
     def _extract_recovery_blocks(self):
         recovery = self.pages["recovery.html"]
@@ -712,7 +713,7 @@ class PlayerPathTests(unittest.TestCase):
         neo = next(player for player in config["players"] if player["id"] == "fosi-neo")
         state = stock_install_state(config["targets"][neo["defaultTarget"]])
         page = self.files[f"{neo['slug']}/index.html"].decode()
-        self.assertEqual("unverified Early Preview step" in page.split('id="install"', 1)[1].split("</section>", 1)[0],
+        self.assertEqual("Install from stock firmware or update" in page.split('id="install"', 1)[1].split("</section>", 1)[0],
                          state == "alpha")
         echo = self.files["echo/index.html"].decode()
         stable_tag = config["targets"]["echo"]["releases"]["1.0"]["tag"]
@@ -751,7 +752,7 @@ class PlayerPathTests(unittest.TestCase):
                 self.assertIn(f'<p class="affiliate-disclosure" id="{shop[3]}">', get[shop.end():])
                 state = stock_install_state(target)
                 first = guide[places[1]:places[2]]
-                self.assertEqual("unverified Early Preview step" in first, state == "alpha")
+                self.assertNotRegex(first, r"(?i)unverified|experimental|early preview")
                 self.assertEqual(f'data-release-first-install-guide="{target_id}" hidden' in first, state == "alpha")
                 self.assertIn(f'href="/recovery.html#{target_id}"', guide[places[4]:])
 
@@ -871,7 +872,7 @@ class PlayerPathTests(unittest.TestCase):
             self.assertEqual(rows["Total pixels"], ["106,560", "54,400", "54,400", "76,800"])
             self.assertEqual(rows["Wired DSD64"], ["DoP64", "88.2 kHz PCM", "88.2 kHz PCM", "DoP64"])
             self.assertEqual(rows["Bluetooth on stock"], ["SBC"] * 4)
-            self.assertEqual(rows["Bluetooth output"], ["SBC", "SBC", "SBC", "SBC (experimental)"])
+            self.assertEqual(rows["Bluetooth output"], ["SBC", "SBC", "SBC", "SBC"])
 
     def test_player_paths_are_generated_for_all_three_players(self):
         for slug in ("echo", "echo-mini", "fosi-dap-neo"):
@@ -1100,7 +1101,7 @@ class ReleaseTrackTests(unittest.TestCase):
                 self.assertRegex(track["knownIssues"], rf"^https://github\.com/{re.escape(self.raw['repository'])}"
                                  r"/blob/(?:v1\.\d+\.\d+|feat/1\.1)/firmware/docs/known-issues\.md$")
         self.assertIn(f"/blob/{self.raw['targets']['echo']['releases']['1.0']['tag']}/", tracks["1.0"]["knownIssues"])
-        self.assertEqual(tracks["1.1"]["upcoming"]["label"], "Early Preview")
+        self.assertEqual(tracks["1.1"]["upcoming"]["label"], "Coming soon")
         players = {player["id"]: player for player in self.raw["players"]}
         self.assertEqual({key: (player["tracks"], player["defaultTrack"]) for key, player in players.items()}, {
             "echo": (["1.0", "1.1"], "1.0"),
@@ -1125,8 +1126,8 @@ class ReleaseTrackTests(unittest.TestCase):
         for target_id, target in config["targets"].items():
             with self.subTest(target=target_id):
                 self.assertEqual(target["upcoming"], {
-                    "targetVersion": "1.1.0-alpha", "channel": "alpha", "label": "Early Preview",
-                    "summary": "Alpha downloads will appear here when published.",
+                    "targetVersion": "1.1.0-alpha", "channel": "alpha", "label": "Coming soon",
+                    "summary": "Downloads appear here when 1.1 is published.",
                 })
                 if target_id != "echo":
                     self.assertEqual((target["releases"]["stable"], target["releases"]["prerelease"]), (None, None))
@@ -1236,8 +1237,7 @@ class PlayerFeatureTests(unittest.TestCase):
         self.assertEqual(self.catalog.flags["echo"]["OPEN_REEL"], "0")
         for player in self.config["players"]:
             with self.subTest(player=player["id"]):
-                self.assertEqual("bluetooth" in player.get("experimentalFeatures", []),
-                                 "experimental" in player["hardware"]["bluetooth"])
+                self.assertNotIn("experimental", player["hardware"]["bluetooth"])
 
     def test_newer_track_features_are_in_its_firmware_and_not_the_older_tags(self):
         from site_guide import track_sources
@@ -1273,7 +1273,7 @@ class PlayerFeatureTests(unittest.TestCase):
         page = files["firmware.html"].decode()
         self.assertNotIn("<!-- player-", page)
         self.assertIn('<span data-feature-players="board:AUDIO_HAS_DOP">ECHO and DAP Neo</span> play DSD64', page)
-        self.assertIn('Bluetooth on <span data-feature-players="experimental:bluetooth">DAP Neo</span> is experimental', page)
+        self.assertNotIn("experimental", page)
         for player in self.config["players"]:
             with self.subTest(player=player["id"]):
                 hidden = " hidden" if player["id"] != self.config["defaultPlayer"] else ""

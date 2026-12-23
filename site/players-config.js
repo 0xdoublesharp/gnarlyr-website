@@ -25,8 +25,7 @@
  * FEATURES
  * --------
  * tools/site_features.py works out what each player gets from the firmware's board flags
- * and tools/site_guide.json. `experimentalFeatures` names features a player has in an
- * experimental state, such as "bluetooth", for the features page.
+ * and tools/site_guide.json.
  *
  * HUBS
  * ----
@@ -77,15 +76,15 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "highlights": "MixCDs, stereo width and animated themes",
       "upcoming": {
         "targetVersion": "1.1.0-alpha",
-        "label": "Early Preview",
-        "summary": "Alpha downloads will appear here when published."
+        "label": "Coming soon",
+        "summary": "Downloads appear here when 1.1 is published."
       }
     }
   },
   "players": [
     {
       "id": "echo",
-      "pitch": "Browse by cover and make mixtapes on Gnarlyr 1.0, or try the 1.1 preview for MixCDs, stereo width and animated themes.",
+      "pitch": "Browse by cover and make mixtapes on Gnarlyr 1.0, or choose 1.1 for MixCDs, stereo width and animated themes.",
       "slug": "echo",
       "name": "Snowsky ECHO",
       "shortName": "ECHO",
@@ -254,14 +253,13 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
         "seSnr": "127 dB",
         "balSnr": "No 4.4 mm jack",
         "remote": "Yes",
-        "bluetooth": "SBC (experimental)",
+        "bluetooth": "SBC",
         "eq": "3-band hardware EQ",
         "dsd64": "DoP64",
         "wideband": "Yes",
         "displayDriver": "Hardware-assisted"
       },
       "status": "preview-ready",
-      "experimentalFeatures": ["bluetooth"],
       "tracks": ["1.1"],
       "defaultTrack": "1.1",
       "routes": {

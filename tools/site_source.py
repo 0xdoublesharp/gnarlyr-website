@@ -39,7 +39,7 @@ def has_release(config, scope="*", track=None):
 
 def stock_install_state(target):
     """How the site describes a first install from stock firmware, from the target's flags:
-    verified, alpha (an unverified Early Preview step) or none."""
+    verified, alpha (offered from alpha releases) or none."""
     if target.get("stockInstallVerified"):
         return "verified"
     return "alpha" if target.get("stockInstallAlpha") else "none"

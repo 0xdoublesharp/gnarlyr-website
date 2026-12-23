@@ -1962,7 +1962,7 @@
     }
     const guideScopedEntries = [...guideScopes.values()];
     const trackBadges = [...document.querySelectorAll('[data-track-badge]')];
-    // Links to a page per track, such as the header's Known issues (data-track-link="knownIssues").
+    // Links to a page per track, such as the header's Help and limits (data-track-link="knownIssues").
     const trackLinks = [...document.querySelectorAll('[data-track-link]')];
     const trackSwitches = [...document.querySelectorAll('[data-track-switch]')];
     // Calls to action that wait for a release (publish_site.py bind_release_ctas writes the first state).
@@ -2136,8 +2136,9 @@
       for (const badge of trackBadges) {
         const trackId = badge.dataset.trackBadge;
         const release = trackRelease(trackId);
-        const label = trackLabel(trackId);
         const kind = badge.classList.contains('feature-badge') ? 'feature-badge' : 'track-badge';
+        // A guide item or feature says which version added it; a release card's badge names the release.
+        const label = kind === 'track-badge' || badge.dataset.badgeNew !== undefined ? `New in ${trackId}` : trackLabel(trackId);
         badge.className = `release-badge release-badge--${release ? release.channel : 'upcoming'} ${kind}`;
         if (badge.textContent !== label) badge.textContent = label;
       }
@@ -2157,7 +2158,7 @@
       });
     }
 
-    // "Early Preview · Watch releases" and the build guide until a release publishes, then the install link.
+    // "Coming soon · Watch releases" and the build guide until a release publishes, then the install link.
     function syncReleaseCtas() {
       if (!resolvedReleases) return;
       for (const el of releaseCtas) {

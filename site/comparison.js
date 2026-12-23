@@ -48,8 +48,8 @@
   const neoInstall = neoTarget?.stockInstallVerified
     ? `Use ${neoStock} on Fosi firmware and ${neoUpdate} to update Gnarlyr. Copy the image to internal storage and eject.`
     : neoTarget?.stockInstallAlpha === false
-      ? `Use ${neoUpdate} to update Gnarlyr. A first install from Fosi firmware isn’t available yet.`
-      : `A first install with ${neoStock} on Fosi firmware is an unverified Early Preview step. Use ${neoUpdate} to update Gnarlyr. Copy the image to internal storage and eject.`;
+      ? `Use ${neoUpdate} to update Gnarlyr over USB.`
+      : `Use ${neoStock} on Fosi firmware and ${neoUpdate} to update Gnarlyr. Copy the image to internal storage and eject.`;
   const screen = (id, fallback) => playerApi?.getProfile(id)?.screen?.label || fallback;
   const alphaViews = (id, size, deck) => [
     screen(id, size) + ' · ' + deck + ' · 6 player views · Audio Scope · Sleeve theme · screen transitions · animated themes',
@@ -85,7 +85,7 @@
       heading: 'DAP Neo', slug: 'fosi-dap-neo', preset: 'neo',
       codecs: {
         ...alphaCodecs,
-        bluetooth: playerApi?.getProfile('fosi-neo')?.hardware?.bluetooth || 'SBC (experimental)',
+        bluetooth: playerApi?.getProfile('fosi-neo')?.hardware?.bluetooth || 'SBC',
       },
       specs: {
         ...alphaSpecs,
@@ -97,7 +97,7 @@
         restore: ['Stock DP3_V162.IMG copy', 'On a working DAP Neo, copy Fosi’s stock image to internal storage and eject. If the internal drive doesn’t open, contact Fosi Audio support.', 'recovery.html#fosi-neo', 'DAP Neo recovery guide', 2],
         'usb-dac': [dacWithCharging, 'Choose level bars, VU meters, a spectrum, Audio Scope or a quiet black screen. The single CS43198 applies compatible hardware EQ to PCM up to 176.4 kHz. Tap Center to send play/pause, hold Center for settings, and use the side Vol± keys for volume. Choose how the battery charges during USB audio.', 'docs.html#usb-dac-audio', 'DAP Neo USB audio guide'],
         controls: ['scroll wheel · double-click Center to go back · hold Vol± to skip · wheel scrubbing · configurable button combinations · inline remote', 'Turn the wheel to browse or scrub, press Center to select, and double-click it to go back. Tap the side keys for volume, or hold one to skip a track. Change the wheel, the double-click and the button shortcuts in Settings.', 'docs.html', 'DAP Neo player guide'],
-        bluetooth: ['SBC output (experimental) · separate volume · 6 saved devices · Center to reconnect', 'Pair headphones or a speaker in Settings → Connections → Bluetooth. Press Center to reconnect the last device.', 'docs.html#usb', 'Bluetooth headphones'],
+        bluetooth: ['SBC output · separate volume · 6 saved devices · Center to reconnect', 'Pair headphones or a speaker in Settings → Connections → Bluetooth. Press Center to reconnect the last device.', 'docs.html#usb', 'Bluetooth headphones'],
         jacks: ['3.5 mm single-ended · no balanced jack', 'The single CS43198 DAC feeds the 3.5 mm headphone jack.', 'hardware.html#fosi-neo-hardware', 'DAP Neo audio hardware', 2],
       },
     },

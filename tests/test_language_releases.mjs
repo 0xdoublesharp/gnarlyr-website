@@ -168,7 +168,7 @@ test("a pinned release still lists its packs while the release feed is offline",
 
 test("the upcoming preview is listed until something newer is out", async () => {
   const before = await openLanguages({tags: ["v1.0.2"]});
-  assert.ok(before.labels().includes("Early Preview"));
+  assert.ok(before.labels().includes("Coming soon"));
   const after = await openLanguages({tags: ["v1.1.0", "v1.0.2"]});
   assert.ok(!after.labels().some(label => label.includes("alpha")));
 });
