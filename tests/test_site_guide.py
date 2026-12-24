@@ -89,7 +89,8 @@ class GuideCoverageTests(unittest.TestCase):
         # 1.0 names its button rows LABELS; they must still count.
         self.assertTrue({"STR_BUTTON_VOL_UP_TAP", "STR_BUTTON_PLAY_TAP", "STR_BUTTON_MENU_HOLD"} <= released)
         new = {"STR_STEREO_WIDTH", "STR_REVERSE_STEREO", "STR_VOLUME_STEPS", "STR_SCREEN_TRANSITION", "STR_EVERSCROLL",
-               "STR_PREFERRED_OUTPUT", "STR_AUTO_SCAN", "STR_GENRE_VIEW", "STR_CHIP_HOLD_BACK", "STR_MUSIC"}
+               "STR_PREFERRED_OUTPUT", "STR_AUTO_SCAN", "STR_GENRE_VIEW", "STR_CHIP_HOLD_BACK", "STR_MUSIC_MENU",
+               "STR_FOLDER_VIEW", "STR_SONG_LIST_VIEW"}
         self.assertEqual(released & new, set())
         self.assertTrue(new <= self.settings["1.1"])
         config["targets"]["echo-mini-512"]["releases"]["1.0"] = {"tag": "v1.0.0"}

@@ -28,7 +28,7 @@ SECTIONS = {
              "headphones headphone-profile dac-filter crossfeed replay-gain "
              "volume-steps",
     "Controls & display": "settings controls controls-more settings-display settings-text-size home-editor "
-                          "status-bar status-bar-more settings-comfort settings-system settings-power power "
+                          "status-bar settings-comfort settings-system settings-power power "
                           "date-time clock",
     "Connection & USB": "settings-connections bluetooth when-plugged-in when-plugged-in-more usb-mode "
                         "usb-mode-more usb-storage-overview usb-storage-details usb-storage-link usb-dac-overview "
