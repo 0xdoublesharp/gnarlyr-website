@@ -6,10 +6,10 @@ import { ROLES, STYLES } from './gtheme-codec.js';
 
 export const SCREENS = { home: 'Home', list: 'Music', now_playing: 'Now Playing', settings: 'Settings', splash: 'Splash' };
 export const MODES = { cover: 'Cover', cassette: 'Cassette', vu: 'VU', spectrum: 'Spectrum' };
-export const HOME_ROWS = ['Music', 'Mixtapes', 'Recap', 'Clock', 'USB mode', 'Settings'];
+export const HOME_ROWS = ['Music', 'My Mixes', 'Recap', 'USB mode', 'Clock', 'Settings'];
 export const LIST_ROWS = ['Albums', 'Artists', 'Album artists', 'Genres', 'Folders', 'Songs', 'Playlists', 'Favorites'];
 export const SETTINGS_ROWS = ['Display & text', 'Playback', 'Audio', 'Storage', 'Bluetooth', 'Language', 'About'];
-const homeIcons = ['icon_music', 'icon_mixtape', 'icon_diagnostics', 'icon_timeout', 'icon_usb', 'icon_settings'];
+const homeIcons = ['icon_music', 'icon_mixtape', 'icon_diagnostics', 'icon_usb', 'icon_timeout', 'icon_settings'];
 const roleIndex = Object.fromEntries(ROLES.map((role, i) => [role, i]));
 const none = 255;
 

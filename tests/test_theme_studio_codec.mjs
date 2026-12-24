@@ -518,7 +518,7 @@ test('renderer clips artwork to the native regions and measures contrast against
   assert.equal(landscape.pixels[91 * 480 + 479], base.palette[18]);
   assert.equal(roleAt(landscape, 41, 45), 'selection_text');
   assert.equal(landscape.labels.find(({ value }) => value === 'Music').low, 0);
-  assert.ok(landscape.labels.find(({ value }) => value === 'Mixtapes').low > 0);
+  assert.ok(landscape.labels.find(({ value }) => value === 'My Mixes').low > 0);
   const portrait = renderPlayer(base, { orientation: 'portrait', textSize: 'medium' });
   assert.deepEqual([portrait.width, portrait.height], [222, 480]);
   assert.equal(portrait.pixels[30 * 222 + 210], base.palette[4]);

@@ -41,7 +41,7 @@ assert.equal(config.version, 1);
 assert(config.viewport.width >= 900 && config.viewport.width <= 1600);
 assert(config.viewport.height >= 700 && config.viewport.height <= 1200);
 const themeScreens = ["theme-store", "themes"];
-const known = new Set(["library-dark", "library-light", "app-language", "sync-preview", "player-library", "player-library-review", "player-settings", "firmware-review", "languages", ...themeScreens, "mixtapes", "first-install", "recovery"]);
+const known = new Set(["library-dark", "library-light", "app-language", "sync-preview", "player-library", "player-library-review", "player-settings", "firmware-review", "languages", ...themeScreens, "mixtapes", "my-mixes", "first-install", "recovery"]);
 assert(config.screens.length && config.screens.every((name) => known.has(name)));
 assert.equal(new Set(config.screens).size, config.screens.length);
 assert(config.albums.length >= 2 && config.albums.length <= 12);
@@ -251,7 +251,7 @@ try {
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
   }
-  if (needs("player-library", "player-library-review", "mixtapes")) await cp(music, card, { recursive: true });
+  if (needs("player-library", "player-library-review", "mixtapes", "my-mixes")) await cp(music, card, { recursive: true });
   if (needs("player-library", "player-library-review")) {
     await page.getByRole("button", { name: "Player library", exact: true }).click();
     await pick(card);
@@ -265,8 +265,12 @@ try {
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
   }
-  if (needs("mixtapes")) {
-    await page.getByRole("button", { name: "Mixtapes", exact: true }).click();
+  // Companion 1.1 opens mixtapes from My Mixes. Capture 1.0 and 1.1 from their own checkouts.
+  if (needs("mixtapes", "my-mixes")) {
+    if (needs("my-mixes")) {
+      await page.getByRole("button", { name: "My Mixes", exact: true }).click();
+      await page.getByRole("tab", { name: "Mixtapes", exact: true }).click();
+    } else await page.getByRole("button", { name: "Mixtapes", exact: true }).click();
     await pick(card);
     await page.getByRole("button", { name: /^(Choose music drive|Change music drive)$/ }).first().click();
     await page.getByRole("button", { name: "New mixtape", exact: true }).click();
@@ -279,6 +283,11 @@ try {
     await page.getByLabel("Side for track 3", { exact: true }).selectOption("B");
     await page.locator(".mix-drive").evaluate((element) => element.scrollIntoView({ block: "start" }));
     await shot("mixtapes");
+    await page.evaluate(() => {
+      document.activeElement?.blur();
+      document.querySelector(".mixtapes-page").scrollTop = 0;
+    });
+    await shot("my-mixes");
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(await readFile(join(device.volume, `${identity.data_directory}/settings.bin`)), device.settings);
