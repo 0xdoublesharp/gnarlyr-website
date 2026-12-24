@@ -44,7 +44,7 @@
 <li><a href="#stock-copy">macOS first-install helper</a></li>
 <li><a href="#device-efficiency">Performance &amp; power</a></li>
 <li><a href="#trial-updates">Trial updates</a></li>
-<li><a href="#migration">Migrate older custom builds</a></li>
+<li><a href="#migration">Migrate older custom ECHO builds</a></li>
 <li><a href="#recovery-tools">Build the recovery tool</a></li>
 </ol></nav><div>
 <section class="doc-section" id="build" aria-labelledby="build-title">
@@ -123,7 +123,7 @@
 
 <section class="doc-section" id="theme-tools" aria-labelledby="theme-tools-title"><h2 id="theme-tools-title">Build a custom theme pack</h2><p><code>firmware/tools/theme_pack.py</code> builds, checks, and previews version 2 <code>.gtheme</code> packs. Manifests can add a <code>cassette_label</code> (slot 5, 160 × 48, with optional landscape and portrait variants) and VU/Spectrum stage settings under <code>scene</code> and <code>wait_frame_ms</code>. Commands, starter manifest, and install steps: <a href="themes.html#make-a-theme">make a theme</a>. Format rules: <code>docs/theme-format.md</code>.</p></section>
 
-<section class="doc-section" id="clock" aria-labelledby="clock-title"><h2 id="clock-title">Set the player’s clock over USB</h2><p>In Connect to computer mode, <code>python3 tools/echo_debug.py set-time</code> writes your Mac’s clock and UTC offset to the player and ejects. Gnarlyr saves it to the clock chip when USB disconnects. On the player: <a href="docs.html#date-time">Date &amp; time</a>.</p></section>
+<section class="doc-section" id="clock" aria-labelledby="clock-title"><h2 id="clock-title">Set the player’s clock over USB</h2><p>In Connect to computer mode, <code>python3 tools/echo_debug.py set-time</code> writes your Mac’s clock and UTC offset to the player and ejects. Gnarlyr saves it to the clock chip when USB disconnects. (Fosi Audio DAP Neo has no hardware clock chip, so the synced time resets when powered off.) On the player: <a href="docs.html#date-time">Date &amp; time</a>.</p></section>
 
 <section class="doc-section" id="usb" aria-labelledby="usb-title"><h2 id="usb-title">How USB storage and updates work</h2><p>Eject every drive, keep the cable in until “Update installed,” then restart so the new firmware loads with its matching USB driver. Full steps: <a href="install.html#update">update guide</a>.</p></section>
 
@@ -136,8 +136,8 @@
 <section class="doc-section" id="trial-updates" aria-labelledby="trial-updates-title"><h2 id="trial-updates-title">Safe trial updates and automatic rollback</h2><p>New firmware runs from Slot 1 while the previous build waits in Slot 2. Gnarlyr rolls back if the new build fails to start three times, can’t load its language or extension files, or freezes during the trial (hold Power for 10 seconds). Confirming steps: <a href="install.html#update">update guide</a>. Won’t start at all: <a href="recovery.html">maskrom recovery</a>.</p></section>
 
 <section class="doc-section" id="migration" aria-labelledby="migration-title">
-<h2 id="migration-title">Migrating from older custom builds</h2>
-<p class="intro">Gnarlyr checks an image’s internal brand, not just its filename. Keep settings with a matching transition image, or <a href="install.html#from-custom-firmware">go through FiiO firmware first</a>.</p>
+<h2 id="migration-title">Migrating from older custom ECHO builds</h2>
+<p class="intro">On Snowsky ECHO, Gnarlyr checks an image’s internal brand, not just its filename. Keep settings with a matching transition image, or <a href="install.html#from-custom-firmware">go through FiiO firmware first</a>.</p>
 <ol class="sequence">
 <li><strong>Back up your data:</strong> save a copy of the existing data folder on internal storage and microSD, and prepare a copy at <code>/.gnarlyr</code> to keep settings, EQ curves, queues, mixtapes, favorites, and bookmarks.</li>
 <li><strong>Install in order:</strong> flash the transition image first (matching the older updater’s brand), then update to standard <code>GNARLYR.IMG</code>.</li>
@@ -145,7 +145,7 @@
 </ol>
 </section>
 
-<section class="doc-section" id="recovery-tools" aria-labelledby="recovery-tools-title"><h2 id="recovery-tools-title">Build the ECHO recovery tool</h2><p class="intro">An ECHO that won’t start or mount needs a patched <code>rkdeveloptool</code> to reach maskrom. The same patched binary also supports verified MaskROM inspection and read-back backup on <a href="recovery.html#fosi-neo-maskrom">Fosi Audio DAP Neo</a> (<code>2207:262d</code>).</p><p>Upstream <code>rkdeveloptool</code> doesn’t recognize the ECHO’s USB ID (<code>2207:262d</code>). The script <code>tools/recovery/patch_rkdeveloptool.py</code> patches a pinned upstream commit (<code>304f0737…</code>) to add four things: a 5-second USB timeout, 32-sector transfers, maskrom detection for <code>2207:262d</code>, and chip-version detection.</p>
+<section class="doc-section" id="recovery-tools" aria-labelledby="recovery-tools-title"><h2 id="recovery-tools-title">Build the RKnanoD recovery tool</h2><p class="intro">An ECHO that won’t start or mount needs a patched <code>rkdeveloptool</code> to reach maskrom. The same patched binary also supports verified MaskROM inspection and read-back backup on <a href="recovery.html#fosi-neo-maskrom">Fosi Audio DAP Neo</a> (<code>2207:262d</code>).</p><p>Upstream <code>rkdeveloptool</code> doesn’t recognize the RKnanoD USB ID (<code>2207:262d</code>). The script <code>tools/recovery/patch_rkdeveloptool.py</code> patches a pinned upstream commit (<code>304f0737…</code>) to add four things: a 5-second USB timeout, 32-sector transfers, maskrom detection for <code>2207:262d</code>, and chip-version detection.</p>
 <div class="deck command-deck" data-deck="build-recovery-os" data-deck-sync="os">
   <div class="deck-tabs" role="tablist" aria-label="Operating system">
     <button class="deck-tab" type="button" role="tab" aria-selected="true" data-deck-tab="macos">macOS</button>
@@ -161,7 +161,7 @@
         <p class="copy-status" id="build-tool-macos-status" role="status" aria-live="polite"></p>
       </div>
       <ul class="arg-list">
-        <li><code>patch_rkdeveloptool.py</code> applies the four ECHO fixes and prints <code>ok: ECHO changes applied</code>.</li>
+        <li><code>patch_rkdeveloptool.py</code> applies the four fixes and prints <code>ok: ECHO changes applied</code>.</li>
         <li>The CMake build verifies the patch and puts <code>rkdeveloptool-rknanod</code> on this terminal’s <code>PATH</code>.</li>
       </ul>
     </div>
@@ -192,7 +192,7 @@
     </div>
   </div>
 </div>
-<p><a href="recovery.html">Step-by-step recovery guide →</a> · <a href="recovery.html#stock">Restore FiiO firmware →</a></p></section>
+<p><a href="recovery.html">Step-by-step recovery guide →</a> · <a href="recovery.html#stock">Restore FiiO ECHO firmware →</a></p></section>
 
 </div></div>
 </main>

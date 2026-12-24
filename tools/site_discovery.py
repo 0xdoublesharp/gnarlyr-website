@@ -269,6 +269,6 @@ def guides(config):
         <div class="guide-split"><section><h2>Tune by ear</h2>
         <p>Open <strong>Settings → Sound → Parametric EQ</strong>. Pick a peak filter for a small region or a shelf to adjust the lows or highs together.</p>
         <p>Frequency sets the center, gain changes the level, and Q sets the width of a peak. Higher Q narrows it. Compare at a similar listening level.</p></section>
-        <section><h2>Bring your own curve</h2><p>Copy a compatible GraphicEQ text file into <code>/EQ</code> on your music drive. Open <strong>Settings → Sound → Equalizer</strong> to audition it. Back restores your previous choice.</p>
+        <section><h2>Bring your own curve</h2><p>Copy a compatible GraphicEQ text file into <code>/EQ</code> on your music drive. Open <strong>Settings → Sound → Equalizer</strong> to audition it. Going back restores your previous choice.</p>
         <p>Switch headphones often? Use <strong>Sound → Headphones</strong> to keep up to four profiles.</p></section></div>
         <div class="discovery-links"><a href="comparison.html?weight=audio#feature-matrix">Compare sound controls →</a><a href="choose-a-player.html#accessories">Check headphone connections →</a></div></main>''')

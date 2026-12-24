@@ -297,7 +297,7 @@ def guide(config, target_id, offered):
 <section class="doc-section" id="{key}-setup" aria-labelledby="{key}-setup-title"><h2 id="{key}-setup-title">Add your music</h2><ol class="sequence">
 <li><strong>Connect and copy.</strong> Choose Connect to computer (or Home → USB mode → Connect to computer) and copy music to internal storage, a FAT32 or exFAT microSD card, or both, in any folder layout.</li>
 <li><strong>Eject and listen.</strong> Eject every drive, let the library scan finish, then choose Charge &amp; play and open Music. Use Settings → Library → Eject card before removing a card.</li>
-</ol><p>Set Theme, Text size, and Controls in Settings. <a href="{_attr(routes["docs"])}">Explore the screens and buttons →</a></p></section>
+</ol><p>Set Theme, Text size, and Buttons in Settings. <a href="{_attr(routes["docs"])}">Explore the screens and controls →</a></p></section>
 <section class="doc-section" id="{key}-update" aria-labelledby="{key}-update-title"><h2 id="{key}-update-title">Update {BRAND}</h2><p class="intro">For {article(target["shortName"])} already running {BRAND}.</p><ol class="sequence">
 <li><strong data-release-update-step-title="{key}">Copy.</strong> In Connect to computer mode, copy {values["file"]} to the top level of the {values["drive"]} internal drive as the only update image.<span data-release-update-checksum="{key}" data-checksum-mode="sentence" hidden></span></li>
 <li><strong>Eject and restart.</strong> Eject every drive and keep USB connected until installation finishes. Then unplug, restart, and check Settings → About.</li>

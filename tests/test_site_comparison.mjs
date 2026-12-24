@@ -770,8 +770,8 @@ test('each player has independent ratings, setup instructions, audio modes and o
   assert.doesNotMatch(cell(mini, 'formats').textContent, /DoP64/);
   const miniUsbDac = cell(mini, 'usb-dac');
   assert.equal(miniUsbDac.dataset.score, '4');
-  assert.match(miniUsbDac.textContent, /media keys.*bypasses software EQ/);
-  assert.doesNotMatch(miniUsbDac.textContent, /DSD64|DoP64|hardware EQ/);
+  assert.match(miniUsbDac.textContent, /media keys.*software EQ/);
+  assert.doesNotMatch(miniUsbDac.textContent, /DSD64|DoP64|hardware EQ|bypasses software EQ/);
   assert.match(cell(mini, 'install').textContent, /512 MB or 8 GB/);
   assert.equal(cell(mini, 'price').querySelector('summary').textContent, '$65 · 8 GB');
   assert.equal(cell(mini, 'price').querySelector('details').querySelector('a').getAttribute('href'), '/players.html#echo-mini');

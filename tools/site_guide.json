@@ -38,6 +38,7 @@
     "STR_BUTTON_HOLD_PLAY_VOL": ["echo", "echo-mini"],
     "STR_BUTTON_HOLD_MENU_VOL": ["echo", "echo-mini"],
     "STR_BUTTON_MENU_HOLD_EVERYWHERE": ["echo", "echo-mini"],
+    "STR_CHIP_HOLD_BACK": ["echo", "echo-mini"],
     "STR_CHIP_CENTER": ["fosi-neo"],
     "STR_CHIP_HOLD_CENTER": ["fosi-neo"],
     "STR_CHIP_WHEEL": ["fosi-neo"],

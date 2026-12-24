@@ -427,8 +427,12 @@ function syncArt(loadVariant = true) {
     byId('art-tile').checked = Boolean(existing.tile);
   }
   const current = artForm();
+  const screen = previewProfile?.screen;
+  const [screenW, screenH] = screen
+    ? (current.orientation === 'portrait' ? [screen.height, screen.width] : [screen.width, screen.height])
+    : [];
   const dims = current.tile ? '1–64 px in each direction.' :
-    artworkSize(slot, current.orientation).join(' × ') + ' px. PNGs are center-cropped to fit.';
+    artworkSize(slot, current.orientation, screenW, screenH).join(' × ') + ' px. PNGs are center-cropped to fit.';
   byId('art-guidance').textContent = dims + (slot === 'now_playing' ? ' Indexed only for continuous redraw during playback.' : '');
   byId('remove-art').disabled = !existing;
 }
@@ -638,16 +642,18 @@ async function preflight() {
     const model = previewTheme();
     let hotspots = 0;
     const figures = cases.map(([label, options]) => {
+      const captionText = options.mode === 'cassette' && previewProfile.id === 'fosi-neo'
+        ? 'Now Playing · Reel-to-reel' : label;
       const output = renderPlayer(model, { ...options, display: previewProfile.screen });
       hotspots += output.labels.filter(({ low }) => low).length;
       const figure = create('figure');
       const canvas = create('canvas');
-      canvas.setAttribute('aria-label', label);
+      canvas.setAttribute('aria-label', captionText);
       const wrap = create('div', '', { className: 'contact-frame' });
       paintPlayer(canvas, output);
       wrap.append(canvas);
       const caption = create('figcaption');
-      const inspect = create('button', label, { type: 'button' });
+      const inspect = create('button', captionText, { type: 'button' });
       inspect.addEventListener('click', () => {
         setView({ screen: 'home', mode: 'cover', orientation: 'landscape', textSize: 'medium', selection: 0, ...options });
         byId('contrast').checked = true;
@@ -1087,8 +1093,26 @@ async function readLocation() {
   if (Object.hasOwn(presets, themeId)) byId('preset').value = themeId;
 }
 
+const hardwareLabels = {
+  default: { up: 'Vol+', down: 'Vol−', play: 'Play', back: 'Back', menu: 'Menu' },
+  'fosi-neo': { up: 'Wheel ↑', down: 'Wheel ↓', play: 'Center', back: 'Center ×2', menu: 'Settings' },
+};
+
+function syncHardwareControls() {
+  const neo = previewProfile?.id === 'fosi-neo';
+  const labels = hardwareLabels[neo ? 'fosi-neo' : 'default'];
+  for (const button of all('.studio-hardware [data-key]')) {
+    const label = labels[button.dataset.key];
+    if (label) button.textContent = label;
+  }
+  const cassette = byId('mode')?.querySelector('option[value="cassette"]');
+  if (cassette) cassette.textContent = neo ? 'Reel-to-reel' : 'Cassette';
+}
+
 function setPreviewDevice(player = playerApi?.get?.()) {
   previewProfile = previewProfiles.get(explicitDevice || player) || previewProfiles.get('echo');
+  syncHardwareControls();
+  syncArt();
   setView({});
 }
 
@@ -1129,6 +1153,7 @@ function init() {
   initMetadata();
   initStyle();
   initEvents();
+  previewProfile = previewProfiles.get(explicitDevice || playerApi?.get?.()) || previewProfiles.get('echo');
   sync();
   setPreviewDevice();
   void fonts();

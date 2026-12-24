@@ -271,8 +271,14 @@ function playMotion() {
   draw();
 }
 
+function syncPreviewModeLabel() {
+  const cassette = previewMode.querySelector('option[value="cassette"]');
+  if (cassette) cassette.textContent = previewPlayer.value === 'fosi-neo' ? 'Reel-to-reel' : 'Cassette';
+}
+
 function paintPreview() {
   stopMotion();
+  syncPreviewModeLabel();
   const screen = previewScreen.value;
   const orientation = previewOrientation.value;
   const mode = previewMode.value;
@@ -368,6 +374,7 @@ function openPreview(theme, creator, parent, example, screens, listed) {
   if (currentPreview?.theme !== theme || currentPreview.animated !== animated) currentPreview = { theme, animated };
   previewPlayer.value = player.value || window.gnarlyrPlayer?.get?.() || 'echo';
   if (!previewPlayer.value) previewPlayer.selectedIndex = 0;
+  syncPreviewModeLabel();
   changes.textContent = '';
   Object.assign(previewDialog.dataset, themeDataset(theme), { mode: results.dataset.mode });
   previewTitle.textContent = theme.name;
