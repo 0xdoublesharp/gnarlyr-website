@@ -142,35 +142,25 @@
       "source_sha256": "383bfbf7d4333bde2551a41039554da7e0a3d31c9538519f5b8a6114ffea86c1",
       "translation": "ジャケットをめくったり、アーティストのアルバムを年順に見たり、長い一覧を頭文字で移動したりできます。画像がないアルバムには、頭文字を使ったジャケットが表示されます。"
     },
-    "home.m025": {
-      "source": "Browse the library →",
-      "source_sha256": "e23684cbfd498d37e6035ba0643cf8eaa78fb405be5387ae199f150ed18409d7",
-      "translation": "ライブラリを見る →"
-    },
     "home.a014": {
       "source": "Gnarlyr Up Next showing an editable play order",
       "source_sha256": "2b01478cb3219b98c61eac374217cf5e8488d5ccafa1a65fcc0211d1c9e184a1",
-      "translation": "再生順を編集できるGnarlyrの次に再生画面"
+      "translation": "再生順を編集できるGnarlyrの再生キュー画面"
     },
     "home.a015": {
       "source": "Gnarlyr Up Next showing an editable play order",
       "source_sha256": "2b01478cb3219b98c61eac374217cf5e8488d5ccafa1a65fcc0211d1c9e184a1",
-      "translation": "再生順を編集できるGnarlyrの次に再生画面"
+      "translation": "再生順を編集できるGnarlyrの再生キュー画面"
     },
     "home.m027": {
       "source": "Up Next",
       "source_sha256": "f9730ea7776a8447d744de6df894fdc94d00ecba5f53869695c818e1b68102a2",
-      "translation": "次に再生"
+      "translation": "再生キュー"
     },
     "home.m028": {
       "source": "Pick the next song while this one plays. Move a track up the queue or save the whole set for another night.",
       "source_sha256": "145d42486373b5e82db449652233fd25a313b5ddeb3618328ee1fb02e87a6ac8",
       "translation": "再生中に次の曲を選べます。曲順を入れ替えたり、キューを丸ごと保存して後で聴いたりできます。"
-    },
-    "home.m029": {
-      "source": "Manage the queue →",
-      "source_sha256": "64cb51705218e93e3518affd36c0c2feb1e8647df2031259f75496c937518501",
-      "translation": "再生キューを編集する →"
     },
     "home.a016": {
       "source": "Gnarlyr Sound shaping with Warmth, Brightness, and Bass controls",
@@ -191,16 +181,6 @@
       "source": "Add warmth, bring vocals closer, or fine-tune a parametric EQ. Save your sound and keep favorite controls in Quick Settings.",
       "source_sha256": "73420e428f3904e9cb1b99bddafdb1027eb5fa64521649fa328fa40670fb433b",
       "translation": "温かみを加えたり、ボーカルを近づけたり、パラメトリックEQを細かく調整したり。音を保存し、お気に入りの調整項目をクイック設定に置けます。"
-    },
-    "home.m033": {
-      "source": "Adjust the sound →",
-      "source_sha256": "f5d815af7cf290cbed1ca93254a7a41b9eea85e8b80408e9ef49ccb9a54c7e3c",
-      "translation": "音を調整する →"
-    },
-    "home.m034": {
-      "source": "Screens shown with a sample library.",
-      "source_sha256": "bef36488fd2f43e3d06d332e056c5c0a5aa274007cc82de648a491152263de08",
-      "translation": "画面にはサンプルライブラリを表示しています。"
     },
     "home.m036": {
       "source": "Playback and controls",
@@ -265,7 +245,7 @@
     "home.m048": {
       "source": "Change the text size or turn the screen to portrait. On Now Playing, choose Cover, Cover (Full), Cassette, VU meters, or Spectrum. Gnarlyr 1.1 adds Audio Scope.",
       "source_sha256": "2f9e157b16c31be8022f867bd3fa4787d561ae7d0c160e9e7486a8394f0662a8",
-      "translation": "文字サイズを変更したり、縦向きに切り替えたりできます。再生画面にはジャケット、全面ジャケット、カセット、VUメーター、スペクトラムを選べます。Gnarlyr 1.1ではAudio Scopeも選べます。"
+      "translation": "文字サイズを変更したり、縦向きに切り替えたりできます。再生画面はジャケット、全面ジャケット、カセット、VUメーター、スペクトラムから選べます。Gnarlyr 1.1ではオシロスコープも追加されました。"
     },
     "home.m049": {
       "source": "Personalization →",
@@ -280,7 +260,7 @@
     "home.m069": {
       "source": "<strong>Player hardware and controls →</strong><span>See the audio hardware, USB power modes, brightness controls, and clock.</span>",
       "source_sha256": "f47b4fb229cb0b3fb980286289fc28d1eb493ea53733e84be46a445e2407bb1d",
-      "translation": "<strong>ECHOのハードウェアと操作 →</strong><span>音声回路、USB給電モード、明るさ調整、時計を紹介します。</span>"
+      "translation": "<strong>プレーヤーのハードウェアと操作 →</strong><span>音声回路、USB給電モード、明るさ調整、時計を紹介します。</span>"
     },
     "home.a018": {
       "source": "Gnarlyr Home screen on a stylized player frame",
@@ -325,22 +305,12 @@
     "home.m079": {
       "source": "microSD + internal",
       "source_sha256": "a111969b0b2d559bdd495c7b16b6f58411be85549c17bec8bf957e72e68bd89b",
-      "translation": "microSD + 内部ストレージ"
+      "translation": "microSD + 内蔵ストレージ"
     },
     "home.m080": {
       "source": "One library across both drives",
       "source_sha256": "ee3937f46127d4fb4ae28d0b38b67655cc8c51f1bf445edfbc7aebf061c5896b",
       "translation": "両方のドライブをひとつのライブラリに"
-    },
-    "home.m081": {
-      "source": "Dual CS43198 DACs",
-      "source_sha256": "4e1f02d224104232b8f9d4b6c4f7f7a5a9c87eab8fdc4475c71ac13d3a3c1584",
-      "translation": "デュアルCS43198 DAC"
-    },
-    "home.m082": {
-      "source": "Cirrus Logic audio converters",
-      "source_sha256": "fb16fd5ca2e86e4d15efca9eee2790f239723d8a745f33a0666ca22e39564b5f",
-      "translation": "Cirrus Logic製のオーディオ変換チップ"
     },
     "home.a020": {
       "source": "Shop the Snowsky ECHO",
@@ -357,11 +327,6 @@
       "source_sha256": "859720734fd5984f6219a18993bd728ef9ec827e6a8118f9f76b977a64f0b675",
       "translation": "ハードウェアを見る →"
     },
-    "home.m086": {
-      "source": "Choose the Snowsky ECHO (the full-size model). Install Gnarlyr separately with the <a href=\"install.html#echo\">installation guide</a>.",
-      "source_sha256": "a8c6ef6f23b55146eb624c6cefd0873e51df46cec82c81f3602f11e78d43c869",
-      "translation": "Snowsky ECHO（フルサイズモデル）をお選びください。Gnarlyrは<a href=\"install.html#echo\">インストールガイド</a>に従って別途インストールします。"
-    },
     "home.m087": {
       "source": "As an Amazon Associate I earn from qualifying purchases.",
       "source_sha256": "05ed9b36b2d3086dfb2ad91bdf2a650a85d6b6a07edeb911147c63b866a32d93",
@@ -375,7 +340,7 @@
     "home.m091": {
       "source": "Browse albums on your computer and review what to copy.",
       "source_sha256": "b18b54e1eac2ea7ae1ee8ee105b872920f9f2501a324152fe820ddfcd21e430e",
-      "translation": "パソコン上のアルバムを探し、コピーする内容を確認できます。"
+      "translation": "パソコン上のアルバムを探し、コピーする内容を確認。"
     },
     "home.m092": {
       "source": "Make mixtapes and two-sided C60/C90 cassettes.",
@@ -407,30 +372,10 @@
       "source_sha256": "f229062ce74cd006e3d5c7676083f84d8b4a487a69c2a1d39dc719e858f44d02",
       "translation": "サンプルのアルバムライブラリを表示するGnarlyr Companion"
     },
-    "home.m096": {
-      "source": "Sample music library",
-      "source_sha256": "a4de695a6b5158a674d563a5ea251ae457fdc7fbaac229144f45b9222322f6f6",
-      "translation": "サンプルの音楽ライブラリ"
-    },
     "home.m098": {
       "source": "Install Gnarlyr",
       "source_sha256": "08a0f6d605dcfceaa43ac17d7c578b5f3fd995f26e6ab7601cbf19608fe2aae7",
       "translation": "Gnarlyrをインストール"
-    },
-    "home.m100": {
-      "source": "<span>01</span><div><h3>Back up your files</h3><p>Save a copy of the files on internal storage.</p></div>",
-      "source_sha256": "2004dbc0ade0334039a099fcd8330494592d21d83e72fd15c8338decf26cbd27",
-      "translation": "<span>01</span><div><h3>ファイルをバックアップ</h3><p>内蔵ストレージのファイルを別の場所に保存します。</p></div>"
-    },
-    "home.m101": {
-      "source": "<span>02</span><div><h3>Install the firmware</h3><p>Follow the installation guide for your player model.</p></div>",
-      "source_sha256": "d655a1ea5efe08d245cb41afbdd31527754b5a732efdece48c2728d0505f399d",
-      "translation": "<span>02</span><div><h3>ファームウェアをインストール</h3><p>お使いの機種に対応するインストールガイドに従ってください。</p></div>"
-    },
-    "home.m102": {
-      "source": "<span>03</span><div><h3>Open your library</h3><p>Add music and let the player scan it.</p></div>",
-      "source_sha256": "4dce86296409deb4c45747c099276a2bfc05696de6f3de0b75956aa7c214fa6f",
-      "translation": "<span>03</span><div><h3>ライブラリを開く</h3><p>音楽を追加し、プレーヤーが曲を読み込むのを待ちます。</p></div>"
     },
     "home.m103": {
       "source": "Install Gnarlyr →",
@@ -670,7 +615,7 @@
     "home.a041": {
       "source": "Gnarlyr USB storage screen with wireframe throughput terrain",
       "source_sha256": "6705aac5b3fff4918e402d3198ae933cdb9f4c7e1fe67c0679242c8e56899b56",
-      "translation": "ワイヤーフレーム転送地形を表示するGnarlyr USBストレージ画面"
+      "translation": "ワイヤーフレームの転送速度グラフを表示するGnarlyr USBストレージ画面"
     },
     "home.a042": {
       "source": "Gnarlyr USB storage screen showing wireframe transfer graph and drive space",
@@ -827,11 +772,6 @@
       "source_sha256": "228f471719bd5a7dd4b405170b97a9a81609f765612cd6b1ddd990b6b57eefe3",
       "translation": "<span class=\"deck-swatch\" aria-hidden=\"true\"><i style=\"background:#120b1e\"></i><i style=\"background:#ff5faa\"></i><i style=\"background:#70f3eb\"></i></span> Vice 86"
     },
-    "home.m149": {
-      "source": "<strong>Offline Last.fm scrobbling →</strong><span>Export .scrobbler.log from Recap and submit it from your computer. Plays logged with the clock set have UTC timestamps.</span>",
-      "source_sha256": "fe1e0882b1557d8dc6843baf69943bf140195e236b6f817e552ef38f6ec8d365",
-      "translation": "<strong>Last.fm向けのオフラインScrobble →</strong><span>Recapから.scrobbler.logを書き出し、パソコンから送信できます。時計を設定した状態で記録した再生履歴にはUTCのタイムスタンプが付きます。</span>"
-    },
     "home.m150": {
       "source": "<strong>Return to stock firmware →</strong><span>Check recovery options for your model and storage size before installing.</span>",
       "source_sha256": "4edcc91049d0c04180d205a517fbb69dd1a1a8f6effdf5d1f127e4602ed19719",
@@ -977,16 +917,6 @@
       "source_sha256": "866c35cf45b5b825b6003705992bc2b08956475da249645b73dd0b196ba1c7f2",
       "translation": "ホイール、中央ボタン、側面 Vol+/−、3.5 mm リモコン"
     },
-    "home.m179": {
-      "source": "Internal eMMC + microSD",
-      "source_sha256": "2e37ae0f63dd19e67715127673755101e490455451ba7f5e40a3a6d5f330ff2d",
-      "translation": "内蔵 eMMC + microSD"
-    },
-    "home.m180": {
-      "source": "GNRNEO.IMG updates and USB DAC mode",
-      "source_sha256": "69384bec15bdba818b992a76693361466b63b636c67cd55063bcbb07825d9984",
-      "translation": "GNRNEO.IMG 更新と USB DAC モード"
-    },
     "home.m181": {
       "source": "DAP Neo setup →",
       "source_sha256": "36e408cd0e54a685aa5cfca3487896bdcd4199976e8efa7ca94deb167341bb32",
@@ -1030,7 +960,7 @@
     "home.mix-copy": {
       "source": "Build a two-sided tape for the ride home, or burn a MixCD with Gnarlyr 1.1.",
       "source_sha256": "0db325c0c6e0d396d90ee2c3d498e323671cb5aef253741ed0bc9ccebbf88306",
-      "translation": "帰り道に聴く両面テープを作ったり、Gnarlyr 1.1 で MixCD を焼いたりできます。"
+      "translation": "帰り道に聴く両面カセットを作ったり、Gnarlyr 1.1 で MixCD を焼いたりできます。"
     },
     "home.recap": {
       "source": "Listening Recap",
@@ -1050,7 +980,7 @@
     "home.phones-copy": {
       "source": "Import an EQ curve or tune by ear. Keep up to four headphone profiles ready to switch.",
       "source_sha256": "52eefe0b1e9e120c67dfc2605866d228dfecfcfc6abd08414e111b3a3ef8fc0a",
-      "translation": "EQ カーブを読み込むか、耳で聴きながら調整。最大 4 つのヘッドホン設定を切り替えられます。"
+      "translation": "EQ カーブを読み込むか、耳で聴きながら調整。最大 4 つのヘッドホンプロファイルを切り替えられます。"
     },
     "home.mini-fit": {
       "source": "Choose the 512 MB or 8 GB build to match your MINI’s internal storage.",

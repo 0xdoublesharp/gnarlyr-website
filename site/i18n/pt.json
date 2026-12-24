@@ -25,7 +25,7 @@
     "home.a004": {
       "source": "Your player, rewound. Now Playing with a spectrum visualizer.",
       "source_sha256": "54ce545522c53319ea62655ba0b431f9f3df4a69bc3737c7cd03ec11e79f38d5",
-      "translation": "Gnarlyr. Tela de reprodução com visualizador de espectro."
+      "translation": "Seu player, rebobinado. Tela de reprodução com visualizador de espectro."
     },
     "home.a005": {
       "source": "Gnarlyr firmware for portable music players",
@@ -40,7 +40,7 @@
     "home.a007": {
       "source": "Your player, rewound. Now Playing with a spectrum visualizer.",
       "source_sha256": "54ce545522c53319ea62655ba0b431f9f3df4a69bc3737c7cd03ec11e79f38d5",
-      "translation": "Gnarlyr. Tela de reprodução com visualizador de espectro."
+      "translation": "Seu player, rebobinado. Tela de reprodução com visualizador de espectro."
     },
     "home.m002": {
       "source": "Skip to content",
@@ -142,11 +142,6 @@
       "source_sha256": "383bfbf7d4333bde2551a41039554da7e0a3d31c9538519f5b8a6114ffea86c1",
       "translation": "Passe pelas capas, veja os álbuns de um artista por ano ou pule para uma letra em listas longas. Álbuns sem arte ganham uma capa com as iniciais."
     },
-    "home.m025": {
-      "source": "Browse the library →",
-      "source_sha256": "e23684cbfd498d37e6035ba0643cf8eaa78fb405be5387ae199f150ed18409d7",
-      "translation": "Explorar a biblioteca →"
-    },
     "home.a014": {
       "source": "Gnarlyr Up Next showing an editable play order",
       "source_sha256": "2b01478cb3219b98c61eac374217cf5e8488d5ccafa1a65fcc0211d1c9e184a1",
@@ -167,11 +162,6 @@
       "source_sha256": "145d42486373b5e82db449652233fd25a313b5ddeb3618328ee1fb02e87a6ac8",
       "translation": "Escolha a próxima música enquanto a atual toca. Mude a ordem da fila ou salve tudo para outra noite."
     },
-    "home.m029": {
-      "source": "Manage the queue →",
-      "source_sha256": "64cb51705218e93e3518affd36c0c2feb1e8647df2031259f75496c937518501",
-      "translation": "Organizar a fila →"
-    },
     "home.a016": {
       "source": "Gnarlyr Sound shaping with Warmth, Brightness, and Bass controls",
       "source_sha256": "3c2fe9e2a40cad5c835a8fdec5bffc661fd7a5e0ad321faff2ba3b8fd3ffb4f6",
@@ -190,17 +180,7 @@
     "home.m032": {
       "source": "Add warmth, bring vocals closer, or fine-tune a parametric EQ. Save your sound and keep favorite controls in Quick Settings.",
       "source_sha256": "73420e428f3904e9cb1b99bddafdb1027eb5fa64521649fa328fa40670fb433b",
-      "translation": "Adicione calor, aproxime os vocais ou ajuste o equalizador paramétrico. Salve seu som e mantenha seus controles favoritos nos Ajustes Rápidos."
-    },
-    "home.m033": {
-      "source": "Adjust the sound →",
-      "source_sha256": "f5d815af7cf290cbed1ca93254a7a41b9eea85e8b80408e9ef49ccb9a54c7e3c",
-      "translation": "Ajustar o som →"
-    },
-    "home.m034": {
-      "source": "Screens shown with a sample library.",
-      "source_sha256": "bef36488fd2f43e3d06d332e056c5c0a5aa274007cc82de648a491152263de08",
-      "translation": "Telas mostradas com uma biblioteca de exemplo."
+      "translation": "Adicione calor, aproxime os vocais ou ajuste o equalizador paramétrico. Salve seu som e mantenha seus controles favoritos nos Ajustes rápidos."
     },
     "home.m036": {
       "source": "Playback and controls",
@@ -265,7 +245,7 @@
     "home.m048": {
       "source": "Change the text size or turn the screen to portrait. On Now Playing, choose Cover, Cover (Full), Cassette, VU meters, or Spectrum. Gnarlyr 1.1 adds Audio Scope.",
       "source_sha256": "2f9e157b16c31be8022f867bd3fa4787d561ae7d0c160e9e7486a8394f0662a8",
-      "translation": "Mude o tamanho do texto ou use a orientação vertical. Na tela de reprodução, escolha capa, capa (cheia), fita, medidores VU ou espectro. O Gnarlyr 1.1 (alfa) acrescenta o Audio Scope."
+      "translation": "Mude o tamanho do texto ou use a orientação vertical. Na tela de reprodução, escolha Capa, Capa (cheia), Fita cassete, Medidores VU ou Espectro. O Gnarlyr 1.1 acrescenta o Audio Scope."
     },
     "home.m049": {
       "source": "Personalization →",
@@ -280,7 +260,7 @@
     "home.m069": {
       "source": "<strong>Player hardware and controls →</strong><span>See the audio hardware, USB power modes, brightness controls, and clock.</span>",
       "source_sha256": "f47b4fb229cb0b3fb980286289fc28d1eb493ea53733e84be46a445e2407bb1d",
-      "translation": "<strong>Hardware e controles do ECHO →</strong><span>Conheça o hardware de áudio, os modos de alimentação por USB, os controles de brilho e o relógio.</span>"
+      "translation": "<strong>Hardware e controles do player →</strong><span>Conheça o hardware de áudio, os modos de alimentação por USB, os controles de brilho e o relógio.</span>"
     },
     "home.a018": {
       "source": "Gnarlyr Home screen on a stylized player frame",
@@ -332,16 +312,6 @@
       "source_sha256": "ee3937f46127d4fb4ae28d0b38b67655cc8c51f1bf445edfbc7aebf061c5896b",
       "translation": "Uma biblioteca nos dois armazenamentos"
     },
-    "home.m081": {
-      "source": "Dual CS43198 DACs",
-      "source_sha256": "4e1f02d224104232b8f9d4b6c4f7f7a5a9c87eab8fdc4475c71ac13d3a3c1584",
-      "translation": "Dois DACs CS43198"
-    },
-    "home.m082": {
-      "source": "Cirrus Logic audio converters",
-      "source_sha256": "fb16fd5ca2e86e4d15efca9eee2790f239723d8a745f33a0666ca22e39564b5f",
-      "translation": "Conversores de áudio Cirrus Logic"
-    },
     "home.a020": {
       "source": "Shop the Snowsky ECHO",
       "source_sha256": "ef9b9de19efc66166c651d985043c0010e3e0cdb783445f45bf32ff85896e325",
@@ -356,11 +326,6 @@
       "source": "Explore the hardware →",
       "source_sha256": "859720734fd5984f6219a18993bd728ef9ec827e6a8118f9f76b977a64f0b675",
       "translation": "Conheça o hardware →"
-    },
-    "home.m086": {
-      "source": "Choose the Snowsky ECHO (the full-size model). Install Gnarlyr separately with the <a href=\"install.html#echo\">installation guide</a>.",
-      "source_sha256": "a8c6ef6f23b55146eb624c6cefd0873e51df46cec82c81f3602f11e78d43c869",
-      "translation": "Escolha o Snowsky ECHO (o modelo de tamanho padrão). Instale o Gnarlyr separadamente seguindo o <a href=\"install.html#echo\">guia de instalação</a>."
     },
     "home.m087": {
       "source": "As an Amazon Associate I earn from qualifying purchases.",
@@ -407,30 +372,10 @@
       "source_sha256": "f229062ce74cd006e3d5c7676083f84d8b4a487a69c2a1d39dc719e858f44d02",
       "translation": "Gnarlyr Companion explorando uma biblioteca de álbuns de exemplo"
     },
-    "home.m096": {
-      "source": "Sample music library",
-      "source_sha256": "a4de695a6b5158a674d563a5ea251ae457fdc7fbaac229144f45b9222322f6f6",
-      "translation": "Biblioteca musical de exemplo"
-    },
     "home.m098": {
       "source": "Install Gnarlyr",
       "source_sha256": "08a0f6d605dcfceaa43ac17d7c578b5f3fd995f26e6ab7601cbf19608fe2aae7",
       "translation": "Instale o Gnarlyr"
-    },
-    "home.m100": {
-      "source": "<span>01</span><div><h3>Back up your files</h3><p>Save a copy of the files on internal storage.</p></div>",
-      "source_sha256": "2004dbc0ade0334039a099fcd8330494592d21d83e72fd15c8338decf26cbd27",
-      "translation": "<span>01</span><div><h3>Faça backup dos arquivos</h3><p>Guarde uma cópia dos arquivos do armazenamento interno.</p></div>"
-    },
-    "home.m101": {
-      "source": "<span>02</span><div><h3>Install the firmware</h3><p>Follow the installation guide for your player model.</p></div>",
-      "source_sha256": "d655a1ea5efe08d245cb41afbdd31527754b5a732efdece48c2728d0505f399d",
-      "translation": "<span>02</span><div><h3>Instale o firmware</h3><p>Siga o guia de instalação do seu modelo de player.</p></div>"
-    },
-    "home.m102": {
-      "source": "<span>03</span><div><h3>Open your library</h3><p>Add music and let the player scan it.</p></div>",
-      "source_sha256": "4dce86296409deb4c45747c099276a2bfc05696de6f3de0b75956aa7c214fa6f",
-      "translation": "<span>03</span><div><h3>Abra sua biblioteca</h3><p>Adicione músicas e aguarde o player analisar os arquivos.</p></div>"
     },
     "home.m103": {
       "source": "Install Gnarlyr →",
@@ -600,7 +545,7 @@
     "home.m128": {
       "source": "Choose a built-in theme or add a custom .gtheme pack for new colors, artwork, and icons. In Gnarlyr 1.1, Sleeve takes its color from the album you’re playing. Preview the result on the player before saving.",
       "source_sha256": "0a121202da3ac02af436dc250aa04736335859897d3b7f6bfa882da928c1efef",
-      "translation": "Escolha um tema integrado ou adicione um pacote .gtheme com novas cores, artes e ícones. No Gnarlyr 1.1 (alfa), o Sleeve usa a cor do álbum que está tocando. Veja o resultado no player antes de salvar."
+      "translation": "Escolha um tema integrado ou adicione um pacote .gtheme com novas cores, artes e ícones. No Gnarlyr 1.1, o Sleeve usa a cor do álbum que está tocando. Veja o resultado no player antes de salvar."
     },
     "home.m129": {
       "source": "Explore custom themes →",
@@ -640,7 +585,7 @@
     "home.a038": {
       "source": "Preview player themes",
       "source_sha256": "ed3dd330530cb29ee0a8b02709c0ca41beb913d639365c165fe496cdf791df0d",
-      "translation": "Prévia dos temas do reprodutor"
+      "translation": "Prévia dos temas do player"
     },
     "home.m130": {
       "source": "<span class=\"deck-swatch\" aria-hidden=\"true\"><i style=\"background:#100c19\"></i><i style=\"background:#f4edde\"></i><i style=\"background:#ff8e95\"></i></span> Sleeve",
@@ -827,11 +772,6 @@
       "source_sha256": "228f471719bd5a7dd4b405170b97a9a81609f765612cd6b1ddd990b6b57eefe3",
       "translation": "<span class=\"deck-swatch\" aria-hidden=\"true\"><i style=\"background:#120b1e\"></i><i style=\"background:#ff5faa\"></i><i style=\"background:#70f3eb\"></i></span> Vice 86"
     },
-    "home.m149": {
-      "source": "<strong>Offline Last.fm scrobbling →</strong><span>Export .scrobbler.log from Recap and submit it from your computer. Plays logged with the clock set have UTC timestamps.</span>",
-      "source_sha256": "fe1e0882b1557d8dc6843baf69943bf140195e236b6f817e552ef38f6ec8d365",
-      "translation": "<strong>Scrobbling offline para o Last.fm →</strong><span>Exporte .scrobbler.log pelo Recap e envie o arquivo pelo computador. Se o relógio estava ajustado durante a reprodução, o registro inclui a data e a hora em UTC.</span>"
-    },
     "home.m150": {
       "source": "<strong>Return to stock firmware →</strong><span>Check recovery options for your model and storage size before installing.</span>",
       "source_sha256": "4edcc91049d0c04180d205a517fbb69dd1a1a8f6effdf5d1f127e4602ed19719",
@@ -976,16 +916,6 @@
       "source": "Wheel, Center, Side Vol+/−, and 3.5 mm remote",
       "source_sha256": "866c35cf45b5b825b6003705992bc2b08956475da249645b73dd0b196ba1c7f2",
       "translation": "Roda, botão central, Vol+/− laterais e controle de 3,5 mm"
-    },
-    "home.m179": {
-      "source": "Internal eMMC + microSD",
-      "source_sha256": "2e37ae0f63dd19e67715127673755101e490455451ba7f5e40a3a6d5f330ff2d",
-      "translation": "eMMC interno + microSD"
-    },
-    "home.m180": {
-      "source": "GNRNEO.IMG updates and USB DAC mode",
-      "source_sha256": "69384bec15bdba818b992a76693361466b63b636c67cd55063bcbb07825d9984",
-      "translation": "Atualizações GNRNEO.IMG e modo USB DAC"
     },
     "home.m181": {
       "source": "DAP Neo setup →",

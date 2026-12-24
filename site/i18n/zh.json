@@ -165,12 +165,12 @@
     "home.a016": {
       "source": "Gnarlyr Sound shaping with Warmth, Brightness, and Bass controls",
       "source_sha256": "3c2fe9e2a40cad5c835a8fdec5bffc661fd7a5e0ad321faff2ba3b8fd3ffb4f6",
-      "translation": "Gnarlyr 调音界面，可调节暖度、明亮度和低音"
+      "translation": "Gnarlyr 声音调节界面，可调节温暖度、明亮度和低音"
     },
     "home.a017": {
       "source": "Gnarlyr Sound shaping with Warmth, Brightness, and Bass controls",
       "source_sha256": "3c2fe9e2a40cad5c835a8fdec5bffc661fd7a5e0ad321faff2ba3b8fd3ffb4f6",
-      "translation": "Gnarlyr 调音界面，可调节暖度、明亮度和低音"
+      "translation": "Gnarlyr 声音调节界面，可调节温暖度、明亮度和低音"
     },
     "home.m031": {
       "source": "Equalizer",
@@ -245,7 +245,7 @@
     "home.m048": {
       "source": "Change the text size or turn the screen to portrait. On Now Playing, choose Cover, Cover (Full), Cassette, VU meters, or Spectrum. Gnarlyr 1.1 adds Audio Scope.",
       "source_sha256": "2f9e157b16c31be8022f867bd3fa4787d561ae7d0c160e9e7486a8394f0662a8",
-      "translation": "调整字号或切换到竖屏。“正在播放”界面可选封面、全屏封面、磁带、VU 表或频谱。Gnarlyr 1.1还新增了 Audio Scope。"
+      "translation": "调整字号或切换到竖屏。“正在播放”界面可选封面、全屏封面、磁带、VU 表或频谱。Gnarlyr 1.1 还新增了 Audio Scope。"
     },
     "home.m049": {
       "source": "Personalization →",
@@ -545,7 +545,7 @@
     "home.m128": {
       "source": "Choose a built-in theme or add a custom .gtheme pack for new colors, artwork, and icons. In Gnarlyr 1.1, Sleeve takes its color from the album you’re playing. Preview the result on the player before saving.",
       "source_sha256": "0a121202da3ac02af436dc250aa04736335859897d3b7f6bfa882da928c1efef",
-      "translation": "选择一款内置主题，或添加自定义 .gtheme 主题包，换上新的配色、插画和图标。在 Gnarlyr 1.1中，Sleeve 主题的颜色会随正在播放的专辑变化。保存前可在播放器上预览。"
+      "translation": "选择一款内置主题，或添加自定义 .gtheme 主题包，换上新的配色、插画和图标。在 Gnarlyr 1.1 中，Sleeve 主题的颜色会随正在播放的专辑变化。保存前可在播放器上预览。"
     },
     "home.m129": {
       "source": "Explore custom themes →",
@@ -960,7 +960,7 @@
     "home.mix-copy": {
       "source": "Build a two-sided tape for the ride home, or burn a MixCD with Gnarlyr 1.1.",
       "source_sha256": "0db325c0c6e0d396d90ee2c3d498e323671cb5aef253741ed0bc9ccebbf88306",
-      "translation": "为回家的路做一盘双面磁带，或用 Gnarlyr 1.1 制作一张 MixCD。"
+      "translation": "为回家的路做一盘双面磁带，或用 Gnarlyr 1.1 刻录一张 MixCD。"
     },
     "home.recap": {
       "source": "Listening Recap",

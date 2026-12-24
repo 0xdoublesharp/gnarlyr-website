@@ -25,7 +25,7 @@
     "home.a004": {
       "source": "Your player, rewound. Now Playing with a spectrum visualizer.",
       "source_sha256": "54ce545522c53319ea62655ba0b431f9f3df4a69bc3737c7cd03ec11e79f38d5",
-      "translation": "Gnarlyr. Écran de lecture avec visualiseur de spectre."
+      "translation": "Votre baladeur, rembobiné. Écran En lecture avec visualiseur de spectre."
     },
     "home.a005": {
       "source": "Gnarlyr firmware for portable music players",
@@ -40,7 +40,7 @@
     "home.a007": {
       "source": "Your player, rewound. Now Playing with a spectrum visualizer.",
       "source_sha256": "54ce545522c53319ea62655ba0b431f9f3df4a69bc3737c7cd03ec11e79f38d5",
-      "translation": "Gnarlyr. Écran de lecture avec visualiseur de spectre."
+      "translation": "Votre baladeur, rembobiné. Écran En lecture avec visualiseur de spectre."
     },
     "home.m002": {
       "source": "Skip to content",
@@ -142,11 +142,6 @@
       "source_sha256": "383bfbf7d4333bde2551a41039554da7e0a3d31c9538519f5b8a6114ffea86c1",
       "translation": "Feuilletez les pochettes, parcourez les albums d’un artiste par année ou sautez à une lettre dans les longues listes. Les albums sans illustration affichent leurs initiales."
     },
-    "home.m025": {
-      "source": "Browse the library →",
-      "source_sha256": "e23684cbfd498d37e6035ba0643cf8eaa78fb405be5387ae199f150ed18409d7",
-      "translation": "Explorer la bibliothèque →"
-    },
     "home.a014": {
       "source": "Gnarlyr Up Next showing an editable play order",
       "source_sha256": "2b01478cb3219b98c61eac374217cf5e8488d5ccafa1a65fcc0211d1c9e184a1",
@@ -167,20 +162,15 @@
       "source_sha256": "145d42486373b5e82db449652233fd25a313b5ddeb3618328ee1fb02e87a6ac8",
       "translation": "Choisissez le morceau suivant sans interrompre la musique. Avancez un titre dans la file ou gardez la sélection pour un autre soir."
     },
-    "home.m029": {
-      "source": "Manage the queue →",
-      "source_sha256": "64cb51705218e93e3518affd36c0c2feb1e8647df2031259f75496c937518501",
-      "translation": "Gérer la file d’attente →"
-    },
     "home.a016": {
       "source": "Gnarlyr Sound shaping with Warmth, Brightness, and Bass controls",
       "source_sha256": "3c2fe9e2a40cad5c835a8fdec5bffc661fd7a5e0ad321faff2ba3b8fd3ffb4f6",
-      "translation": "Réglage du son de Gnarlyr avec les commandes Chaleur, Brillance et Basses"
+      "translation": "Réglage du son de Gnarlyr avec les commandes Chaleur, Brillance et Graves"
     },
     "home.a017": {
       "source": "Gnarlyr Sound shaping with Warmth, Brightness, and Bass controls",
       "source_sha256": "3c2fe9e2a40cad5c835a8fdec5bffc661fd7a5e0ad321faff2ba3b8fd3ffb4f6",
-      "translation": "Réglage du son de Gnarlyr avec les commandes Chaleur, Brillance et Basses"
+      "translation": "Réglage du son de Gnarlyr avec les commandes Chaleur, Brillance et Graves"
     },
     "home.m031": {
       "source": "Equalizer",
@@ -190,17 +180,7 @@
     "home.m032": {
       "source": "Add warmth, bring vocals closer, or fine-tune a parametric EQ. Save your sound and keep favorite controls in Quick Settings.",
       "source_sha256": "73420e428f3904e9cb1b99bddafdb1027eb5fa64521649fa328fa40670fb433b",
-      "translation": "Ajoute de la chaleur, rapproche les voix ou affine l’égaliseur paramétrique. Enregistre ton son et garde tes commandes favorites dans les réglages rapides."
-    },
-    "home.m033": {
-      "source": "Adjust the sound →",
-      "source_sha256": "f5d815af7cf290cbed1ca93254a7a41b9eea85e8b80408e9ef49ccb9a54c7e3c",
-      "translation": "Régler le son →"
-    },
-    "home.m034": {
-      "source": "Screens shown with a sample library.",
-      "source_sha256": "bef36488fd2f43e3d06d332e056c5c0a5aa274007cc82de648a491152263de08",
-      "translation": "Écrans présentés avec une bibliothèque d’exemple."
+      "translation": "Ajoutez de la chaleur, rapprochez les voix ou affinez l’égaliseur paramétrique. Enregistrez votre son et gardez vos commandes favorites dans les réglages rapides."
     },
     "home.m036": {
       "source": "Playback and controls",
@@ -235,7 +215,7 @@
     "home.m042": {
       "source": "M4B books get their own shelf, chapter titles, and bookmarks. Slow down or listen faster, from 0.5× to 3×, without changing the pitch.",
       "source_sha256": "9f546e42d49f1ae311e1bfa0b82878cb43c285f6901115202df6f682ac872d3c",
-      "translation": "Les livres M4B ont leur propre étagère, des titres de chapitres et des marque-pages. Ralentis ou accélère l’écoute, de 0,5× à 3×, sans changer la hauteur des voix."
+      "translation": "Les livres M4B ont leur propre étagère, des titres de chapitres et des marque-pages. Ralentissez ou accélérez l’écoute, de 0,5× à 3×, sans changer la hauteur des voix."
     },
     "home.m043": {
       "source": "Audiobooks →",
@@ -250,7 +230,7 @@
     "home.m045": {
       "source": "Assign tap and hold shortcuts. Skip with Power + Volume even while locked, or control playback with the screen off.",
       "source_sha256": "abbde972c95f3f3d9989e81eb342a74c01fff17fe26a658e42fab42813eb5bf3",
-      "translation": "Attribue des raccourcis par pression courte ou longue. Passe les morceaux avec Marche + Volume même lorsque l’appareil est verrouillé, ou contrôle la lecture écran éteint."
+      "translation": "Attribuez des raccourcis par pression courte ou longue. Changez de piste avec Marche + Volume même lorsque l’appareil est verrouillé, ou contrôlez la lecture écran éteint."
     },
     "home.m046": {
       "source": "Controls →",
@@ -265,7 +245,7 @@
     "home.m048": {
       "source": "Change the text size or turn the screen to portrait. On Now Playing, choose Cover, Cover (Full), Cassette, VU meters, or Spectrum. Gnarlyr 1.1 adds Audio Scope.",
       "source_sha256": "2f9e157b16c31be8022f867bd3fa4787d561ae7d0c160e9e7486a8394f0662a8",
-      "translation": "Modifiez la taille du texte ou passez en mode portrait. Pour l’écran de lecture, choisissez la pochette, la pochette (plein), la cassette, les vumètres ou le spectre. Gnarlyr 1.1 ajoute Audio Scope."
+      "translation": "Modifiez la taille du texte ou passez en mode portrait. Pour l’écran de lecture, choisissez la pochette, la pochette (plein), la cassette, les VU-mètres ou le spectre. Gnarlyr 1.1 ajoute l’oscilloscope."
     },
     "home.m049": {
       "source": "Personalization →",
@@ -280,7 +260,7 @@
     "home.m069": {
       "source": "<strong>Player hardware and controls →</strong><span>See the audio hardware, USB power modes, brightness controls, and clock.</span>",
       "source_sha256": "f47b4fb229cb0b3fb980286289fc28d1eb493ea53733e84be46a445e2407bb1d",
-      "translation": "<strong>Matériel et commandes de l’ECHO →</strong><span>Découvrez les composants audio, les modes d’alimentation USB, les réglages de luminosité et l’horloge.</span>"
+      "translation": "<strong>Matériel et commandes du lecteur →</strong><span>Découvrez les composants audio, les modes d’alimentation USB, les réglages de luminosité et l’horloge.</span>"
     },
     "home.a018": {
       "source": "Gnarlyr Home screen on a stylized player frame",
@@ -332,16 +312,6 @@
       "source_sha256": "ee3937f46127d4fb4ae28d0b38b67655cc8c51f1bf445edfbc7aebf061c5896b",
       "translation": "Une bibliothèque sur les deux supports"
     },
-    "home.m081": {
-      "source": "Dual CS43198 DACs",
-      "source_sha256": "4e1f02d224104232b8f9d4b6c4f7f7a5a9c87eab8fdc4475c71ac13d3a3c1584",
-      "translation": "Deux DAC CS43198"
-    },
-    "home.m082": {
-      "source": "Cirrus Logic audio converters",
-      "source_sha256": "fb16fd5ca2e86e4d15efca9eee2790f239723d8a745f33a0666ca22e39564b5f",
-      "translation": "Convertisseurs audio Cirrus Logic"
-    },
     "home.a020": {
       "source": "Shop the Snowsky ECHO",
       "source_sha256": "ef9b9de19efc66166c651d985043c0010e3e0cdb783445f45bf32ff85896e325",
@@ -356,11 +326,6 @@
       "source": "Explore the hardware →",
       "source_sha256": "859720734fd5984f6219a18993bd728ef9ec827e6a8118f9f76b977a64f0b675",
       "translation": "Découvrir le matériel →"
-    },
-    "home.m086": {
-      "source": "Choose the Snowsky ECHO (the full-size model). Install Gnarlyr separately with the <a href=\"install.html#echo\">installation guide</a>.",
-      "source_sha256": "a8c6ef6f23b55146eb624c6cefd0873e51df46cec82c81f3602f11e78d43c869",
-      "translation": "Choisis le Snowsky ECHO (le modèle au format standard). Installe Gnarlyr séparément à l’aide du <a href=\"install.html#echo\">guide d’installation</a>."
     },
     "home.m087": {
       "source": "As an Amazon Associate I earn from qualifying purchases.",
@@ -380,17 +345,17 @@
     "home.m092": {
       "source": "Make mixtapes and two-sided C60/C90 cassettes.",
       "source_sha256": "2176c833d34880f7c43583a386bad6886087c19fbcb130d9773d204cf774da88",
-      "translation": "Crée des mixtapes et des cassettes C60/C90 à deux faces."
+      "translation": "Créez des mixtapes et des cassettes C60/C90 à deux faces."
     },
     "home.m093": {
       "source": "Prepare the player library and preview theme packs.",
       "source_sha256": "90d314ce8fc6e0abeec1f428ef61d9d8a6679dff00fb8521a9ea2ebe59a1340e",
-      "translation": "Prépare la bibliothèque du lecteur et prévisualise les packs de thèmes."
+      "translation": "Préparez la bibliothèque du lecteur et prévisualisez les packs de thèmes."
     },
     "home.m094": {
       "source": "Review player settings, language packs, and firmware.",
       "source_sha256": "9691161a4103006cf95d5985966c31cf4061b65b9f6fd3685bb9968aaa5022d4",
-      "translation": "Vérifie les réglages du lecteur, les packs de langues et le firmware."
+      "translation": "Vérifiez les réglages du lecteur, les packs de langues et le firmware."
     },
     "home.m095": {
       "source": "Explore the app →",
@@ -407,30 +372,10 @@
       "source_sha256": "f229062ce74cd006e3d5c7676083f84d8b4a487a69c2a1d39dc719e858f44d02",
       "translation": "Gnarlyr Companion parcourant une bibliothèque d’albums d’exemple"
     },
-    "home.m096": {
-      "source": "Sample music library",
-      "source_sha256": "a4de695a6b5158a674d563a5ea251ae457fdc7fbaac229144f45b9222322f6f6",
-      "translation": "Bibliothèque musicale d’exemple"
-    },
     "home.m098": {
       "source": "Install Gnarlyr",
       "source_sha256": "08a0f6d605dcfceaa43ac17d7c578b5f3fd995f26e6ab7601cbf19608fe2aae7",
       "translation": "Installer Gnarlyr"
-    },
-    "home.m100": {
-      "source": "<span>01</span><div><h3>Back up your files</h3><p>Save a copy of the files on internal storage.</p></div>",
-      "source_sha256": "2004dbc0ade0334039a099fcd8330494592d21d83e72fd15c8338decf26cbd27",
-      "translation": "<span>01</span><div><h3>Sauvegardez vos fichiers</h3><p>Copiez les fichiers stockés dans la mémoire interne.</p></div>"
-    },
-    "home.m101": {
-      "source": "<span>02</span><div><h3>Install the firmware</h3><p>Follow the installation guide for your player model.</p></div>",
-      "source_sha256": "d655a1ea5efe08d245cb41afbdd31527754b5a732efdece48c2728d0505f399d",
-      "translation": "<span>02</span><div><h3>Installez le firmware</h3><p>Suivez le guide d’installation de votre modèle de lecteur.</p></div>"
-    },
-    "home.m102": {
-      "source": "<span>03</span><div><h3>Open your library</h3><p>Add music and let the player scan it.</p></div>",
-      "source_sha256": "4dce86296409deb4c45747c099276a2bfc05696de6f3de0b75956aa7c214fa6f",
-      "translation": "<span>03</span><div><h3>Ouvrez votre bibliothèque</h3><p>Ajoutez votre musique et laissez le lecteur l’analyser.</p></div>"
     },
     "home.m103": {
       "source": "Install Gnarlyr →",
@@ -827,11 +772,6 @@
       "source_sha256": "228f471719bd5a7dd4b405170b97a9a81609f765612cd6b1ddd990b6b57eefe3",
       "translation": "<span class=\"deck-swatch\" aria-hidden=\"true\"><i style=\"background:#120b1e\"></i><i style=\"background:#ff5faa\"></i><i style=\"background:#70f3eb\"></i></span> Vice 86"
     },
-    "home.m149": {
-      "source": "<strong>Offline Last.fm scrobbling →</strong><span>Export .scrobbler.log from Recap and submit it from your computer. Plays logged with the clock set have UTC timestamps.</span>",
-      "source_sha256": "fe1e0882b1557d8dc6843baf69943bf140195e236b6f817e552ef38f6ec8d365",
-      "translation": "<strong>Scrobbling hors ligne pour Last.fm →</strong><span>Exportez .scrobbler.log depuis Recap, puis envoyez le fichier depuis votre ordinateur. Si l’horloge était réglée à l’écoute, les écoutes sont horodatées en UTC.</span>"
-    },
     "home.m150": {
       "source": "<strong>Return to stock firmware →</strong><span>Check recovery options for your model and storage size before installing.</span>",
       "source_sha256": "4edcc91049d0c04180d205a517fbb69dd1a1a8f6effdf5d1f127e4602ed19719",
@@ -910,7 +850,7 @@
     "home.m165": {
       "source": "3.5 mm and balanced 4.4 mm",
       "source_sha256": "ab586f15450934b719cea7ee32c2981ade56ada7c4c28006f045f3edb34d3dde",
-      "translation": "3,5 mm et symétrique 4,4 mm"
+      "translation": "3,5 mm et 4,4 mm symétrique"
     },
     "home.m166": {
       "source": "512 MB or 8 GB",
@@ -976,16 +916,6 @@
       "source": "Wheel, Center, Side Vol+/−, and 3.5 mm remote",
       "source_sha256": "866c35cf45b5b825b6003705992bc2b08956475da249645b73dd0b196ba1c7f2",
       "translation": "Molette, bouton central, Vol+/− latéraux et télécommande 3,5 mm"
-    },
-    "home.m179": {
-      "source": "Internal eMMC + microSD",
-      "source_sha256": "2e37ae0f63dd19e67715127673755101e490455451ba7f5e40a3a6d5f330ff2d",
-      "translation": "eMMC interne + microSD"
-    },
-    "home.m180": {
-      "source": "GNRNEO.IMG updates and USB DAC mode",
-      "source_sha256": "69384bec15bdba818b992a76693361466b63b636c67cd55063bcbb07825d9984",
-      "translation": "Mises à jour GNRNEO.IMG et mode USB DAC"
     },
     "home.m181": {
       "source": "DAP Neo setup →",
