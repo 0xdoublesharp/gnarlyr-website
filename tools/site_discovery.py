@@ -96,7 +96,7 @@ COMPARISONS = {
     "vs-echopod.html": Comparison(
         "echo-mini", "EchoPod", "echopod", "mixtapes", "Give a mix a name and a running order.",
         f"On either MINI, explore a cover-first library, two-sided mixtapes, chapter bookmarks, and EQ profiles in the {BRAND} preview.",
-        f"EchoPod targets the 8 GB MINI and has Cover Flow, Up Next, and a browser theme editor. {BRAND} also offers a separate build for the 512 MB MINI.",
+        "EchoPod runs on both MINI models. It has Cover Flow, Up Next, parametric EQ presets, and a browser theme editor.",
         "https://github.com/BasilSkyWalk/echopod"),
     "vs-rockbox.html": Comparison(
         "echo", "Rockbox", "y1rock,f20", "parametric-eq", "Adjust the frequency, gain, and width of a filter.",
