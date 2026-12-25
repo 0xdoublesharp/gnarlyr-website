@@ -41,7 +41,7 @@ assert.equal(config.version, 1);
 assert(config.viewport.width >= 900 && config.viewport.width <= 1600);
 assert(config.viewport.height >= 700 && config.viewport.height <= 1200);
 const themeScreens = ["theme-store", "themes"];
-const known = new Set(["library-dark", "library-light", "app-language", "sync-preview", "player-library", "player-library-review", "player-settings", "firmware-review", "languages", ...themeScreens, "mixtapes", "my-mixes", "first-install", "recovery"]);
+const known = new Set(["library-dark", "library-light", "app-language", "sync-preview", "player-library", "player-library-review", "player-settings", "firmware-review", "languages", ...themeScreens, "mixtapes", "first-install", "recovery"]);
 assert(config.screens.length && config.screens.every((name) => known.has(name)));
 assert.equal(new Set(config.screens).size, config.screens.length);
 assert(config.albums.length >= 2 && config.albums.length <= 12);
@@ -62,7 +62,7 @@ await mkdir(temporary, { recursive: true });
 const work = await mkdtemp(join(temporary, "run-"));
 const env = { ...process.env, TMPDIR: work };
 delete env.ELECTRON_RUN_AS_NODE;
-let app, device, stock, unregisterTypescript;
+let app, close, device, stock, unregisterTypescript;
 const rendered = new Map();
 try {
   if (!args.includes("--no-build")) {
@@ -79,6 +79,8 @@ try {
   const { deviceFixture } = await import(pathToFileURL(join(source, "tools/fixture.mjs")).href);
   const { imageLanguages, packBytes } = await import(pathToFileURL(join(source, "tests/language-fixture.ts")).href);
   const { stockFixture, installStockCommandMocks } = await import(pathToFileURL(join(source, "tools/stock-fixture.mjs")).href);
+  const { closeElectron } = await import(pathToFileURL(join(source, "tools/electron-test.mjs")).href);
+  close = closeElectron;
   const { installUiReply } = await import(pathToFileURL(join(source, "tools/ui-ipc-fixture.mjs")).href);
   device = await deviceFixture();
   await rename(device.volume, join(device.root, identity.name));
@@ -144,8 +146,8 @@ try {
     })));
   }
   if (needs("library-dark", "library-light", "app-language", "sync-preview")) {
-    // Clicking a card opens the album. The checkbox on its cover selects it.
-    for (const index of [0, 1]) await page.locator(".album-card").nth(index).getByRole("checkbox").click();
+    // Clicking a cover opens the album. The checkbox beside it selects it.
+    for (const index of [0, 1]) await page.locator(".album-card-wrap").nth(index).getByRole("checkbox").click();
     await page.getByText("2 albums selected", { exact: true }).waitFor();
     await shot("library-dark");
     // Language and appearance live on the Companion Settings page.
@@ -153,7 +155,7 @@ try {
     await page.locator(".companion-settings-nav").click();
     const language = page.getByRole("combobox", { name: "App language", exact: true });
     await language.waitFor();
-    assert.equal(await language.locator("option").count(), 14, "System preference and 13 bundled languages");
+    assert.equal(await language.locator("option").count(), 25, "System preference and 24 languages");
     await language.selectOption("es");
     await page.waitForFunction(() => document.documentElement.lang === "es");
     await nav(spanish.Albums);
@@ -193,10 +195,12 @@ try {
     })));
     await shot("theme-store");
     await themeStore.getByRole("button", { name: "Preview Pocket Scope", exact: true }).click();
-    const themePreview = page.getByRole("region", { name: "Theme preview" });
+    const themePreview = page.getByRole("dialog", { name: "Theme preview", exact: true });
     await themePreview.getByRole("heading", { name: "Pocket Scope", exact: true }).waitFor();
     await themePreview.getByRole("img", { name: "RGB565 artwork" }).evaluate((image) => image.decode());
     await shot("themes");
+    await page.keyboard.press("Escape");
+    await themePreview.waitFor({ state: "hidden" });
   }
   if (needs("first-install", "recovery", "player-settings", "firmware-review", "languages")) {
     stock = await stockFixture();
@@ -219,13 +223,17 @@ try {
     await shot("first-install");
     await firstInstall.getByRole("button", { name: `Close ${identity.name} setup wizard`, exact: true }).click();
     await firstInstall.waitFor({ state: "hidden" });
+    await tab("Backups and recovery");
     await page.getByRole("button", { name: "Recover a player that won’t start", exact: true }).click();
     await page.locator(".recovery-panel").evaluate((element) => element.scrollIntoView({ block: "center" }));
     await shot("recovery");
     await page.getByRole("button", { name: "Recover a player that won’t start", exact: true }).click();
+    await tab("Overview");
     await pick(device.volume);
     await page.getByRole("button", { name: "Choose player drive" }).click();
-    await page.getByLabel("Brightness", { exact: false }).waitFor();
+    await page.getByRole("button", { name: "Change player" }).waitFor();
+    await tab("Settings");
+    await page.locator("#brightness").waitFor();
     await shot("player-settings");
     await tab("Firmware");
     await pick(device.image);
@@ -253,7 +261,7 @@ try {
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
   }
-  if (needs("player-library", "player-library-review", "mixtapes", "my-mixes")) await cp(music, card, { recursive: true });
+  if (needs("player-library", "player-library-review", "mixtapes")) await cp(music, card, { recursive: true });
   if (needs("player-library", "player-library-review")) {
     await nav("Your player");
     await tab("Player library");
@@ -268,7 +276,7 @@ try {
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
   }
-  if (needs("mixtapes", "my-mixes")) {
+  if (needs("mixtapes")) {
     await nav("My Mixes");
     await tab("Mixtapes");
     await pick(card);
@@ -283,11 +291,6 @@ try {
     await page.getByLabel("Side for track 3", { exact: true }).selectOption("B");
     await page.locator(".mix-drive").evaluate((element) => element.scrollIntoView({ block: "start" }));
     await shot("mixtapes");
-    await page.evaluate(() => {
-      document.activeElement?.blur();
-      document.querySelector(".mixtapes-page").scrollTop = 0;
-    });
-    await shot("my-mixes");
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(await readFile(join(device.volume, `${identity.data_directory}/settings.bin`)), device.settings);
@@ -303,7 +306,8 @@ try {
   console.log(JSON.stringify({ source, output, screens: [...rendered.keys()], viewport: config.viewport,
     sampleData: true, physicalPlayerAccess: false }));
 } finally {
-  if (app) await app.close();
+  // An unsaved mixtape would ask before the app closes.
+  if (app) await close(app);
   if (device) await rm(device.root, { recursive: true, force: true });
   if (stock) await stock.cleanup();
   if (unregisterTypescript) await unregisterTypescript();
