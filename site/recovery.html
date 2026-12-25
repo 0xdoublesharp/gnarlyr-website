@@ -39,7 +39,7 @@
   </nav>
 </div>
 <section class="doc-layout wrap model-guide is-active" id="echo" aria-labelledby="prepare-title" tabindex="-1">
-<nav class="contents" aria-label="ECHO recovery steps"><p class="eyebrow">On this page</p><ol><li><a href="#prepare">Before you start</a></li><li><a href="#reference">What each command means</a></li><li><a href="#connect">Enter recovery mode</a></li><li><a href="#backup">Back up your player</a></li><li><a href="#first-install">Reinstall Gnarlyr</a></li><li><a href="#stock">Restore FiiO (3.0 or 2.0)</a></li><li><a href="#help">Troubleshooting</a></li><li><a href="#choose-player">Choose another player ↑</a></li></ol></nav>
+<nav class="contents" aria-label="ECHO recovery steps"><p class="eyebrow">On this page</p><ol><li><a href="#prepare">Before you start</a></li><li><a href="#reference">What each command means</a></li><li><a href="#connect">Enter recovery mode</a></li><li><a href="#backup">Back up your player</a></li><li><a href="#first-install">Reinstall Gnarlyr</a></li><li><a href="#stock">Restore FiiO (3.1 or 2.0)</a></li><li><a href="#help">Troubleshooting</a></li><li><a href="#choose-player">Choose another player ↑</a></li></ol></nav>
 <div>
 <section class="doc-section" id="prepare" aria-labelledby="prepare-title">
   <p class="eyebrow">Snowsky ECHO · macOS, Linux, and Windows</p>
@@ -49,7 +49,7 @@
   <p>Your ECHO keeps a main copy of its firmware in Slot 1 and a backup in Slot 2. This guide backs up both slots, then writes and verifies Slot 2 before touching Slot 1.</p>
   <ul class="detail-list">
     <li><strong>Charge the player</strong> and copy off any music or personal files if its USB drive still mounts.</li>
-    <li><strong>Your firmware file:</strong> Gnarlyr’s <code>ECHOECHO.img</code>, or FiiO’s official <code>ECHOV300.IMG</code> or <code>ECHOV200.IMG</code>.</li>
+    <li><strong>Your firmware file:</strong> Gnarlyr’s <code>ECHOECHO.img</code>, or FiiO’s official <code>ECHOV310.IMG</code> or <code>ECHOV200.IMG</code>.</li>
     <li><strong>The patched recovery tool:</strong> standard <code>rkdeveloptool</code> does not recognize the ECHO’s USB ID (<code>2207:262d</code>). <a href="build.html#recovery-tools">Build the ECHO-patched tool →</a> (<code>rkdeveloptool-rknanod</code> on macOS, <code>rkdeveloptool</code> on Linux, <code>rkdeveloptool.exe</code> on Windows).</li>
     <li><strong>A data USB cable and a paperclip,</strong> plugged straight into your computer, not a hub. Windows needs a one-time Zadig WinUSB driver; Linux needs <code>sudo</code> or a one-time udev rule (both below).</li>
     <li><strong>A clean work folder</strong> with the recovery tool on your <code>PATH</code> for your firmware file, backups, and readbacks.</li>
@@ -64,7 +64,7 @@
     <tbody>
       <tr><th scope="row"><code>slot 1</code></th><td>Main firmware at block <code>0</code>. Written last, only after Slot 2 verifies. Never write to any other starting block.</td></tr>
       <tr><th scope="row"><code>slot 2</code></th><td>Backup firmware at block <code>81920</code> (40 MiB in). Written and verified first, so a dropped cable leaves a working copy.</td></tr>
-      <tr><th scope="row"><code>wl</code> / <code>rl</code></th><td><code>wl &lt;start&gt; &lt;file&gt;</code> writes a file to the ECHO. <code>rl &lt;start&gt; &lt;count&gt; &lt;file&gt;</code> reads <code>&lt;count&gt;</code> 512-byte blocks back. Counts used: <code>1</code> (label check at byte <code>0x1F8</code>, <code>RKnanoFW</code>), <code>163840</code> (80 MiB full backup), <code>10240</code> (Gnarlyr’s 5 MiB), <code>75777</code> (FiiO V3.0.0), <code>77825</code> (FiiO V2.0.0). Reads are whole blocks, so FiiO readbacks compare only the exact image size.</td></tr>
+      <tr><th scope="row"><code>wl</code> / <code>rl</code></th><td><code>wl &lt;start&gt; &lt;file&gt;</code> writes a file to the ECHO. <code>rl &lt;start&gt; &lt;count&gt; &lt;file&gt;</code> reads <code>&lt;count&gt;</code> 512-byte blocks back. Counts used: <code>1</code> (label check at byte <code>0x1F8</code>, <code>RKnanoFW</code>), <code>163840</code> (80 MiB full backup), <code>10240</code> (Gnarlyr’s 5 MiB), <code>75777</code> (FiiO V3.1.0), <code>77825</code> (FiiO V2.0.0). Reads are whole blocks, so FiiO readbacks compare only the exact image size.</td></tr>
       <tr><th scope="row"><code>rd</code></th><td>Restarts the ECHO out of recovery into the firmware you wrote. Run it only after both slots verify.</td></tr>
       <tr><th scope="row">SHA-256</th><td>A fingerprint of a file. Every size and SHA-256 is checked before a write, and every readback is compared against the same pinned digest.</td></tr>
     </tbody>
@@ -380,12 +380,12 @@ rkdeveloptool rd</span></code></pre>
 </section>
 
 <section class="doc-section" id="stock" aria-labelledby="stock-title">
-  <h2 id="stock-title">Option B: Restore FiiO’s firmware (V3.0.0 or V2.0.0)</h2>
-  <p class="intro">Write FiiO’s official image into Slot 2, verify it, then write and verify Slot 1. Use this instead of Option A. V3.0.0 or V2.0.0 works. If your ECHO still starts Gnarlyr, <a href="/echo/install.html#return-to-stock">the one-file USB copy</a> is much faster.</p>
+  <h2 id="stock-title">Option B: Restore FiiO’s firmware (V3.1.0 or V2.0.0)</h2>
+  <p class="intro">Write FiiO’s official image into Slot 2, verify it, then write and verify Slot 1. Use this instead of Option A. V3.1.0 or V2.0.0 works. If your ECHO still starts Gnarlyr, <a href="/echo/install.html#return-to-stock">the one-file USB copy</a> is much faster.</p>
   <table class="data-table">
     <thead><tr><th scope="col">FiiO release</th><th scope="col">Download and file</th><th scope="col">Exact size</th><th scope="col">Blocks to read back</th><th scope="col">SHA-256 fingerprint</th></tr></thead>
     <tbody>
-      <tr><th scope="row">FiiO V3.0.0</th><td><a href="https://fiio-firmware.fiio.net/ECHO/ECHO%20V3.0.0.zip">ECHO V3.0.0.zip ↗</a> · <code>ECHOV300.IMG</code></td><td><code>38,797,316</code> bytes</td><td><code>75777</code></td><td><code>823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0</code></td></tr>
+      <tr><th scope="row">FiiO V3.1.0</th><td><a href="https://fiio-firmware.fiio.net/ECHO/ECHO%20V3.1.0.zip">ECHO V3.1.0.zip ↗</a> · <code>ECHOV310.IMG</code></td><td><code>38,797,316</code> bytes</td><td><code>75777</code></td><td><code>331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60</code></td></tr>
       <tr><th scope="row">FiiO V2.0.0</th><td><a href="https://fiio-firmware.fiio.net/ECHO/ECHO%20V2.0.0.zip">ECHO V2.0.0.zip ↗</a> · <code>ECHOV200.IMG</code></td><td><code>39,845,892</code> bytes</td><td><code>77825</code></td><td><code>c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57</code></td></tr>
     </tbody>
   </table>
@@ -393,12 +393,12 @@ rkdeveloptool rd</span></code></pre>
 
   <div class="deck command-deck" data-deck="stock-version">
     <div class="deck-tabs" role="tablist" aria-label="FiiO stock firmware version">
-      <button class="deck-tab" type="button" role="tab" aria-selected="true" data-deck-tab="v300">FiiO V3.0.0 (ECHOV300.IMG)</button>
+      <button class="deck-tab" type="button" role="tab" aria-selected="true" data-deck-tab="v310">FiiO V3.1.0 (ECHOV310.IMG)</button>
       <button class="deck-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-deck-tab="v200">FiiO V2.0.0 (ECHOV200.IMG)</button>
     </div>
     <div class="deck-stage">
-      <div class="deck-panel is-active" data-deck-panel="v300">
-        <div class="deck command-deck" data-deck="stock-v300-os" data-deck-sync="os">
+      <div class="deck-panel is-active" data-deck-panel="v310">
+        <div class="deck command-deck" data-deck="stock-v310-os" data-deck-sync="os">
           <div class="deck-tabs" role="tablist" aria-label="Operating system">
             <button class="deck-tab" type="button" role="tab" aria-selected="true" data-deck-tab="macos">macOS</button>
             <button class="deck-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-deck-tab="linux">Linux</button>
@@ -407,142 +407,142 @@ rkdeveloptool rd</span></code></pre>
           <div class="deck-stage">
             <div class="deck-panel is-active" data-deck-panel="macos">
               <div class="command" role="group" aria-labelledby="stock3-macos-check-title">
-                <div class="command-header"><h3 id="stock3-macos-check-title">1. Check <code>ECHOV300.IMG</code> size and fingerprint (macOS)</h3><button class="copy-button" type="button" data-copy="stock3-macos-check" aria-label="Copy macOS V3.0.0 checksum commands"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
-                <pre><code id="stock3-macos-check"><span class="cmd">[ &quot;$(wc -c &lt; ECHOV300.IMG)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 ECHOV300.IMG | shasum -a 256 -c -</span></code></pre>
+                <div class="command-header"><h3 id="stock3-macos-check-title">1. Check <code>ECHOV310.IMG</code> size and fingerprint (macOS)</h3><button class="copy-button" type="button" data-copy="stock3-macos-check" aria-label="Copy macOS V3.1.0 checksum commands"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
+                <pre><code id="stock3-macos-check"><span class="cmd">[ &quot;$(wc -c &lt; ECHOV310.IMG)&quot; -eq 38797316 ] &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 ECHOV310.IMG | shasum -a 256 -c -</span></code></pre>
                 <p class="copy-status" id="stock3-macos-check-status" role="status" aria-live="polite"></p>
               </div>
               <div class="command" role="group" aria-labelledby="stock3-macos-s2-title">
-                <div class="command-header"><h3 id="stock3-macos-s2-title">2. Write and verify Slot 2 (macOS)</h3><button class="copy-button" type="button" data-copy="stock3-macos-s2" aria-label="Copy macOS V3.0.0 slot 2 commands"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
+                <div class="command-header"><h3 id="stock3-macos-s2-title">2. Write and verify Slot 2 (macOS)</h3><button class="copy-button" type="button" data-copy="stock3-macos-s2" aria-label="Copy macOS V3.1.0 slot 2 commands"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
                 <pre><code id="stock3-macos-s2"><span class="cmd">work=$(mktemp -d echo-stock.XXXXXX) &amp;&amp; \
-cp ECHOV300.IMG &quot;$work/stock.img&quot; &amp;&amp; \
+cp ECHOV310.IMG &quot;$work/stock.img&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/stock.img&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
 rkdeveloptool-rknanod wl 81920 &quot;$work/stock.img&quot; &amp;&amp; \
 rkdeveloptool-rknanod rl 81920 75777 &quot;$work/readback2.bin&quot; &amp;&amp; \
 head -c 38797316 &quot;$work/readback2.bin&quot; &gt; &quot;$work/check2.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/check2.bin&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/check2.bin&quot; | shasum -a 256 -c -</span></code></pre>
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/check2.bin&quot; | shasum -a 256 -c -</span></code></pre>
                 <p class="copy-status" id="stock3-macos-s2-status" role="status" aria-live="polite"></p>
               </div>
               <div class="command" role="group" aria-labelledby="stock3-macos-s1-title">
-                <div class="command-header"><h3 id="stock3-macos-s1-title">3. Verify Slot 2, write and verify Slot 1, then restart (macOS)</h3><button class="copy-button" type="button" data-copy="stock3-macos-s1" aria-label="Copy macOS V3.0.0 slot 1 commands"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
+                <div class="command-header"><h3 id="stock3-macos-s1-title">3. Verify Slot 2, write and verify Slot 1, then restart (macOS)</h3><button class="copy-button" type="button" data-copy="stock3-macos-s1" aria-label="Copy macOS V3.1.0 slot 1 commands"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
                 <pre><code id="stock3-macos-s1"><span class="cmd">work=$(mktemp -d echo-stock.XXXXXX) &amp;&amp; \
-cp ECHOV300.IMG &quot;$work/stock.img&quot; &amp;&amp; \
+cp ECHOV310.IMG &quot;$work/stock.img&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/stock.img&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
 rkdeveloptool-rknanod rl 81920 75777 &quot;$work/verify2.bin&quot; &amp;&amp; \
 head -c 38797316 &quot;$work/verify2.bin&quot; &gt; &quot;$work/check2.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/check2.bin&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/check2.bin&quot; | shasum -a 256 -c - &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/check2.bin&quot; | shasum -a 256 -c - &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/stock.img&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/stock.img&quot; | shasum -a 256 -c - &amp;&amp; \
 rkdeveloptool-rknanod wl 0 &quot;$work/stock.img&quot; &amp;&amp; \
 rkdeveloptool-rknanod rl 0 75777 &quot;$work/readback1.bin&quot; &amp;&amp; \
 head -c 38797316 &quot;$work/readback1.bin&quot; &gt; &quot;$work/check1.bin&quot; &amp;&amp; \
 [ &quot;$(wc -c &lt; &quot;$work/check1.bin&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/check1.bin&quot; | shasum -a 256 -c - &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/check1.bin&quot; | shasum -a 256 -c - &amp;&amp; \
 rkdeveloptool-rknanod rd</span></code></pre>
                 <p class="copy-status" id="stock3-macos-s1-status" role="status" aria-live="polite"></p>
               </div>
             </div>
             <div class="deck-panel" data-deck-panel="linux" aria-hidden="true">
               <div class="command" role="group" aria-labelledby="stock3-linux-check-title">
-                <div class="command-header"><h3 id="stock3-linux-check-title">1. Check <code>ECHOV300.IMG</code> size and fingerprint (Linux)</h3><button class="copy-button" type="button" data-copy="stock3-linux-check" aria-label="Copy Linux V3.0.0 checksum commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
-                <pre><code id="stock3-linux-check"><span class="cmd">[ &quot;$(stat -c %s ECHOV300.IMG)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 ECHOV300.IMG | sha256sum -c -</span></code></pre>
+                <div class="command-header"><h3 id="stock3-linux-check-title">1. Check <code>ECHOV310.IMG</code> size and fingerprint (Linux)</h3><button class="copy-button" type="button" data-copy="stock3-linux-check" aria-label="Copy Linux V3.1.0 checksum commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
+                <pre><code id="stock3-linux-check"><span class="cmd">[ &quot;$(stat -c %s ECHOV310.IMG)&quot; -eq 38797316 ] &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 ECHOV310.IMG | sha256sum -c -</span></code></pre>
                 <p class="copy-status" id="stock3-linux-check-status" role="status" aria-live="polite"></p>
               </div>
               <div class="command" role="group" aria-labelledby="stock3-linux-s2-title">
-                <div class="command-header"><h3 id="stock3-linux-s2-title">2. Write and verify Slot 2 (Linux)</h3><button class="copy-button" type="button" data-copy="stock3-linux-s2" aria-label="Copy Linux V3.0.0 slot 2 commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
+                <div class="command-header"><h3 id="stock3-linux-s2-title">2. Write and verify Slot 2 (Linux)</h3><button class="copy-button" type="button" data-copy="stock3-linux-s2" aria-label="Copy Linux V3.1.0 slot 2 commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
                 <pre><code id="stock3-linux-s2"><span class="cmd">work=$(mktemp -d echo-stock.XXXXXX) &amp;&amp; \
-cp ECHOV300.IMG &quot;$work/stock.img&quot; &amp;&amp; \
+cp ECHOV310.IMG &quot;$work/stock.img&quot; &amp;&amp; \
 [ &quot;$(stat -c %s &quot;$work/stock.img&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/stock.img&quot; | sha256sum -c - &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/stock.img&quot; | sha256sum -c - &amp;&amp; \
 rkdeveloptool wl 81920 &quot;$work/stock.img&quot; &amp;&amp; \
 rkdeveloptool rl 81920 75777 &quot;$work/readback2.bin&quot; &amp;&amp; \
 head -c 38797316 &quot;$work/readback2.bin&quot; &gt; &quot;$work/check2.bin&quot; &amp;&amp; \
 [ &quot;$(stat -c %s &quot;$work/check2.bin&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/check2.bin&quot; | sha256sum -c -</span></code></pre>
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/check2.bin&quot; | sha256sum -c -</span></code></pre>
                 <p class="copy-status" id="stock3-linux-s2-status" role="status" aria-live="polite"></p>
               </div>
               <div class="command" role="group" aria-labelledby="stock3-linux-s1-title">
-                <div class="command-header"><h3 id="stock3-linux-s1-title">3. Verify Slot 2, write and verify Slot 1, then restart (Linux)</h3><button class="copy-button" type="button" data-copy="stock3-linux-s1" aria-label="Copy Linux V3.0.0 slot 1 commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
+                <div class="command-header"><h3 id="stock3-linux-s1-title">3. Verify Slot 2, write and verify Slot 1, then restart (Linux)</h3><button class="copy-button" type="button" data-copy="stock3-linux-s1" aria-label="Copy Linux V3.1.0 slot 1 commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
                 <pre><code id="stock3-linux-s1"><span class="cmd">work=$(mktemp -d echo-stock.XXXXXX) &amp;&amp; \
-cp ECHOV300.IMG &quot;$work/stock.img&quot; &amp;&amp; \
+cp ECHOV310.IMG &quot;$work/stock.img&quot; &amp;&amp; \
 [ &quot;$(stat -c %s &quot;$work/stock.img&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/stock.img&quot; | sha256sum -c - &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/stock.img&quot; | sha256sum -c - &amp;&amp; \
 rkdeveloptool rl 81920 75777 &quot;$work/verify2.bin&quot; &amp;&amp; \
 head -c 38797316 &quot;$work/verify2.bin&quot; &gt; &quot;$work/check2.bin&quot; &amp;&amp; \
 [ &quot;$(stat -c %s &quot;$work/check2.bin&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/check2.bin&quot; | sha256sum -c - &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/check2.bin&quot; | sha256sum -c - &amp;&amp; \
 [ &quot;$(stat -c %s &quot;$work/stock.img&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/stock.img&quot; | sha256sum -c - &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/stock.img&quot; | sha256sum -c - &amp;&amp; \
 rkdeveloptool wl 0 &quot;$work/stock.img&quot; &amp;&amp; \
 rkdeveloptool rl 0 75777 &quot;$work/readback1.bin&quot; &amp;&amp; \
 head -c 38797316 &quot;$work/readback1.bin&quot; &gt; &quot;$work/check1.bin&quot; &amp;&amp; \
 [ &quot;$(stat -c %s &quot;$work/check1.bin&quot;)&quot; -eq 38797316 ] &amp;&amp; \
-printf '%s  %s\n' 823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0 &quot;$work/check1.bin&quot; | sha256sum -c - &amp;&amp; \
+printf '%s  %s\n' 331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60 &quot;$work/check1.bin&quot; | sha256sum -c - &amp;&amp; \
 rkdeveloptool rd</span></code></pre>
                 <p class="copy-status" id="stock3-linux-s1-status" role="status" aria-live="polite"></p>
               </div>
             </div>
             <div class="deck-panel" data-deck-panel="windows" aria-hidden="true">
               <div class="command" role="group" aria-labelledby="stock3-win-check-title">
-                <div class="command-header"><h3 id="stock3-win-check-title">1. Check <code>ECHOV300.IMG</code> size and fingerprint (Windows PowerShell)</h3><button class="copy-button" type="button" data-copy="stock3-win-check" aria-label="Copy Windows V3.0.0 checksum commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
+                <div class="command-header"><h3 id="stock3-win-check-title">1. Check <code>ECHOV310.IMG</code> size and fingerprint (Windows PowerShell)</h3><button class="copy-button" type="button" data-copy="stock3-win-check" aria-label="Copy Windows V3.1.0 checksum commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
                 <pre><code id="stock3-win-check"><span class="cmd-ps">&amp; {
   $ErrorActionPreference = 'Stop'
-  if ((Get-Item ECHOV300.IMG).Length -ne 38797316) { throw &quot;ECHOV300.IMG must be exactly 38797316 bytes&quot; }
-  if ((Get-FileHash -Algorithm SHA256 ECHOV300.IMG).Hash.ToLower() -ne '823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0') { throw &quot;ECHOV300.IMG SHA-256 mismatch&quot; }
-  &quot;ECHOV300.IMG verified OK&quot;
+  if ((Get-Item ECHOV310.IMG).Length -ne 38797316) { throw &quot;ECHOV310.IMG must be exactly 38797316 bytes&quot; }
+  if ((Get-FileHash -Algorithm SHA256 ECHOV310.IMG).Hash.ToLower() -ne '331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60') { throw &quot;ECHOV310.IMG SHA-256 mismatch&quot; }
+  &quot;ECHOV310.IMG verified OK&quot;
 }</span></code></pre>
                 <p class="copy-status" id="stock3-win-check-status" role="status" aria-live="polite"></p>
               </div>
               <div class="command" role="group" aria-labelledby="stock3-win-s2-title">
-                <div class="command-header"><h3 id="stock3-win-s2-title">2. Write and verify Slot 2 (Windows PowerShell)</h3><button class="copy-button" type="button" data-copy="stock3-win-s2" aria-label="Copy Windows V3.0.0 slot 2 commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
+                <div class="command-header"><h3 id="stock3-win-s2-title">2. Write and verify Slot 2 (Windows PowerShell)</h3><button class="copy-button" type="button" data-copy="stock3-win-s2" aria-label="Copy Windows V3.1.0 slot 2 commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
                 <pre><code id="stock3-win-s2"><span class="cmd-ps">&amp; {
   $ErrorActionPreference = 'Stop'
   $work = &quot;echo-stock-&quot; + (Get-Date -Format 'yyyyMMdd-HHmmss') + &quot;-&quot; + [guid]::NewGuid().ToString('N').Substring(0,6)
   New-Item -ItemType Directory -Path $work | Out-Null
-  $staged = Join-Path $work &quot;ECHOV300.IMG&quot;
+  $staged = Join-Path $work &quot;ECHOV310.IMG&quot;
   $rb2Path = Join-Path $work &quot;readback2.bin&quot;
-  Copy-Item ECHOV300.IMG $staged
-  if ((Get-Item $staged).Length -ne 38797316) { throw &quot;ECHOV300.IMG must be exactly 38797316 bytes&quot; }
-  if ((Get-FileHash -Algorithm SHA256 $staged).Hash.ToLower() -ne '823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0') { throw &quot;ECHOV300.IMG SHA-256 mismatch&quot; }
+  Copy-Item ECHOV310.IMG $staged
+  if ((Get-Item $staged).Length -ne 38797316) { throw &quot;ECHOV310.IMG must be exactly 38797316 bytes&quot; }
+  if ((Get-FileHash -Algorithm SHA256 $staged).Hash.ToLower() -ne '331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60') { throw &quot;ECHOV310.IMG SHA-256 mismatch&quot; }
   rkdeveloptool.exe wl 81920 $staged; if ($LASTEXITCODE -ne 0) { throw &quot;Slot 2 write failed&quot; }
   rkdeveloptool.exe rl 81920 75777 $rb2Path; if ($LASTEXITCODE -ne 0) { throw &quot;Slot 2 readback failed&quot; }
   $bytes = [IO.File]::ReadAllBytes((Resolve-Path $rb2Path).Path)
   if ($bytes.Length -lt 38797316) { throw &quot;Slot 2 readback too short&quot; }
   $rb2 = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($bytes, 0, 38797316)) -replace '-','').ToLower()
-  if ($rb2 -ne '823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0') { throw &quot;Slot 2 verification mismatch&quot; }
+  if ($rb2 -ne '331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60') { throw &quot;Slot 2 verification mismatch&quot; }
   &quot;Slot 2 verified OK&quot;
 }</span></code></pre>
                 <p class="copy-status" id="stock3-win-s2-status" role="status" aria-live="polite"></p>
               </div>
               <div class="command" role="group" aria-labelledby="stock3-win-s1-title">
-                <div class="command-header"><h3 id="stock3-win-s1-title">3. Verify Slot 2, write and verify Slot 1, then restart (Windows PowerShell)</h3><button class="copy-button" type="button" data-copy="stock3-win-s1" aria-label="Copy Windows V3.0.0 slot 1 commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
+                <div class="command-header"><h3 id="stock3-win-s1-title">3. Verify Slot 2, write and verify Slot 1, then restart (Windows PowerShell)</h3><button class="copy-button" type="button" data-copy="stock3-win-s1" aria-label="Copy Windows V3.1.0 slot 1 commands" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div>
                 <pre><code id="stock3-win-s1"><span class="cmd-ps">&amp; {
   $ErrorActionPreference = 'Stop'
   $work = &quot;echo-stock-&quot; + (Get-Date -Format 'yyyyMMdd-HHmmss') + &quot;-&quot; + [guid]::NewGuid().ToString('N').Substring(0,6)
   New-Item -ItemType Directory -Path $work | Out-Null
-  $staged = Join-Path $work &quot;ECHOV300.IMG&quot;
+  $staged = Join-Path $work &quot;ECHOV310.IMG&quot;
   $v2Path = Join-Path $work &quot;verify2.bin&quot;
   $rb1Path = Join-Path $work &quot;readback1.bin&quot;
-  Copy-Item ECHOV300.IMG $staged
-  if ((Get-Item $staged).Length -ne 38797316) { throw &quot;ECHOV300.IMG must be exactly 38797316 bytes&quot; }
-  if ((Get-FileHash -Algorithm SHA256 $staged).Hash.ToLower() -ne '823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0') { throw &quot;ECHOV300.IMG SHA-256 mismatch&quot; }
+  Copy-Item ECHOV310.IMG $staged
+  if ((Get-Item $staged).Length -ne 38797316) { throw &quot;ECHOV310.IMG must be exactly 38797316 bytes&quot; }
+  if ((Get-FileHash -Algorithm SHA256 $staged).Hash.ToLower() -ne '331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60') { throw &quot;ECHOV310.IMG SHA-256 mismatch&quot; }
   rkdeveloptool.exe rl 81920 75777 $v2Path; if ($LASTEXITCODE -ne 0) { throw &quot;Slot 2 verification readback failed&quot; }
   $v2Bytes = [IO.File]::ReadAllBytes((Resolve-Path $v2Path).Path)
   if ($v2Bytes.Length -lt 38797316) { throw &quot;Slot 2 verification readback too short&quot; }
   $v2 = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($v2Bytes, 0, 38797316)) -replace '-','').ToLower()
-  if ($v2 -ne '823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0') { throw &quot;Slot 2 is not verified; refusing to overwrite Slot 1&quot; }
-  if ((Get-Item $staged).Length -ne 38797316 -or (Get-FileHash -Algorithm SHA256 $staged).Hash.ToLower() -ne '823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0') { throw &quot;Staged ECHOV300.IMG changed before Slot 1 write&quot; }
+  if ($v2 -ne '331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60') { throw &quot;Slot 2 is not verified; refusing to overwrite Slot 1&quot; }
+  if ((Get-Item $staged).Length -ne 38797316 -or (Get-FileHash -Algorithm SHA256 $staged).Hash.ToLower() -ne '331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60') { throw &quot;Staged ECHOV310.IMG changed before Slot 1 write&quot; }
   rkdeveloptool.exe wl 0 $staged; if ($LASTEXITCODE -ne 0) { throw &quot;Slot 1 write failed&quot; }
   rkdeveloptool.exe rl 0 75777 $rb1Path; if ($LASTEXITCODE -ne 0) { throw &quot;Slot 1 readback failed&quot; }
   $bytes = [IO.File]::ReadAllBytes((Resolve-Path $rb1Path).Path)
   if ($bytes.Length -lt 38797316) { throw &quot;Slot 1 readback too short&quot; }
   $rb1 = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($bytes, 0, 38797316)) -replace '-','').ToLower()
-  if ($rb1 -ne '823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0') { throw &quot;Slot 1 verification mismatch&quot; }
+  if ($rb1 -ne '331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60') { throw &quot;Slot 1 verification mismatch&quot; }
   rkdeveloptool.exe rd; if ($LASTEXITCODE -ne 0) { throw &quot;Restart failed&quot; }
 }</span></code></pre>
                 <p class="copy-status" id="stock3-win-s1-status" role="status" aria-live="polite"></p>
@@ -736,7 +736,7 @@ rkdeveloptool rd</span></code></pre>
   <h2 id="echo-mini-512-title">Recover an ECHO MINI (512 MB)</h2>
   <p class="intro">FiiO’s download includes two images. Choose the <strong>MINIV</strong> file for the 512 MB model. Never rename an image or use the 8 GB <code>HIFIEC</code> file.</p>
   <ul class="detail-list">
-    <li id="echo-mini-512-stock-return"><strong>Return to stock firmware.</strong> In Connect to computer mode, remove <code>GNRM512.IMG</code> and any older update images from <code>GNR MINI512</code>. Copy just one file to the top of that drive. Use <code>MINIV500.IMG</code> for V5.0.0 or <code>MINIV400.IMG</code> for V4.0.0. Eject both drives.</li>
+    <li id="echo-mini-512-stock-return"><strong>Return to stock firmware.</strong> In Connect to computer mode, remove <code>GNRM512.IMG</code> and any older update images from <code>GNR MINI512</code>. Copy just one file to the top of that drive. Use <code>MINIV510.IMG</code> for V5.1.0, <code>MINIV500.IMG</code> for V5.0.0, or <code>MINIV400.IMG</code> for V4.0.0. Eject both drives.</li>
     <li><strong>Won’t start?</strong> Contact FiiO support and say you have the 512 MB model.</li>
   </ul>
   <div class="route-links">

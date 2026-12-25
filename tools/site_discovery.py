@@ -76,12 +76,12 @@ COMPARISONS = {
     "vs-fiio-echo.html": Comparison(
         "echo", "FiiO stock", "stock", "cover-flow", "Flip through album art in Cover Flow.",
         "Find a record by its cover. Play it, slip a few songs into Up Next, then save your running order as a tape.",
-        "FiiO 3.0.0 has filename sorting, M3U playlists, and a five-band EQ. If you rely on high-rate DSD files, check the codec table first. FiiO lists playback up to DSD256.",
+        "FiiO 3.1.0 has filename sorting, M3U playlists, and a five-band EQ. If you rely on high-rate DSD files, check the codec table first. FiiO lists playback up to DSD256.",
         "https://forum.fiio.com/note/showNoteContent.do?id=202602051101498161611"),
     "vs-fiio-mini.html": Comparison(
         "echo-mini", "FiiO stock", "mini", "now-playing-cassette", "Follow the reels as the tape plays.",
         "Pick a C60 or C90, fill both sides, and flip your tape at the break. Fine-tune your headphones with parametric EQ.",
-        f"FiiO 5.0.0 includes file sorting and USB DAC charging controls. On both MINI editions, {BRAND} plays DSD64 as 88.2 kHz PCM.",
+        f"FiiO 5.1.0 includes file sorting and USB DAC charging controls. On both MINI editions, {BRAND} plays DSD64 as 88.2 kHz PCM.",
         "https://forum.fiio.com/phoneNote/showNoteContent.do?id=202501210934383987154&tid=17"),
     "vs-fosi-neo.html": Comparison(
         "fosi-neo", "Fosi stock", "fosi", "now-playing-spectrum", "Turn the wheel in the interactive tour.",

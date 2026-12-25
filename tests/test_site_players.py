@@ -363,10 +363,10 @@ class FosiDapNeoSiteTests(unittest.TestCase):
         small = recovery.split('id="echo-mini-512"', 1)[1].split("</section>", 1)[0]
         large = recovery.split('id="echo-mini-8gb"', 1)[1].split("</section>", 1)[0]
         restore = small.split('id="echo-mini-512-stock-return"', 1)[1].split("</li>", 1)[0]
-        for name in ("MINIV500.IMG", "MINIV400.IMG"):
+        for name in ("MINIV510.IMG", "MINIV500.IMG", "MINIV400.IMG"):
             self.assertIn(name, restore)
             self.assertNotIn(name, large)
-        self.assertNotIn("HIFIEC50.IMG", restore)
+        self.assertNotIn("HIFIEC5", restore)
         self.assertNotIn("can’t restore V5.0.0 directly", small)
         self.assertIn("Rockusb recovery guide", large)
         self.assertIn("can erase internal storage", large)
@@ -435,7 +435,7 @@ class FosiDapNeoSiteTests(unittest.TestCase):
                     '    *)\n'
                     '      if [ -f "flash_${slot}.bin" ]; then cp "flash_${slot}.bin" "$out"\n'
                     '      elif [ -f slot.bin ]; then cp slot.bin "$out"\n'
-                    '      elif [ -f ECHOV300.IMG ]; then cp ECHOV300.IMG "$out"; printf "PAD" >> "$out"\n'
+                    '      elif [ -f ECHOV310.IMG ]; then cp ECHOV310.IMG "$out"; printf "PAD" >> "$out"\n'
                     '      elif [ -f ECHOV200.IMG ]; then cp ECHOV200.IMG "$out"; printf "PAD" >> "$out"\n'
                     '      fi\n'
                     '      exit 0 ;;\n'
@@ -532,13 +532,13 @@ class FosiDapNeoSiteTests(unittest.TestCase):
             self.assertNotIn("rm -f backup-a.bin", script_text)
             self.assertIn("83886080", script_text)
 
-        # FiiO V3.0.0 & V2.0.0 macOS & Linux Slot 2 / Slot 1 blocks must refuse bad/oversized images BEFORE wl,
+        # FiiO V3.1.0 & V2.0.0 macOS & Linux Slot 2 / Slot 1 blocks must refuse bad/oversized images BEFORE wl,
         # stage into per-run dirs, verify against pinned digests (not mutable CWD), and Slot 1 must verify Slot 2 first.
         for block_id, tool_name, img, expected_size, expected_hash in (
-            ("stock3-macos-s2", "rkdeveloptool-rknanod", "ECHOV300.IMG", "38797316", "823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0"),
-            ("stock3-macos-s1", "rkdeveloptool-rknanod", "ECHOV300.IMG", "38797316", "823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0"),
-            ("stock3-linux-s2", "rkdeveloptool", "ECHOV300.IMG", "38797316", "823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0"),
-            ("stock3-linux-s1", "rkdeveloptool", "ECHOV300.IMG", "38797316", "823d03d566c881ecc0b6ee68cd595763020300726738a63463ab342f72919cb0"),
+            ("stock3-macos-s2", "rkdeveloptool-rknanod", "ECHOV310.IMG", "38797316", "331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60"),
+            ("stock3-macos-s1", "rkdeveloptool-rknanod", "ECHOV310.IMG", "38797316", "331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60"),
+            ("stock3-linux-s2", "rkdeveloptool", "ECHOV310.IMG", "38797316", "331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60"),
+            ("stock3-linux-s1", "rkdeveloptool", "ECHOV310.IMG", "38797316", "331434d6c14d8046b81d06581097cf25f6e56419e6ee4bd9ac1a2837d323ec60"),
             ("stock2-macos-s2", "rkdeveloptool-rknanod", "ECHOV200.IMG", "39845892", "c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57"),
             ("stock2-macos-s1", "rkdeveloptool-rknanod", "ECHOV200.IMG", "39845892", "c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57"),
             ("stock2-linux-s2", "rkdeveloptool", "ECHOV200.IMG", "39845892", "c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57"),

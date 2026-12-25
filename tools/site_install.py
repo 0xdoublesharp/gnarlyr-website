@@ -49,8 +49,9 @@ FACTS = {
         "return_to_stock": [
             ("Copy one file.", f'Download <a href="{FIIO_MINI_FIRMWARE}">FiiO’s ECHO MINI firmware ↗</a>. In '
                                "Connect to computer mode, remove {file} and any older update images from "
-                               "{drive}. Copy just one file to the top of that drive: <code>MINIV500.IMG</code> "
-                               "for V5.0.0 or <code>MINIV400.IMG</code> for V4.0.0."),
+                               "{drive}. Copy just one file to the top of that drive: <code>MINIV510.IMG</code> "
+                               "for V5.1.0, <code>MINIV500.IMG</code> for V5.0.0, or <code>MINIV400.IMG</code> "
+                               "for V4.0.0."),
             ("Eject.", "Eject both drives."),
         ],
         "wont_start": "Contact FiiO support and say you have the 512 MB model. {recovery}",
