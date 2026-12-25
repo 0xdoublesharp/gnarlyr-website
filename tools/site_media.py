@@ -1,4 +1,5 @@
 """Build publication media from this checkout. Never publish stale captured pixels."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
@@ -18,16 +19,21 @@ def capture(players):
         raise ValueError("Mount Scratch before building the player screens")
     parent = shots.SCRATCH / "tmp"
     parent.mkdir(exist_ok=True, parents=True)
+    folders = {player["id"]: "assets/screens" + ("" if player["id"] == "echo" else "/" + player["id"])
+               for player in players}
     files = {}
     with tempfile.TemporaryDirectory(dir=parent, prefix="site-media-") as workspace:
-        for player in players:
-            model = player["id"]
-            folder = "assets/screens" + ("" if model == "echo" else "/" + model)
-            output = Path(workspace) / folder
-            print(f"Rendering {player['name']}…", file=sys.stderr)
+        def render(player):
+            print(f"Rendering {player['name']}…", file=sys.stderr, flush=True)
             subprocess.run([sys.executable, "-B", str(shots.ROOT / "tools/site_screenshots.py"),
-                            "--player", model, "--output", output], check=True, stdout=subprocess.DEVNULL)
-            for path in output.iterdir():
+                            "--player", player["id"], "--output", Path(workspace) / folders[player["id"]]],
+                           check=True, stdout=subprocess.DEVNULL)
+
+        # Each player has its own simulator, work folder and output, so one can render while another builds.
+        with ThreadPoolExecutor(len(players)) as workers:
+            list(workers.map(render, players))
+        for folder in folders.values():
+            for path in (Path(workspace) / folder).iterdir():
                 if path.is_file():
                     files[f"{folder}/{path.name}"] = path.read_bytes()
     return files

@@ -3,6 +3,7 @@ import re
 import struct
 import subprocess
 import sys
+import threading
 import unittest
 from unittest import mock
 
@@ -14,6 +15,35 @@ import publish_site as site
 import site_guide
 import site_media as media
 import site_screenshots as shots
+
+
+class CaptureTests(unittest.TestCase):
+    players = [{"id": "echo", "name": "ECHO"}, {"id": "echo-mini", "name": "MINI"}, {"id": "fosi-neo", "name": "Neo"}]
+
+    def test_players_render_at_the_same_time_into_their_own_folders(self):
+        together = threading.Barrier(len(self.players), timeout=30)
+
+        def render(command, **options):
+            together.wait()
+            output = Path(command[command.index("--output") + 1])
+            output.mkdir(parents=True, exist_ok=True)
+            (output / "home.png").write_text(command[command.index("--player") + 1])
+
+        with mock.patch.object(media.subprocess, "run", side_effect=render), mock.patch("builtins.print"):
+            files = media.capture(self.players)
+        self.assertEqual(files, {"assets/screens/home.png": b"echo", "assets/screens/echo-mini/home.png": b"echo-mini",
+                                 "assets/screens/fosi-neo/home.png": b"fosi-neo"})
+
+    def test_a_player_that_cannot_render_stops_the_build(self):
+        def render(command, **options):
+            output = Path(command[command.index("--output") + 1])
+            output.mkdir(parents=True, exist_ok=True)
+            if "echo-mini" in command:
+                raise subprocess.CalledProcessError(1, command)
+
+        with mock.patch.object(media.subprocess, "run", side_effect=render), mock.patch("builtins.print"), \
+                self.assertRaises(subprocess.CalledProcessError):
+            media.capture(self.players)
 
 
 class PublicationMediaTests(unittest.TestCase):
