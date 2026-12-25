@@ -72,10 +72,13 @@ def hidden(node):
     return False
 
 
-def annotate(source, prefix):
-    """Assign stable IDs once; subsequent edits keep the IDs in the source HTML."""
+def annotate(source, prefix, shared=""):
+    """Assign stable IDs once; subsequent edits keep the IDs in the source HTML.
+
+    New IDs start after the ones in `shared`, the header and footer that a page source leaves out.
+    """
     doc, edits, selected = Document(source), [], set()
-    existing = re.findall(r"\b" + re.escape(prefix) + r"\.([ma])([0-9]+)", source)
+    existing = re.findall(r"\b" + re.escape(prefix) + r"\.([ma])([0-9]+)", source + shared)
     counters = {kind: max([int(n) for k, n in existing if k == kind], default=0) for kind in "ma"}
     for node in doc.nodes:
         if hidden(node):
@@ -331,7 +334,8 @@ def main():
             path = SITE / args.page
             import publish_site
             if args.command == "annotate":
-                path.write_text(annotate(path.read_text(), "home" if args.page == "index.html" else path.stem))
+                path.write_text(annotate(path.read_text(), "home" if args.page == "index.html" else path.stem,
+                                         (SITE / "partials.html").read_text()))
                 print(json.dumps({"page": args.page, "messages": len(catalogue(publish_site.source_page(args.page)))}))
             else:
                 print(json.dumps(catalogue(publish_site.source_page(args.page)), ensure_ascii=False, indent=2))

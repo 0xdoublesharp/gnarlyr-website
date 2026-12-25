@@ -33,9 +33,15 @@ FEATURES = (
     feature("mixtapes", "Two-sided mixtapes", "Fill Side A and Side B of a C60 or C90, then flip the tape.",
             "docs.html#tapes", "mixtapes"),
     feature("mixcd", "MixCDs", "Burn a 74- or 80-minute CD-R mix with gapless playback or two-second pauses.",
-            "docs.html#tapes", "tape-length", since="1.1"),
+            "docs.html#tapes", "now-playing-disc", since="1.1"),
+    feature("books", "Books", "Read .txt books while your music plays, and keep your place in the last 48.",
+            "docs.html#books", "book-page", since="1.1"),
     feature("parametric-eq", "Ten-filter parametric EQ", "Import AutoEQ curves and save a sound for each pair of headphones.",
             "docs.html#parametric-eq", "parametric-eq"),
+    feature("eq-compare", "A/B compare", "Switch between your old and new EQ curve while the music plays.",
+            "docs.html#parametric-eq", since="1.1"),
+    feature("live-eq", "Live EQ from your computer", "Edit the EQ in Companion during USB audio and hear each change.",
+            "docs.html#usb", since="1.1"),
     feature("stereo-width", "Stereo width", "Widen the stereo image in three steps, or keep the original.",
             "docs.html#sound", "settings-audio", since="1.1", needs=("setting:STR_STEREO_WIDTH",)),
     feature("animated-themes", "Animated themes", "Themes can play their own start and stop animation.",
@@ -68,6 +74,9 @@ FEATURES = (
 # tracks' pinned tags.
 EVIDENCE = {
     "mixcd": ("firmware/src/app/mixtape_screen.c", "STR_DISC_CD74"),
+    "books": ("firmware/src/app/screens/books_screen.c", "books_ui_init"),
+    "eq-compare": ("firmware/assets/lang/en.txt", "STR_HINT_COMPARE"),
+    "live-eq": ("firmware/src/app/screens/usb_dac_looks.c", "STR_USB_DAC_LIVE"),
     "stereo-width": ("firmware/src/app/settings_screens.c", "STR_STEREO_WIDTH"),
     "animated-themes": ("firmware/src/app/theme_pack.c", "THEME_POWER_FRAMES"),
     "audio-scope": ("firmware/src/app/screens/scope_now_playing.c", "scope_now_playing_draw"),
@@ -194,6 +203,59 @@ def tiles(catalog, player, files, *, heading, link_prefix="", heading_level="h2"
     return (f'<div class="section-head"><div><{heading_level}{head}>{escape(heading)}</{heading_level}></div></div>'
             f'<div class="showcase-grid feature-tiles">{"".join(cards)}</div>'
             + (f'<ul class="detail-list feature-extras">{"".join(extras)}</ul>' if extras else ""))
+
+
+def _differences(catalog, player):
+    """What sets a player's hardware apart, as (label, text) rows in the same order for every player."""
+    flags = catalog.flags[player["defaultTarget"]]
+    on = lambda name: flags.get(name, "0") not in ("0", "")
+    storage = " or ".join(catalog.config["targets"][target]["storage"] for target in player["targets"])
+    return (
+        ("Screen", f'{player["hardware"]["panel"]} · {player["screen"]["label"]}'),
+        ("Controls", player["controls"]),
+        ("Headphone outputs", player["hardware"]["jacks"]),
+        ("Internal storage", storage),
+        ("Tape view", "Reel-to-reel" if on("OPEN_REEL") else "Cassette"),
+        ("DSD64 files", "Sent to the DAC as DoP" if on("AUDIO_HAS_DOP") else "Played as 88.2 kHz PCM"),
+    )
+
+
+def player_table(catalog):
+    """The features of every player side by side: first where they differ, then what all of them have."""
+    players = catalog.config["players"]
+    head = "".join(
+        f'<th scope="col" data-player-col="{escape(player["id"])}"><a href="{escape(player["routes"]["hub"], quote=True)}">'
+        f'{escape(player["shortName"])}</a><span class="release-badges" data-player-release-badges="'
+        f'{escape(player["defaultTarget"])}"></span></th>' for player in players)
+
+    def row(label, cells):
+        return f'<tr><th scope="row">{label}</th>' + "".join(
+            f'<td data-player-col="{escape(player["id"])}" data-label="{escape(player["shortName"])}">{cell}</td>'
+            for player, cell in zip(players, cells)) + "</tr>"
+
+    def has(item, player):
+        tracks = catalog.tracks(item, player)
+        if not tracks:
+            return '<span class="feature-no">No</span>'
+        # A player with an older track gets the feature only once it runs the newer one.
+        later = _track_key(min(tracks, key=_track_key)) > _track_key(min(player["tracks"], key=_track_key))
+        return '<span class="feature-yes">Yes</span>' + (badge(item) if later else "")
+
+    def feature_row(item):
+        name = f'<a href="{escape(item["link"], quote=True)}">{escape(item["title"])}</a>'
+        return row(name, [has(item, player) for player in players])
+
+    shared = [item for item in FEATURES if all(catalog.tracks(item, player) for player in players)]
+    # The DSD64 row above already says how each player plays it.
+    own = [item for item in FEATURES if item not in shared and item["id"] != "dop64" and catalog.players_with(item["needs"])]
+    facts = [_differences(catalog, player) for player in players]
+    group = lambda title: f'<tr><th scope="rowgroup" colspan="{len(players) + 1}">{escape(title)}</th></tr>'
+    return (f'<table class="hardware-comparison player-features" aria-labelledby="features-title">'
+            f'<thead><tr><th scope="col">Feature</th>{head}</tr></thead>'
+            f'<tbody>{group("Different on each player")}'
+            + "".join(row(escape(rows[0][0]), [escape(value) for _, value in rows]) for rows in zip(*facts))
+            + "".join(map(feature_row, own))
+            + f'</tbody><tbody>{group("On every player")}' + "".join(map(feature_row, shared)) + "</tbody></table>")
 
 
 def compare_page(player):

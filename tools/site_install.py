@@ -6,8 +6,10 @@ names, drive names and routes come from players-config.js and firmware/identity.
 the steps each player's own docs give (firmware/docs/device-install.md, device-recovery.md and the
 recovery page); nothing here borrows ECHO's steps.
 
-The build fills release state later (publish_site.bind_release_labels), so the alpha preview can
-show the same guides as released.
+Until a target has a release, its guide shows only "Coming soon", what the version brings and the
+buy box. The steps are in the page but hidden: site.js shows them when GitHub publishes a release,
+and the build fills release state (publish_site.bind_release_labels), so the alpha preview shows
+the same guides as released.
 
 Step ids are "<target>-<ECHO step id>" (#echo-mini-512-update for ECHO's #update): site.js and the
 player routes send a generic step link to the visitor's own step by that rule.
@@ -18,7 +20,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
-from site_source import FIRMWARE, IDENTITY, parse_players_config, stock_install_state
+from site_source import FIRMWARE, IDENTITY, has_release, parse_players_config, stock_install_state
 import site_features
 
 BRAND = site_features.BRAND
@@ -269,24 +271,26 @@ def guide(config, target_id, offered):
         "Settings → About, what you did, and what happened.",
     ]
     routes = player["routes"]
+    # Everything that needs an image to install waits for the target's first release.
+    steps = f'data-release-cta="{key}" data-release-when="available"' + ("" if has_release(config, target_id) else " hidden")
     grid = "download-grid firmware-download-tracks" + (" download-grid--single" if len(player["tracks"]) == 1 else "")
     nav = (("get", f"Firmware for {short}"), ("first-install", f"Install from {vendor} firmware"),
            ("setup", "Add your music"), ("update", f"Update {BRAND}"),
            ("return-to-stock", f"Return to {vendor} firmware"), ("recovery", "Troubleshooting"))
-    nav_items = "".join(f'<li><a href="#{key}-{step}">{label}</a></li>' for step, label in nav)
+    nav_items = "".join(f'<li{"" if step == "get" else " " + steps}><a href="#{key}-{step}">{label}</a></li>' for step, label in nav)
     return f'''<section class="doc-layout wrap model-guide" id="{key}" aria-labelledby="{key}-title" tabindex="-1">
 <nav class="contents" aria-label="{short} installation steps"><p class="eyebrow">On this page</p><ol>{nav_items}<li><a href="#customize">Themes and language packs</a></li><li><a href="#choose-player">Choose another player ↑</a></li></ol></nav>
 <div>
 <section class="doc-section" id="{key}-get" aria-labelledby="{key}-title">
   <h2 id="{key}-title">Firmware for {short}</h2>
-  {companion_card(config, target_id, player, facts, offered)}
+  <div {steps}>{companion_card(config, target_id, player, facts, offered)}
   <h3 class="manual-install-title">Or copy the file over USB</h3>
-  <p class="intro">{facts["intro"]}</p>
+  <p class="intro">{facts["intro"]}</p></div>
   <div class="{grid}">
     <article class="download-card release-card" id="{key}-manual-download" data-player-release-box="{key}" data-release-mode="card"></article>
     <article class="download-card release-preview-card" data-player-preview-box="{key}" hidden></article>
   </div>
-  <dl class="setting-reference">
+  <dl class="setting-reference" {steps}>
     {first_row}
     <div><dt>Update file</dt><dd>{values["file"]} on the {values["drive"]} drive, in Connect to computer mode</dd></div>
     <div><dt>Internal drive</dt><dd>{values["stock_drive"]} on {vendor} firmware, {values["drive"]} under {BRAND}</dd></div>
@@ -294,18 +298,18 @@ def guide(config, target_id, offered):
   </dl>
   {buy_box(config, target_id, player)}
 </section>
-<section class="doc-section" id="{key}-first-install" aria-labelledby="{key}-first-install-title"><h2 id="{key}-first-install-title">Install from {vendor} firmware</h2>{first_install}</section>
-<section class="doc-section" id="{key}-setup" aria-labelledby="{key}-setup-title"><h2 id="{key}-setup-title">Add your music</h2><ol class="sequence">
+<section class="doc-section" id="{key}-first-install" {steps} aria-labelledby="{key}-first-install-title"><h2 id="{key}-first-install-title">Install from {vendor} firmware</h2>{first_install}</section>
+<section class="doc-section" id="{key}-setup" {steps} aria-labelledby="{key}-setup-title"><h2 id="{key}-setup-title">Add your music</h2><ol class="sequence">
 <li><strong>Connect and copy.</strong> Choose Connect to computer (or Home → USB mode → Connect to computer) and copy music to internal storage, a FAT32 or exFAT microSD card, or both, in any folder layout.</li>
 <li><strong>Eject and listen.</strong> Eject every drive, let the library scan finish, then choose Charge &amp; play and open Music. Use Settings → Library → Eject card before removing a card.</li>
 </ol><p>Set Theme, Text size, and Buttons in Settings. <a href="{_attr(routes["docs"])}">Explore the screens and controls →</a></p></section>
-<section class="doc-section" id="{key}-update" aria-labelledby="{key}-update-title"><h2 id="{key}-update-title">Update {BRAND}</h2><p class="intro">For {article(target["shortName"])} already running {BRAND}.</p><ol class="sequence">
+<section class="doc-section" id="{key}-update" {steps} aria-labelledby="{key}-update-title"><h2 id="{key}-update-title">Update {BRAND}</h2><p class="intro">For {article(target["shortName"])} already running {BRAND}.</p><ol class="sequence">
 <li><strong data-release-update-step-title="{key}">Copy.</strong> In Connect to computer mode, copy {values["file"]} to the top level of the {values["drive"]} internal drive as the only update image.<span data-release-update-checksum="{key}" data-checksum-mode="sentence" hidden></span></li>
 <li><strong>Eject and restart.</strong> Eject every drive and keep USB connected until installation finishes. Then unplug, restart, and check Settings → About.</li>
 <li><strong>Confirm the update.</strong> Reconnect in Connect to computer mode, copy a small file, and eject cleanly. This ends the update’s trial.</li>
 </ol><details data-release-verify-block="{key}" hidden><summary>Check the copied file on macOS</summary><div class="answer"><div class="command" role="group" aria-labelledby="{key}-verify-command-title"><div class="command-header"><h3 id="{key}-verify-command-title">Check the image’s SHA-256</h3><button class="copy-button" type="button" data-copy="{key}-verify-command" aria-label="Copy verification command"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div><pre><code id="{key}-verify-command" data-release-verify-command="{key}" data-verify-volume="{_attr(target["volumeLabel"])}"><span class="cmd">shasum -a 256 &quot;/<wbr>Volumes/<wbr>{escape(target["volumeLabel"])}/<wbr>{escape(target["primaryAsset"])}&quot;</span></code></pre><p class="copy-status" id="{key}-verify-command-status" role="status" aria-live="polite"></p></div><p>Compare the result with <code data-release-update-checksum-file="{key}"></code>. Copy with <code>cp -X</code> and remove any <code data-release-update-asset="{key}" data-asset-prefix="._">._{escape(target["primaryAsset"])}</code> beside the image.</p></div></details></section>
-<section class="doc-section" id="{key}-return-to-stock" aria-labelledby="{key}-return-to-stock-title"><h2 id="{key}-return-to-stock-title">Return to {vendor} firmware</h2>{stock_return}</section>
-<section class="doc-section" id="{key}-recovery" aria-labelledby="{key}-recovery-title"><h2 id="{key}-recovery-title">Troubleshooting</h2><ul class="detail-list">{"".join(f"<li>{item}</li>" for item in troubles)}</ul><p><a href="{_attr(routes["docs"])}">Player guide</a> · <a href="{_attr(routes["hardware"])}">{short} hardware</a> · <a href="build.html">Developer tools</a></p></section>
+<section class="doc-section" id="{key}-return-to-stock" {steps} aria-labelledby="{key}-return-to-stock-title"><h2 id="{key}-return-to-stock-title">Return to {vendor} firmware</h2>{stock_return}</section>
+<section class="doc-section" id="{key}-recovery" {steps} aria-labelledby="{key}-recovery-title"><h2 id="{key}-recovery-title">Troubleshooting</h2><ul class="detail-list">{"".join(f"<li>{item}</li>" for item in troubles)}</ul><p><a href="{_attr(routes["docs"])}">Player guide</a> · <a href="{_attr(routes["hardware"])}">{short} hardware</a> · <a href="build.html">Developer tools</a></p></section>
 </div>
 </section>'''
 

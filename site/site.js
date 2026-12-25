@@ -889,6 +889,14 @@
       return text;
     }
 
+    // Until a track has a release, its cards link to what it brings (publish_site.py _news_link).
+    function newsLink(upcoming) {
+      const version = upcoming?.targetVersion;
+      if (!version) return createEl('a', { class: 'text-link', href: resolveSiteHref('build.html') }, 'Build guide →');
+      const href = resolveSiteHref(`changelog.html#firmware-${version.replaceAll('.', '-')}`);
+      return createEl('a', { class: 'text-link', href }, `What’s new in ${version.split('.').slice(0, 2).join('.')} →`);
+    }
+
     function renderPreviewBox(box, targetConfig, info) {
       if (!box || typeof document.createElement !== 'function') return;
       const updatePreview = info?.update?.preview || null;
@@ -907,7 +915,7 @@
           box.append(
             head,
             createEl('p', {}, upcoming.summary),
-            createEl('a', { class: 'text-link', href: resolveSiteHref('build.html') }, 'Build guide →'),
+            newsLink(upcoming),
           );
         }
         return;
@@ -1308,7 +1316,7 @@
         // publish_site.py _release_card writes the same card before GitHub answers.
         meta.append(
           createEl('a', { class: 'text-link', href: releasesBaseUrl() }, upcoming ? `${upcoming.label} · Watch releases ↗` : 'Watch releases ↗'),
-          createEl('a', { class: 'text-link', href: resolveSiteHref('build.html') }, 'Build guide →'),
+          newsLink(upcoming),
         );
         box.append(head, copy, meta);
       }
@@ -2158,7 +2166,7 @@
       });
     }
 
-    // "Coming soon · Watch releases" and the build guide until a release publishes, then the install link.
+    // "Coming soon · Watch releases" and what the release brings until it publishes, then the install link.
     function syncReleaseCtas() {
       if (!resolvedReleases) return;
       for (const el of releaseCtas) {

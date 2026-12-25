@@ -815,6 +815,15 @@ def _track_label(config, track_id, short=False):
     return (track.get("upcoming") or {}).get("label") or ("Stable" if track["channel"] == "stable" else "Source build")
 
 
+def _news_link(upcoming, prefix=""):
+    """Until a track has a release, its cards link to what it brings, as site.js newsLink does."""
+    if not upcoming:
+        return f'<a class="text-link" href="{prefix}build.html">Build guide →</a>'
+    version = upcoming["targetVersion"]
+    return (f'<a class="text-link" href="{prefix}changelog.html#firmware-{html_escape(version.replace(".", "-"), quote=True)}">'
+            f'What’s new in {html_escape(".".join(version.split(".")[:2]))} →</a>')
+
+
 def _preview_card(config, target_id):
     """Static content for an install page preview box, as site.js renders it from the manifest."""
     target = config["targets"][target_id]
@@ -833,13 +842,13 @@ def _preview_card(config, target_id):
     if info["primary"] and info["upcoming"]:
         return (f'<div class="release-card-head"><span class="release-badge release-badge--upcoming">'
                 f'{html_escape(info["upcoming"]["label"])}</span><h3>{html_escape(target["shortName"])} preview</h3></div>'
-                f'<p>{html_escape(info["upcoming"]["summary"])}</p><a class="text-link" href="/build.html">Build guide →</a>')
+                f'<p>{html_escape(info["upcoming"]["summary"])}</p>{_news_link(info["upcoming"], "/")}')
     return None
 
 
 def _release_card(config, target_id):
     """A generated guide's firmware card (data-release-mode="card"), as site.js renderReleaseBox draws it:
-    "Coming soon · Watch releases" and the build guide until the track has a release, then its downloads.
+    "Coming soon · Watch releases" and what's new until the track has a release, then its downloads.
     A local preview build pins releases GitHub does not have, so their downloads stay disabled."""
     target = config["targets"][target_id]
     info = manifest_releases(config, target_id)
@@ -854,7 +863,7 @@ def _release_card(config, target_id):
                 f'{html_escape(info["fallback"])}</span><h3>{short} firmware releases</h3></div>'
                 f'<p>{html_escape(summary)}</p><div class="download-meta">'
                 f'<a class="text-link" href="{html_escape(base, quote=True)}">{watch}</a>'
-                f'<a class="text-link" href="build.html">Build guide →</a></div>')
+                f'{_news_link(upcoming)}</div>')
     tag = primary["tag"]
     preview_only = primary.get("previewOnly")
 
@@ -941,7 +950,7 @@ def bind_release_ctas(source, config):
 
     An element with data-release-cta="<target, player or *>" (and data-release-cta-track to name a
     track) and data-release-when="available" shows once that release exists; "upcoming" shows until
-    then, as "Coming soon · Watch releases" and the build guide. site.js swaps them when GitHub
+    then, as "Coming soon · Watch releases" and what the release brings. site.js swaps them when GitHub
     publishes a release the manifest does not pin yet.
     """
     def show(match):
@@ -1127,7 +1136,7 @@ def bind_release_labels(files):
             release = _track_release(config, track_id)
             tag = html_escape(release["tag"]) + " " if release else ""
             head = f'<span class="release-badge release-badge--{channel}"{badge[0]}>{tag}{badge[1]}</span>'
-            # The row's translated "Watch releases" and "Build guide" links show until the track has a release.
+            # The row's translated "Watch releases" and "What’s new" links show until the track has a release.
             ctas = re.findall(r'<a\b[^>]*\sdata-track-cta="[^"]*"[^>]*>.*?</a>', match[3], re.S)
             if not ctas and not has_release(config, "*", track_id):
                 raise ValueError(f"{name}: the {track_id} track row needs data-track-cta links until it has a release")
@@ -1149,6 +1158,7 @@ def bind_release_labels(files):
             files[name] = source.encode()
 
 
+PLAYER_TABLE = "<!-- player-table -->"
 FEATURE_MARKERS = ("<!-- player-adds -->", "<!-- player-buy-box -->")
 
 
@@ -1164,7 +1174,12 @@ def player_adds(config, catalog, player, files, section_id=None, **options):
 
 def add_feature_blocks(files):
     """firmware.html: each player's features and buy box, and the players named in its prose,
-    from the board flags, the guide's player lists and players-config.js."""
+    from the board flags, the guide's player lists and players-config.js. players.html: the same
+    features side by side."""
+    if PLAYER_TABLE in files.get("players.html", b"").decode():
+        catalog = site_features.Catalog(load_players_config(files["players-config.js"]))
+        files["players.html"] = files["players.html"].decode().replace(
+            PLAYER_TABLE, site_features.player_table(catalog), 1).encode()
     source = files["firmware.html"].decode()
     if "data-feature-players" not in source and not any(marker in source for marker in FEATURE_MARKERS):
         return
@@ -1475,6 +1490,21 @@ def release_id(files):
     return hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).hexdigest()
 
 
+def reviewed_files(preview, release):
+    """The files of a --preview directory, only if they are still the ones that were reviewed."""
+    if not preview.is_dir():
+        raise ValueError(f"No preview at {preview}")
+    paths = [path for path in sorted(preview.rglob("*")) if path.is_symlink() or not path.is_dir()]
+    if links := [path for path in paths if path.is_symlink()]:
+        raise ValueError(f"Refusing symlink: {links[0]}")
+    files = {path.relative_to(preview).as_posix(): path.read_bytes() for path in paths}
+    if release_id(files) != release:
+        raise ValueError("The preview changed since its release ID was printed; build and review it again")
+    if any(b"data-local-preview" in data for name, data in files.items() if name.endswith(".html")):
+        raise ValueError("A --preview-alpha build shows unpublished downloads and can't be published")
+    return files
+
+
 def publish(admin, script):
     try:
         subprocess.run(["python3", "-B", str(admin)], input=script.encode(), check=True, timeout=PUBLISH_SECONDS)
@@ -1515,6 +1545,9 @@ def main():
     mode.add_argument("--preview", type=Path, metavar="DIRECTORY", help="Write the complete site to a new Scratch directory")
     mode.add_argument("--preview-alpha", type=Path, metavar="DIRECTORY",
                       help="Preview upcoming stable and alpha channels locally with unpublished downloads disabled")
+    mode.add_argument("--publish-preview", type=Path, metavar="DIRECTORY",
+                      help="Publish a reviewed --preview directory as it is; needs --release")
+    parser.add_argument("--release", metavar="ID", help="The release ID --preview printed for that directory")
     parser.add_argument("--tour-output", type=Path, help="Export the self-contained release tour on Scratch")
     parser.add_argument("--admin", type=Path, default=Path.home() / "Workspaces/DoublePaaS/scripts/admin.py")
     args = parser.parse_args()
@@ -1524,12 +1557,15 @@ def main():
     if preview is not None and (preview.exists()
                                 or not any(preview.is_relative_to(root) for root in (project_scratch, SCRATCH))):
         parser.error(f"Preview output must be a new directory under {project_scratch} or {SCRATCH}")
+    if bool(args.publish_preview) != bool(args.release):
+        parser.error("Use --publish-preview together with --release")
     import player_tour
     if args.tour_output and (args.tour_output.name != player_tour.TOUR or
                              not args.tour_output.resolve().is_relative_to(SCRATCH)):
         parser.error(f"Write {player_tour.TOUR} under {SCRATCH}")
     try:
-        files = build_site(search=True, alpha_preview=bool(args.preview_alpha), tour_output=args.tour_output)
+        files = (reviewed_files(args.publish_preview, args.release) if args.publish_preview else
+                 build_site(search=True, alpha_preview=bool(args.preview_alpha), tour_output=args.tour_output))
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
     if preview is not None:

@@ -73,7 +73,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "label": "Preview",
       "addonAbi": null,
       "knownIssues": "https://github.com/0xdoublesharp/gnarlyr/blob/feat/1.1/firmware/docs/known-issues.md",
-      "highlights": "MixCDs, WavPack, Sleeve, and animated themes",
+      "highlights": "MixCDs, Books, WavPack, Sleeve, and animated themes",
       "upcoming": {
         "targetVersion": "1.1.0-alpha",
         "label": "Coming soon",
@@ -84,7 +84,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
   "players": [
     {
       "id": "echo",
-      "pitch": "Browse by cover and make mixtapes on Gnarlyr 1.0, or choose 1.1 for MixCDs, WavPack, Sleeve, and animated themes.",
+      "pitch": "Browse by cover and make mixtapes with Gnarlyr 1.0. Gnarlyr 1.1 adds MixCDs, Books, WavPack, Sleeve, and animated themes.",
       "slug": "echo",
       "name": "Snowsky ECHO",
       "shortName": "ECHO",
@@ -218,7 +218,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
     },
     {
       "id": "fosi-neo",
-      "pitch": "Spin through your library and build a MixCD with Gnarlyr 1.1 alpha.",
+      "pitch": "Spin through your library with the wheel, read a book, and burn a MixCD with Gnarlyr 1.1.",
       "slug": "fosi-dap-neo",
       "name": "Fosi Audio DAP Neo",
       "shortName": "DAP Neo",

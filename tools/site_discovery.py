@@ -136,16 +136,22 @@ DISCLOSURE = ('<p class="affiliate-disclosure" id="shop-disclosure">Players ship
               f'{BRAND} is free. As an Amazon Associate I earn from qualifying purchases, which help fund development.</p>')
 
 
-def release_cta(config, scope, label, href, *, track=None, cls="", build="build.html"):
+def release_cta(config, scope, label, href, *, track=None, cls="", news=""):
     """An install link once players-config.js pins a release for the scope (a target, a player or "*"),
-    and "Coming soon · Watch releases" with the build guide until then. publish_site.py and site.js
-    choose which shows."""
+    and "Coming soon · Watch releases" with a link to what it brings until then. publish_site.py and
+    site.js choose which shows."""
     attrs = f'data-release-cta="{escape(scope)}"' + (f' data-release-cta-track="{escape(track)}"' if track else "")
     css = f' class="{cls}"' if cls else ""
     return (f'<a{css} href="{escape(href)}" data-cta="install" {attrs} data-release-when="available">{escape(label)} →</a>'
             f'<a{css} href="{escape(config["releasesUrl"])}" {attrs} data-release-when="upcoming">'
             f'Coming soon · Watch releases ↗</a>'
-            f'<a href="{escape(build)}" {attrs} data-release-when="upcoming">Build guide →</a>')
+            + (f'<a href="{escape(news)}" {attrs} data-release-when="upcoming">What’s new →</a>' if news else ""))
+
+
+def setup_note(player, note, cls=""):
+    """Install advice, shown once the player has a release to install."""
+    css = f' class="{cls}"' if cls else ""
+    return f'<p{css} data-release-cta="{escape(player["id"])}" data-release-when="available">{escape(note)}</p>'
 
 
 def setup(player, targets):
@@ -180,8 +186,8 @@ def comparison(config, info, player, targets):
       <div class="guide-split">
         <section><h2>{escape(other)}</h2><p>{escape(info.tradeoff)}</p>
           <a href="{escape(info.source)}">{escape(info.peer)} documentation ↗</a></section>
-        <section><h2>Before you switch</h2><p>{escape(warning)}</p>
-          <div class="discovery-links">{release_cta(config, player["id"], action, f"/{slug}/{install}")}
+        <section><h2>Before you switch</h2>{setup_note(player, warning)}
+          <div class="discovery-links">{release_cta(config, player["id"], action, f"/{slug}/{install}", news=f"/{slug}/#features")}
           <a href="/{slug}/{recovery}">Recovery options</a></div></section>
       </div>
       <div class="discovery-links">{hardware}<a href="choose-a-player.html" data-cta="shop">Choosing a player? →</a>
@@ -211,7 +217,7 @@ def buying(config, players, targets):
         note, _ = setup(player, targets)
         offer = shop(player) if player["shop"]["target"] in player["targets"] else ""
         cards.append(f'''<article class="download-card">{screen(player, scene, caption)}
-            <h2>{heading}</h2><p>{reason}</p><p>{escape(note)}</p>
+            <h2>{heading}</h2><p>{reason}</p>{setup_note(player, note)}
             <div class="player-actions"><a href="players.html#{player['defaultTarget']}">Check {escape(player['shortName'])} setup →</a>{offer}</div></article>''')
     return Guide(f"Choose a music player for {BRAND}",
                  "Compare portable players for offline albums, balanced headphones, and wheel controls. Check storage and accessories before buying.",

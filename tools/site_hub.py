@@ -53,7 +53,7 @@ def paths(player):
 
 def track_cards(config, player, changelog=""):
     """A card per release track: its label and version, what's new, and the install link or, until
-    the track has a release, "Coming soon · Watch releases" and the build guide."""
+    the track has a release, "Coming soon · Watch releases"."""
     targets = config["targets"]
     warning, action = site_discovery.setup(player, targets)
     cards = []
@@ -72,7 +72,6 @@ def track_cards(config, player, changelog=""):
         label = action if default else f"Install {BRAND} {track_id}"
         cta = site_discovery.release_cta(config, player["id"], label, _install_href(config, player, track_id),
                                          track=track_id, cls="button language-secondary")
-        cta = cta.replace('<a href="build.html"', '<a class="text-link" href="build.html"')
         featured = " download-card--featured" if default else ""
         key = track_id.replace(".", "-")
         cards.append(f'''<article class="download-card hub-track{featured}" aria-labelledby="track-{key}-title">
@@ -84,7 +83,7 @@ def track_cards(config, player, changelog=""):
     return (f'<section class="section wrap hub-get" id="install" aria-labelledby="get-title">'
             f'<div class="section-head"><div><h2 id="get-title">{BRAND} for {escape(player["shortName"])}</h2></div></div>'
             f'<div class="hub-tracks">{"".join(cards)}</div>'
-            f'<p class="fit-note">{escape(warning)}</p></section>')
+            f'{site_discovery.setup_note(player, warning, "fit-note")}</section>')
 
 
 def tasks(config, player):

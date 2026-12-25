@@ -1027,11 +1027,6 @@
       "source_sha256": "2396c1a0e49a23c00f9aefdad2e539248e07aa1dee8974be7c9556b07937f8e4",
       "translation": "Suivre les versions ↗"
     },
-    "home.build-guide": {
-      "source": "Build guide →",
-      "source_sha256": "ae39ae2afbaff642e564b1b82201982efd1125d546fae27554308f0df487dc7c",
-      "translation": "Guide de compilation →"
-    },
     "home.neo-fit-alpha": {
       "source": "Install from Fosi firmware or update Gnarlyr over USB.",
       "source_sha256": "7dbbe53649647ff7eaad6262a902ad443cebc21d4a2bf86adce95256a1f3fb27",
@@ -1081,6 +1076,206 @@
       "source": "Music fonts",
       "source_sha256": "c858aacd03996db2f3508d151c3fd41228afdb9ab307a95fd19c9e2d75ce6ee5",
       "translation": "Polices pour les titres"
+    },
+    "home.whats-new": {
+      "source": "What’s new →",
+      "source_sha256": "e8ca72e4ac5592f8a58a32ea4a37d8037fdfd2d9b7734f8873463d932f70988f",
+      "translation": "Nouveautés →"
+    },
+    "home.m193": {
+      "source": "New in Gnarlyr 1.1",
+      "source_sha256": "ff95f54446a9933e8633603a3396ed9a138e2f05a80d1059664977c5d4f35073",
+      "translation": "Nouveautés de Gnarlyr 1.1"
+    },
+    "home.m194": {
+      "source": "More to play, read, and look at. It’s coming soon to ECHO, ECHO MINI, and DAP Neo.",
+      "source_sha256": "14b6ad577ecd66eb9ba874a6d5829bbf99bd68b7a63ec28df9f22892f5f7bf19",
+      "translation": "De quoi écouter, lire et regarder. Bientôt disponible pour ECHO, ECHO MINI et DAP Neo."
+    },
+    "home.m195": {
+      "source": "Everything in 1.1 →",
+      "source_sha256": "e6e14e549a1c820406c53b64de1b22f29b33ccf62c0a1f231c8bc574e7eccf17",
+      "translation": "Tout ce qui change dans la 1.1 →"
+    },
+    "home.m196": {
+      "source": "MixCDs",
+      "source_sha256": "75322a5348ec8b1ddfad4d9541ffea8085af59b830427f473bdb26f64e2964f1",
+      "translation": "MixCD"
+    },
+    "home.m197": {
+      "source": "Burn a 74- or 80-minute mix, then play it in a Discman view. Shuffle the disc, or sample each song with Intro Scan.",
+      "source_sha256": "f5fec527e347c34545ce34daefcc9b3db2932288e62232ed5e5c96370568dca2",
+      "translation": "Gravez un mix de 74 ou 80 minutes, puis écoutez-le dans une vue Discman. Lisez le disque en aléatoire ou écoutez le début de chaque morceau avec Intro Scan."
+    },
+    "home.m198": {
+      "source": "Books",
+      "source_sha256": "9da7f76bc81d2f4e5ee6a83817f7a1db2aadbc9ca13726b0c40b6ace756dce0c",
+      "translation": "Livres"
+    },
+    "home.m199": {
+      "source": "Read a .txt book while your music plays. Pick a text size and light or dark pages, and keep your place in the last 48 books.",
+      "source_sha256": "3f05c34b56bb206d09b8d5573924fead88615e9e662a32366d51c6277dbeafbf",
+      "translation": "Lisez un livre .txt pendant que votre musique joue. Choisissez la taille du texte et des pages claires ou sombres. Le baladeur retient votre page dans les 48 derniers livres."
+    },
+    "home.m200": {
+      "source": "Audio Scope",
+      "source_sha256": "74d370e00c134492c5123dfed39d2db3dee2db41af000bccb6e52d8a6fe2858b",
+      "translation": "Oscilloscope"
+    },
+    "home.m201": {
+      "source": "Your music draws glowing loops that swell with the beat.",
+      "source_sha256": "070c91cf2ca455d97118240bc8908ddc84144f2c25b4f31d5ad2471b364c1ce5",
+      "translation": "Votre musique dessine des boucles lumineuses qui gonflent avec le rythme."
+    },
+    "home.m202": {
+      "source": "Sleeve",
+      "source_sha256": "4bad483c248b931ad8e40f4f4733dd6b4484d38bf4f00d0548f8e7c537e0856b",
+      "translation": "Sleeve"
+    },
+    "home.m203": {
+      "source": "The new default theme takes its color from the album you’re playing and keeps the text easy to read.",
+      "source_sha256": "8a9e0806374e6d22bc77f231931361372c28016d2d7ddc5bf16f20fcf91bf286",
+      "translation": "Le nouveau thème par défaut prend la couleur de l’album en cours de lecture et garde un texte facile à lire."
+    },
+    "home.m204": {
+      "source": "Hear every EQ change",
+      "source_sha256": "b205805fa5cd7d3f711d013b144d20b9efd02690eb2db1bb6cd306e5b015c75f",
+      "translation": "Entendez chaque réglage de l’égaliseur"
+    },
+    "home.m205": {
+      "source": "Hold a button to switch between your old and new curve. With Companion 1.1, edit the EQ on your computer while the player plays its sound.",
+      "source_sha256": "ad5735c4b498511348e674979520e270b57a52f9c5f9e9b2e88bcd4d67ac3ded",
+      "translation": "Maintenez un bouton pour passer de l’ancienne courbe à la nouvelle. Avec Companion 1.1, réglez l’égaliseur sur votre ordinateur pendant que le baladeur en joue le son."
+    },
+    "home.m206": {
+      "source": "A better USB DAC",
+      "source_sha256": "a1479c05a21a43d61f6b20e8dc9c2653491bac6d38d6fc25d8005bcd6855621a",
+      "translation": "Un meilleur DAC USB"
+    },
+    "home.m207": {
+      "source": "Five looks for the screen, its own brightness, and your equalizer on every sound from your computer.",
+      "source_sha256": "4bd511345e300e2a27edfe8fe08ae2dcb7e849ebaca19ef742399eb37f7bb4bc",
+      "translation": "Cinq styles d’écran, une luminosité dédiée et votre égaliseur sur tous les sons de l’ordinateur."
+    },
+    "home.m208": {
+      "source": "Three players, one Gnarlyr",
+      "source_sha256": "2fbbf95ed8f55ad352bf30a8a8b1d47e9b9a3e950ccb69f6b3c4b321ab61937f",
+      "translation": "Trois baladeurs, un seul Gnarlyr"
+    },
+    "home.m209": {
+      "source": "Cover Flow, mixtapes, and the equalizer are the same on all of them. Gnarlyr fits the rest to each player.",
+      "source_sha256": "032adb615094dba53ff8ff3efe54570b63f9f140d3ad235714b4e5f952f15ab8",
+      "translation": "Cover Flow, les mixtapes et l’égaliseur sont les mêmes sur tous. Gnarlyr adapte le reste à chaque baladeur."
+    },
+    "home.m210": {
+      "source": "Compare every feature →",
+      "source_sha256": "53f2bcf272813c906ce79e894f702214d937368e7b5b3f9e342f66efae60bb45",
+      "translation": "Comparer toutes les fonctions →"
+    },
+    "home.m211": {
+      "source": "<a href=\"/echo/\">ECHO</a>",
+      "source_sha256": "522144fcff8186b92c9226c687c20e6857689669f1c79e8f7e1692a9963bd705",
+      "translation": "<a href=\"/echo/\">ECHO</a>"
+    },
+    "home.m212": {
+      "source": "The full-size album browser.",
+      "source_sha256": "c8a61cc90d089ef924c04877434a11bae3ffbd406ebaa7842c38f30722224c7c",
+      "translation": "Vos albums en grand format."
+    },
+    "home.m213": {
+      "source": "480 × 222 screen",
+      "source_sha256": "e2be350881e8219ad612748561698a7b6b0547c4420b858f4781e05e3c967db3",
+      "translation": "Écran 480 × 222"
+    },
+    "home.m214": {
+      "source": "3.5 mm and balanced 4.4 mm",
+      "source_sha256": "ab586f15450934b719cea7ee32c2981ade56ada7c4c28006f045f3edb34d3dde",
+      "translation": "3,5 mm et 4,4 mm symétrique"
+    },
+    "home.m215": {
+      "source": "DSD64 straight to the DAC",
+      "source_sha256": "742a0d30b71f61b1a7744bb103ad7dfd9d32b5eb24037ddd421e359ec6ad5ba9",
+      "translation": "DSD64 envoyé directement au DAC"
+    },
+    "home.m216": {
+      "source": "Inline remote control",
+      "source_sha256": "5eb1a8a8c0dc2bae80440cbf6c553c6de9def41fe86ef197f1533882a3d4539a",
+      "translation": "Télécommande sur le câble"
+    },
+    "home.m217": {
+      "source": "Can hold the battery near 80%",
+      "source_sha256": "db7b9fbc68b95d0de5d0a5c666cfcb885981d6b4d0e4e2661b1c02712c14e276",
+      "translation": "Peut garder la batterie autour de 80 %"
+    },
+    "home.m218": {
+      "source": "<a href=\"/echo-mini/\">ECHO MINI</a>",
+      "source_sha256": "0666d342ed993b38ce81f5b58c121f2ef027ec17ea01fae6614792f868cb03db",
+      "translation": "<a href=\"/echo-mini/\">ECHO MINI</a>"
+    },
+    "home.m219": {
+      "source": "A cassette deck in your pocket.",
+      "source_sha256": "3f4f120ba60300aa23283915726443a8013ff9c285b08ab46a639d3424c9ca44",
+      "translation": "Une platine cassette dans la poche."
+    },
+    "home.m220": {
+      "source": "320 × 170 screen",
+      "source_sha256": "2a8a09ae24607fb1e491feeb154d5d88c1e1c48ab441be95bcbf25cfae511a57",
+      "translation": "Écran 320 × 170"
+    },
+    "home.m221": {
+      "source": "3.5 mm and balanced 4.4 mm",
+      "source_sha256": "ab586f15450934b719cea7ee32c2981ade56ada7c4c28006f045f3edb34d3dde",
+      "translation": "3,5 mm et 4,4 mm symétrique"
+    },
+    "home.m222": {
+      "source": "DSD64 played as PCM",
+      "source_sha256": "705cee44b3b3373aae91c80a194fd2d2fdc14a726c1084e5055c444bd515c3fc",
+      "translation": "DSD64 lu en PCM"
+    },
+    "home.m223": {
+      "source": "Builds for 512 MB and 8 GB",
+      "source_sha256": "0c877039e3cdc98ffab37dabb2fabc0202a84c6b8c6ba651c6a153c59caf0123",
+      "translation": "Versions pour 512 Mo et 8 Go"
+    },
+    "home.m224": {
+      "source": "<a href=\"/fosi-dap-neo/\">DAP Neo</a>",
+      "source_sha256": "f2f58f09da9a817f00b35af4a5b1fd34c528fdb3031e6b5020edad6451b9ff5a",
+      "translation": "<a href=\"/fosi-dap-neo/\">DAP Neo</a>"
+    },
+    "home.m225": {
+      "source": "Made for the scroll wheel.",
+      "source_sha256": "79f537445a849ed62cf70c48913ec5b7e06e08edc2c356fb59b6ec1bc38efcf4",
+      "translation": "Pensé pour la molette."
+    },
+    "home.m226": {
+      "source": "320 × 240 screen, portrait or landscape",
+      "source_sha256": "7266a5a3f64d80a110297a0ed88e8bbeba6e7096efdfa026ff45d9dfe21ccf4b",
+      "translation": "Écran 320 × 240, portrait ou paysage"
+    },
+    "home.m227": {
+      "source": "Browse and scrub with the wheel",
+      "source_sha256": "9de2b93169fb258a471140dd316990e14f8d46d73ee555437b5e9024f3bd9bce",
+      "translation": "Naviguez et avancez avec la molette"
+    },
+    "home.m228": {
+      "source": "Reel-to-reel in place of the cassette",
+      "source_sha256": "cf4c53f06bca07827c9b9f5e309c1ccab9f6fdc78008842628bd2646be3b6b6a",
+      "translation": "Des bobines à la place de la cassette"
+    },
+    "home.m229": {
+      "source": "DSD64 straight to the DAC",
+      "source_sha256": "742a0d30b71f61b1a7744bb103ad7dfd9d32b5eb24037ddd421e359ec6ad5ba9",
+      "translation": "DSD64 envoyé directement au DAC"
+    },
+    "home.m230": {
+      "source": "Inline remote control",
+      "source_sha256": "5eb1a8a8c0dc2bae80440cbf6c553c6de9def41fe86ef197f1533882a3d4539a",
+      "translation": "Télécommande sur le câble"
+    },
+    "home.m231": {
+      "source": "Can hold the battery near 80%",
+      "source_sha256": "db7b9fbc68b95d0de5d0a5c666cfcb885981d6b4d0e4e2661b1c02712c14e276",
+      "translation": "Peut garder la batterie autour de 80 %"
     }
   }
 }

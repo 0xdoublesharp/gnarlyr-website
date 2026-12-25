@@ -18,25 +18,22 @@ Uses shared Umami at `https://umami.apps.doublesharp.com`, website **Gnarlyr** (
 
 ## Publish content
 
-Run from a reviewed, clean `gnarlyr-website` checkout. Follow the [setup instructions](../README.md) and set `SITE_SOURCE_ROOT` to the trusted firmware checkout for this publication. Confirm both commits and the stable and preview release links. Only the second command publishes. Keep the owner helper and all credentials outside both repositories.
+Run from a reviewed, clean `gnarlyr-website` checkout. Follow the [setup instructions](../README.md) and set `SITE_SOURCE_ROOT` to the trusted firmware checkout for this publication. Confirm both commits and the stable and preview release links. Build a preview, look at it, then publish those files. Only the second command publishes. Keep the owner helper and all credentials outside both repositories.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 tools/publish_site.py --check
-PYTHONDONTWRITEBYTECODE=1 python3 tools/publish_site.py
+preview=$(mktemp -d /Volumes/Scratch/SnowskyEcho/tmp/site-preview.XXXXXX)
+PYTHONDONTWRITEBYTECODE=1 python3 tools/publish_site.py --preview "$preview/site"
+PYTHONDONTWRITEBYTECODE=1 python3 tools/publish_site.py --publish-preview "$preview/site" --release RELEASE_ID
 ```
 
-- Both commands build the Pagefind client-side search index (cached under Scratch) covering English pages and available from all homepages. `--check` prints the content SHA-256 release ID without contacting DoublePaaS.
+`RELEASE_ID` is what the first command printed. The second one stops if any file changed since. The preview can come from another machine. `publish_site.py` without a mode builds everything again and publishes it.
+
+- `--preview`, `--check`, and a full publication build the Pagefind client-side search index (cached under Scratch) covering English pages and available from all homepages. `--check` prints the content SHA-256 release ID without contacting DoublePaaS.
 - Set `ECHO_BUILD_TAG=<label>` (for example `ECHO_BUILD_TAG=alpha` for a prerelease, or unset/`ECHO_BUILD_TAG=` for a stable release) so the generated tour label matches the firmware release tag.
 - Publication uses `~/Workspaces/DoublePaaS/scripts/admin.py` (in-memory sudo over SSH stdin; never prints credentials), includes only the `tools/publish_site.py` allowlist and public images under `site/assets/` (≤ 64 MiB), generates localized homepages from `site/i18n/` ([site/README.md](../site/README.md)), versions local CSS/JS/image URLs with SHA-256 prefixes, stages and reads back files, and atomically swaps `frontend/current` under `frontend/.publish.lock` without restarting nginx.
 - Published theme packs keep their addresses, because Companion 1.0 and saved themes still download them. When a theme gets a new version, add the one it replaces to `tools/previous_packs.json`. The publisher rebuilds those packs from the firmware commit named there and checks each hash.
 - Companion 1.0 reads the gallery catalog from the firmware repository. After publishing a changed `site/themes-catalog.json`, run `python3 tools/companion_catalog.py` and merge the updated copy into the firmware's `main` branch. Add `--check` to compare without writing.
-- Preview the exact published bundle locally from Scratch:
-
-```sh
-preview=$(mktemp -d /Volumes/Scratch/SnowskyEcho/tmp/site-preview.XXXXXX)
-python3 -B tools/publish_site.py --preview "$preview/site" && \
-  python3 -m http.server --bind 127.0.0.1 --directory "$preview/site" 8765
-```
+- Open the preview with `python3 -m http.server --bind 127.0.0.1 --directory "$preview/site" 8765`.
 
 Host layout under `/srv/hosted-data/gnarlyr/`:
 

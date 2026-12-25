@@ -1,4 +1,5 @@
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
+import html
 import hashlib
 import io
 import json
@@ -156,7 +157,8 @@ class PlayerRoutePublicationTests(unittest.TestCase):
             <a href="recovery.html#stock">Recovery</a> <a href="install.html#fosi-neo-return-to-stock">Neo stock</a>
             <a href="install.html?player=echo#update">ECHO update</a>
         </body>"""
-        pages = publisher.generate_player_pages(files)
+        released = {**files, "install.html": re.sub(rb'( data-release-when="available") hidden', rb"\1", files["install.html"])}
+        coming, pages = publisher.generate_player_pages(files), publisher.generate_player_pages(released)
         expected = {
             # One target: its own step, the step around a nested one (#usb), or its section top.
             "fosi-dap-neo": ["/fosi-dap-neo/install.html#fosi-neo-update", "/fosi-dap-neo/install.html#fosi-neo-update",
@@ -175,6 +177,9 @@ class PlayerRoutePublicationTests(unittest.TestCase):
             hrefs = [href for href in re.findall(r'href="([^"]+)"', page) if "install.html" in href or "recovery.html" in href]
             self.assertEqual(hrefs, [*links, "/fosi-dap-neo/install.html#fosi-neo-return-to-stock",
                                      "/echo/install.html?player=echo#update"], slug)
+        # Until DAP Neo has a release its steps are hidden, so those links open its "Coming soon".
+        hrefs = re.findall(r'href="([^"]+)"', coming["fosi-dap-neo/docs.html"].decode())
+        self.assertEqual([href for href in hrefs if "install.html" in href][:4], ["/fosi-dap-neo/install.html#fosi-neo"] * 4)
 
     def test_without_javascript_echo_steps_stay_hidden_on_other_player_routes(self):
         css = (publisher.SITE / "styles.css").read_text()
@@ -246,6 +251,58 @@ class PlayerRoutePublicationTests(unittest.TestCase):
                 self.assertEqual(other, publisher._find_social_image(dict.fromkeys([*names, other], b""), "other"))
 
 
+class ReviewedPreviewTests(unittest.TestCase):
+    """--publish-preview sends the files someone looked at, or nothing."""
+
+    def setUp(self):
+        scratch = Path("/Volumes/Scratch/SnowskyEcho/tmp")
+        scratch.mkdir(parents=True, exist_ok=True)
+        folder = tempfile.TemporaryDirectory(prefix="site-reviewed-", dir=scratch)
+        self.addCleanup(folder.cleanup)
+        self.preview = Path(folder.name) / "site"
+        self.files = {"index.html": b"<h1>Home</h1>", "assets/logo.png": b"logo"}
+        for name, data in self.files.items():
+            (self.preview / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.preview / name).write_bytes(data)
+
+    def main(self, *arguments):
+        with (mock.patch.object(sys, "argv", ["publish_site.py", *arguments]), mock.patch.object(publisher, "publish") as send,
+              mock.patch.object(publisher, "build_site") as build, redirect_stderr(io.StringIO()) as errors):
+            try:
+                publisher.main()
+            except SystemExit as stopped:
+                self.assertNotEqual(stopped.code, 0)
+        build.assert_not_called()
+        return send, errors.getvalue()
+
+    def test_the_reviewed_files_are_published_without_building_again(self):
+        release = publisher.release_id(self.files)
+        send, _ = self.main("--publish-preview", str(self.preview), "--release", release, "--admin", __file__)
+        self.assertEqual(send.call_args.args[0], Path(__file__))
+        self.assertIn(f"identity = {release!r}", send.call_args.args[1])
+
+    def test_a_preview_that_is_not_the_reviewed_one_stays_unpublished(self):
+        release = publisher.release_id(self.files)
+        alpha = {**self.files, "install.html": b"<p data-local-preview>Local preview only.</p>"}
+        cases = (("changed since", lambda: (self.preview / "index.html").write_bytes(b"<h1>Other</h1>"), release),
+                 ("changed since", lambda: (self.preview / "extra.html").write_bytes(b""), release),
+                 ("symlink", lambda: (self.preview / "link.html").symlink_to("index.html"), release),
+                 ("--preview-alpha", lambda: (self.preview / "install.html").write_bytes(alpha["install.html"]),
+                  publisher.release_id(alpha)))
+        for message, change, identity in cases:
+            with self.subTest(message=message):
+                change()
+                send, errors = self.main("--publish-preview", str(self.preview), "--release", identity, "--admin", __file__)
+                send.assert_not_called()
+                self.assertIn(message, errors)
+                for path in ("extra.html", "link.html", "install.html"):
+                    (self.preview / path).unlink(missing_ok=True)
+                (self.preview / "index.html").write_bytes(self.files["index.html"])
+        send, errors = self.main("--publish-preview", str(self.preview), "--admin", __file__)
+        send.assert_not_called()
+        self.assertIn("together with --release", errors)
+
+
 class ReleaseLabelPublicationTests(unittest.TestCase):
     PAGES = ("index.html", "install.html", "players.html", "hardware.html", "languages.html")
 
@@ -276,23 +333,23 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
         rows = dict(re.findall(r'<div data-release-track="([^"]+)">(.*?)</div>', pages["index.html"], re.S))
         self.assertEqual(self.shown_links(rows["1.0"]), [("/echo/install.html", "ECHO")])
         # Nothing is published on 1.1 yet, so its players link to their hubs and the row offers
-        # the releases page and the build guide instead of an empty download page.
+        # the releases page and what's new instead of an empty download page.
         self.assertEqual(self.shown_links(rows["1.1"]), [
             ("/echo/?track=1.1", "ECHO"),
             ("/echo-mini/", "ECHO MINI"),
             ("/fosi-dap-neo/", "DAP Neo"),
             (releases, "Watch releases ↗"),
-            ("build.html", "Build guide →"),
+            ("#new", "What’s new →"),
         ])
         self.assertIn('<a href="/echo/install.html#echo-alpha" data-release-cta="echo" data-release-cta-track="1.1" '
                       'data-release-when="available" hidden>ECHO</a>', rows["1.1"])
         players = pages["players.html"]
-        for target in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
+        for target, hub in (("echo-mini-512", "echo-mini"), ("echo-mini-8gb", "echo-mini"), ("fosi-neo", "fosi-dap-neo")):
             card = re.findall(rf'<a [^>]*data-release-cta="{target}"[^>]*>[^<]+</a>', players)
             self.assertEqual([text for text in card if " hidden" not in text.split(">")[0]], [
                 f'<a class="button" href="{releases}" data-release-cta="{target}" '
                 'data-release-when="upcoming">Coming soon · Watch releases ↗</a>',
-                f'<a class="text-link" href="build.html" data-release-cta="{target}" data-release-when="upcoming">Build guide →</a>',
+                f'<a class="text-link" href="/{hub}/#features" data-release-cta="{target}" data-release-when="upcoming">What’s new in 1.1 →</a>',
             ], target)
         self.assertNotIn(" alpha →", players)
         self.assertEqual(re.findall(r'<span class="release-badge[^>]*>([^<]*)</span>', rows["1.0"]), [stable])
@@ -307,16 +364,23 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
         self.assertIn("<p>Downloads appear here when 1.1 is published.</p>", preview)
         self.assertNotIn("/download/", preview)
         self.assertIn('<article class="download-card release-preview-card" data-player-preview-box="fosi-neo" hidden></article>', install)
-        # The generated guides' cards wait for a release with "Coming soon · Watch releases" and the build guide.
+        # The generated guides' cards wait for a release with "Coming soon · Watch releases" and what's new.
         for target in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             card = re.search(rf'<article[^>]*data-player-release-box="{target}" data-release-mode="card">(.*?)</article>', install, re.S)[1]
             short = config["targets"][target]["shortName"]
             self.assertIn(f'<span class="release-badge release-badge--upcoming">Coming soon</span><h3>{short} firmware releases</h3>', card)
             self.assertEqual(self.shown_links(card.replace('class="text-link" ', "")),
-                             [(releases, "Coming soon · Watch releases ↗"), ("build.html", "Build guide →")])
+                             [(releases, "Coming soon · Watch releases ↗"),
+                              ("changelog.html#firmware-1-1-0-alpha", "What’s new in 1.1 →")])
             self.assertNotIn("/download/", card)
-            # companion.html still offers Companion 1.0, which doesn't know these players.
-            self.assertNotIn(f'data-release-cta="{target}"', install)
+            # Nothing to install yet: every step and its Contents link wait for the release.
+            for step in ("first-install", "setup", "update", "return-to-stock", "recovery"):
+                for tag in (rf'<section [^>]*id="{target}-{step}"[^>]*>', rf'<li[^>]*><a href="#{target}-{step}">'):
+                    found = re.findall(tag, install)
+                    self.assertTrue(found, tag)
+                    for opening in found:
+                        self.assertRegex(opening, rf'data-release-cta="{target}" data-release-when="available" hidden')
+            self.assertNotRegex(install, rf'<a [^>]*companion-install-button[^>]*data-release-cta="{target}"')
         self.assertIn('data-player-release-badges="echo"><span class="release-badge release-badge--stable" data-release-channel="stable">'
                       f'{stable}</span><span class="release-badge release-badge--upcoming" data-release-channel="upcoming">'
                       'Coming soon</span></div>', pages["players.html"])
@@ -406,11 +470,35 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
                 self.assertEqual(re.findall(r'href="([^"]+)"', card), [config["releasesUrl"].rstrip("/")])
                 self.assertIn("<p data-local-preview>Local preview only. Alpha downloads are disabled.</p>", card)
                 # No Companion button while companion.html offers a Companion that doesn't know the player.
-                self.assertNotIn(f'data-release-cta="{target}"', install)
+                self.assertNotRegex(install, rf'<a [^>]*companion-install-button[^>]*data-release-cta="{target}"')
+                # The preview shows the complete guide.
+                steps = re.findall(rf'<(?:section|li|div|dl)[^>]* data-release-cta="{target}"[^>]*>', install)
+                self.assertGreater(len(steps), 10)
+                self.assertFalse([tag for tag in steps if re.search(r"\shidden\b", tag)])
                 for tag in re.findall(rf'<[a-z]+ [^>]*data-release-first-install-guide="{target}"[^>]*>', install):
                     self.assertNotRegex(tag, r"\shidden\b")
                 for tag in re.findall(rf'<p [^>]*data-release-first-install-pending="{target}"[^>]*>', install):
                     self.assertRegex(tag, r"\shidden\b")
+
+    def test_players_page_compares_every_feature_on_every_player(self):
+        files = {name: (publisher.SITE / name).read_bytes() for name in ("players-config.js", "players.html", "firmware.html")}
+        publisher.add_feature_blocks(files)
+        page = files["players.html"].decode()
+        self.assertNotIn("<!-- player-table -->", page)
+        table = re.search(r'<table class="hardware-comparison player-features".*?</table>', page, re.S)[0]
+        rows = {re.sub(r"<[^>]+>", "", label): [re.sub(r"<[^>]+>", " ", cell).split() for cell in
+                re.findall(r"<td[^>]*>(.*?)</td>", cells, re.S)]
+                for label, cells in re.findall(r'<tr><th scope="row">(.*?)</th>(.*?)</tr>', table, re.S)}
+        yes, no, new = ["Yes"], ["No"], ["Yes", "1.1"]
+        # The player with an older release says what 1.1 adds; the others start with 1.1.
+        self.assertEqual(rows["Cover Flow"], [yes, yes, yes])
+        self.assertEqual(rows["Books"], [new, yes, yes])
+        self.assertEqual(rows["Scroll-wheel browsing"], [no, no, yes])
+        self.assertEqual(rows["Inline remotes"], [yes, no, yes])
+        self.assertEqual([" ".join(cell) for cell in rows["Tape view"]], ["Cassette", "Cassette", "Reel-to-reel"])
+        self.assertEqual({len(cells) for cells in rows.values()}, {3})
+        features = {feature["title"] for feature in publisher.site_features.FEATURES} - {"DSD64 as DoP"}
+        self.assertLessEqual(features, {html.unescape(label) for label in rows})
 
     def test_homepage_track_rows_match_the_manifest(self):
         config = self.raw_config()
