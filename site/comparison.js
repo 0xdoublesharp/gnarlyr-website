@@ -35,6 +35,7 @@
     language: ['flipped landscape · right-to-left menus · emoji and symbols', 'English, German, Spanish, French, Japanese, Portuguese and Simplified Chinese are built in. Titles and lyrics show emoji, common symbols, Greek and accented letters without extra files. Add language packs and fonts for other scripts. Arabic and Hebrew packs use right-to-left menus.', 'docs.html#languages', 'Language and font settings'],
   };
   const alphaCodecs = {
+    wavpack: 'Lossless or hybrid, 8 to 24-bit, mono or stereo. Fast and Normal to 192 kHz. High and Very High to 192 mono / 96 stereo. Hybrid plays from the .wv file alone to 96, or 48 stereo at Very High. Rates in kHz.',
     qoa: 'Mono and stereo files with a declared sample count and a fixed sample rate.',
     m3u: 'Export plain mixes as M3U8 from a single drive.',
     cue: 'FLAC, WAV, MP3, APE, or WavPack.',

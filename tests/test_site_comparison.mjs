@@ -296,7 +296,7 @@ function load(address, { restoredWeight, stored, clipboard = workingClipboard(),
       body.append(element('tr', {}, [cell, ...peers]));
     }
     const codecs = root.querySelector('#codecs tbody');
-    for (const key of ['dsd', 'qoa', 'm3u', 'cue', 'he-aac', 'usb-dac', 'bluetooth', 'bluetooth-in']) {
+    for (const key of ['dsd', 'wavpack', 'qoa', 'm3u', 'cue', 'he-aac', 'usb-dac', 'bluetooth', 'bluetooth-in']) {
       const markup = html.match(new RegExp(`data-${own}-format="${key}"><span[^>]*>.*?</span>(.*?)</td>`))?.[1];
       assert.ok(markup, `Missing codec entry for ${key}`);
       const [prefix, variant] = markup.split('<span data-variant>');
@@ -651,11 +651,13 @@ test('shared capabilities stay identical and only different features stand out f
   for (const id of [mini, neo]) {
     assert.match(feature('playlists', id).textContent, /74\/80 min MixCDs.*M3U8 export/);
     assert.match(feature('eq', id).textContent, /stereo width/i);
+    assert.match(codec('wavpack', id), /lossless or hybrid.*192 kHz/i);
     assert.match(codec('qoa', id), /mono and stereo/i);
     assert.match(codec('m3u', id), /export/i);
     assert.doesNotMatch(feature('install', id).textContent, /guided/i);
   }
   assert.match(feature('playlists', echo).textContent, /MixCDs require 1\.1/);
+  assert.match(codec('wavpack', echo), /1\.1/);
   assert.match(codec('qoa', echo), /1\.1/);
   assert.doesNotMatch(codec('m3u', echo), /export/i);
   assert.match(feature('views', neo).textContent, /Reel-to-reel/);
