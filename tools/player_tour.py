@@ -18,8 +18,9 @@ SECTIONS = {
     "Now Playing": "now-playing-cassette now-playing now-playing-full now-playing-vu now-playing-spectrum "
                    "now-playing-scope now-playing-style lyrics scrub-preview audiobook-chapters",
     "Home & library": "home home-playing music album-list cover-flow artist-albums artists album-artists "
-                      "all-songs genres my-tags combined-library favorites playlists smart-lists search search-results",
-    "Queue & mixtapes": "up-next track-actions track-delete-confirm mixtapes tape-length listening moments recap "
+                      "all-songs genres my-tags combined-library favorites playlists smart-lists search search-results "
+                      "books book-page",
+    "Queue & mixtapes": "up-next track-actions track-delete-confirm mixtapes tape-length now-playing-disc listening moments recap "
                         "recap-card clear-history",
     "Quick Settings": "quick-settings quick-settings-more quick-settings-style quick-settings-speed playback-speed "
                       "playback-speed-more sleep-timer sleep-timer-more",

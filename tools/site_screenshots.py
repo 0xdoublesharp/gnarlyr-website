@@ -173,12 +173,6 @@ def load_config(path, player="echo"):
         if language is not None:
             if not isinstance(language, dict) or not isinstance(language.get("code"), str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{0,4}", language["code"]):
                 raise ValueError(f"Invalid language code for {name}")
-            strings = language.get("strings")
-            if not isinstance(strings, dict) or not strings or any(
-                    not isinstance(key, str) or not re.fullmatch(r"STR_[A-Z0-9_]+", key) or
-                    not isinstance(value, str) or not value.strip() or any(c in value for c in "\n\r\0")
-                    for key, value in strings.items()):
-                raise ValueError(f"Invalid language strings for {name}")
         frames = bounded(case.get("frames", defaults.get("frames", 900)), 100, 20000, "frames")
         bounded(case.get("portrait_frames", frames), 100, 20000, "portrait frames")
         if "animation_frames" in case:
@@ -293,6 +287,12 @@ def create_demo(config, work, env, source_root=FIRMWARE):
         bounded(count, 1, 12, "chapter count")
         run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-f", "ffmetadata", "-i", metadata,
              "-t", str(count * 10), "-map_metadata", "1", "-map_chapters", "1", "-c:a", "aac", "-b:a", "32k", folder / "City Stories.m4b"], work / "book.log", env)
+    for name, text in demo.get("books", {}).items():
+        path = card / "Books" / f"{name}.txt"
+        if path.parent != card / "Books" or not isinstance(text, str) or not text.strip():
+            raise ValueError("Each demo book needs a plain file name and some text")
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(text, encoding="utf-8")
     library = work / "library.db"
     python = build_python(source_root / "firmware")
     run([python, source_root / "firmware/tools/library_index.py", "--music", card, "--output", library], work / "index.log", env)
@@ -311,18 +311,12 @@ def create_demo(config, work, env, source_root=FIRMWARE):
 
 
 def prepare_language(case, internal, system, work, env, source_root):
-    language = case["language"]
-    source = work / (case["name"] + "-language")
-    source.mkdir()
-    shutil.copyfile(source_root / "firmware/assets/lang/en.txt", source / "en.txt")
-    code = language["code"]
-    (source / (code + ".txt")).write_text("\n".join(
-        key + " = " + value for key, value in language["strings"].items()) + "\n", encoding="utf-8")
+    code = case["language"]["code"]
     output = internal / IDENTITY["data_directory"] / "lang"
     output.mkdir(parents=True)
     pack = output / (code + ".pack")
     run([build_python(source_root / "firmware"), source_root / "firmware/tools/lang_pack.py",
-         "--languages", source, "--pack", code, "--output", pack],
+         "--pack", code, "--output", pack],
         work / (case["name"] + "-language.log"), env)
     # Older source checkouts resolve language packs through the system directory.
     (system / "lang").mkdir()

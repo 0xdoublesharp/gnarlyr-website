@@ -127,6 +127,9 @@ try {
     rendered.set(`${name}.png`, await page.screenshot({ scale: "css", animations: "disabled" }));
   };
   const needs = (...names) => names.some((name) => config.screens.includes(name));
+  const nav = (name) => page.getByRole("button", { name, exact: true }).first().click();
+  const tab = (name) => page.getByRole("tab", { name, exact: true }).click();
+  await nav("Albums");
   await page.getByRole("button", { name: "Add music folder" }).waitFor();
   await pick(music);
   await page.getByRole("button", { name: "Add music folder" }).click();
@@ -141,20 +144,19 @@ try {
     })));
   }
   if (needs("library-dark", "library-light", "app-language", "sync-preview")) {
-    await page.locator(".album-card").nth(0).click();
-    await page.locator(".album-card").nth(1).click();
+    // Clicking a card opens the album. The checkbox on its cover selects it.
+    for (const index of [0, 1]) await page.locator(".album-card").nth(index).getByRole("checkbox").click();
     await page.getByText("2 albums selected", { exact: true }).waitFor();
     await shot("library-dark");
     // Language and appearance live on the Companion Settings page.
     const spanish = JSON.parse(await readFile(join(source, "src/i18n/es.json"), "utf8"));
-    const albums = (label) => page.getByRole("button", { name: label, exact: true }).click();
     await page.locator(".companion-settings-nav").click();
     const language = page.getByRole("combobox", { name: "App language", exact: true });
     await language.waitFor();
     assert.equal(await language.locator("option").count(), 14, "System preference and 13 bundled languages");
     await language.selectOption("es");
     await page.waitForFunction(() => document.documentElement.lang === "es");
-    await albums(spanish.Albums);
+    await nav(spanish.Albums);
     await page.getByText(spanish["{count} albums selected"].replace("{count}", "2"), { exact: true }).waitFor();
     await shot("app-language");
     await page.locator(".companion-settings-nav").click();
@@ -164,7 +166,7 @@ try {
       await page.locator(".companion-settings-nav").click();
       await page.getByRole("button", { name: label, exact: true }).click();
       await page.waitForFunction((theme) => document.documentElement.dataset.theme === theme, theme);
-      await albums("Albums");
+      await nav("Albums");
     };
     await appearance("Light", "light");
     await shot("library-light");
@@ -183,7 +185,7 @@ try {
     await page.locator('.theme-store[aria-busy="false"]').waitFor();
     await themeStore.getByRole("heading", { name: "Vice 86", exact: true }).waitFor();
     // Decorative thumbnails have no image role and may be lazy-loaded.
-    const thumbnails = themeStore.locator(".theme-card-screen img");
+    const thumbnails = themeStore.locator(".theme-card-cover img");
     await thumbnails.nth(2).waitFor({ state: "attached" });
     await thumbnails.evaluateAll((images) => Promise.all(images.map((image) => {
       image.loading = "eager";
@@ -199,7 +201,7 @@ try {
   if (needs("first-install", "recovery", "player-settings", "firmware-review", "languages")) {
     stock = await stockFixture();
     await app.evaluate(installStockCommandMocks, { tree: stock.tree, info: stock.info });
-    const version = "1.0.0-beta.1";
+    const { version } = require("./package.json");
     const tag = `v${version}`;
     const releases = "https://example.invalid/releases";
     await app.evaluate(installUiReply, {
@@ -210,21 +212,22 @@ try {
         downloadUrl: `${releases}/download/${tag}/ECHOECHO.img`,
       }] },
     });
-    await page.getByRole("button", { name: "Your ECHO", exact: true }).click();
+    await nav("Your player");
     await page.getByRole("button", { name: `Installing ${identity.name} for the first time?` }).click();
     const firstInstall = page.locator('dialog[aria-labelledby="stock-wizard-title"]');
     await firstInstall.getByRole("button", { name: "Download and continue", exact: true }).waitFor();
     await shot("first-install");
     await firstInstall.getByRole("button", { name: `Close ${identity.name} setup wizard`, exact: true }).click();
     await firstInstall.waitFor({ state: "hidden" });
-    await page.getByRole("button", { name: "Recover an ECHO that won’t start", exact: true }).click();
+    await page.getByRole("button", { name: "Recover a player that won’t start", exact: true }).click();
     await page.locator(".recovery-panel").evaluate((element) => element.scrollIntoView({ block: "center" }));
     await shot("recovery");
-    await page.getByRole("button", { name: "Recover an ECHO that won’t start", exact: true }).click();
+    await page.getByRole("button", { name: "Recover a player that won’t start", exact: true }).click();
     await pick(device.volume);
     await page.getByRole("button", { name: "Choose player drive" }).click();
     await page.getByLabel("Brightness", { exact: false }).waitFor();
     await shot("player-settings");
+    await tab("Firmware");
     await pick(device.image);
     await page.getByRole("button", { name: "Choose firmware image" }).click();
     await page.getByText("Build a1b2c3d", { exact: false }).waitFor();
@@ -233,7 +236,7 @@ try {
     await shot("firmware-review");
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
-    await page.getByRole("button", { name: "Languages", exact: true }).click();
+    await tab("Languages");
     await pick(card);
     await page.getByRole("button", { name: "Choose microSD drive" }).click();
     // The installed firmware image is an advanced option on Languages.
@@ -241,9 +244,8 @@ try {
     await reference.waitFor();
     if (!(await reference.evaluate((details) => details.open))) await reference.getByText("Advanced", { exact: true }).click();
     await pick(device.image);
-    await page.getByRole("button", { name: "Choose the firmware file currently on your ECHO", exact: true }).click();
+    await page.getByRole("button", { name: "Choose the firmware image currently installed on your player", exact: true }).click();
     await page.getByRole("button", { name: "Preview Español" }).waitFor();
-    await page.getByRole("button", { name: "Languages", exact: true }).click();
     await page.getByRole("button", { name: "Preview Español" }).scrollIntoViewIfNeeded();
     await page.getByRole("button", { name: "Preview Español" }).click();
     await page.getByRole("dialog").waitFor();
@@ -253,7 +255,8 @@ try {
   }
   if (needs("player-library", "player-library-review", "mixtapes", "my-mixes")) await cp(music, card, { recursive: true });
   if (needs("player-library", "player-library-review")) {
-    await page.getByRole("button", { name: "Player library", exact: true }).click();
+    await nav("Your player");
+    await tab("Player library");
     await pick(card);
     await page.getByRole("button", { name: /^(Choose music drive|Change drive)$/ }).click();
     await page.getByRole("button", { name: "Prepare library", exact: true }).waitFor();
@@ -265,12 +268,9 @@ try {
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
   }
-  // Companion 1.1 opens mixtapes from My Mixes. Capture 1.0 and 1.1 from their own checkouts.
   if (needs("mixtapes", "my-mixes")) {
-    if (needs("my-mixes")) {
-      await page.getByRole("button", { name: "My Mixes", exact: true }).click();
-      await page.getByRole("tab", { name: "Mixtapes", exact: true }).click();
-    } else await page.getByRole("button", { name: "Mixtapes", exact: true }).click();
+    await nav("My Mixes");
+    await tab("Mixtapes");
     await pick(card);
     await page.getByRole("button", { name: /^(Choose music drive|Change music drive)$/ }).first().click();
     await page.getByRole("button", { name: "New mixtape", exact: true }).click();

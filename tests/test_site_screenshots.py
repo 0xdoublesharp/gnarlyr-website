@@ -188,10 +188,8 @@ class ScreenshotConfigTests(unittest.TestCase):
                 self.config([{"name": "home", "file": "home.png", "expected_title": "Home",
                               field: value}])
 
-    def test_language_scenes_reject_unsafe_codes_and_missing_translations(self):
-        for language in ({"code": "../es", "strings": {"STR_MUSIC": "Música"}},
-                         {"code": "es", "strings": {}},
-                         {"code": "es", "strings": {"STR_MUSIC": "Music\nSettings"}}):
+    def test_language_scenes_reject_unsafe_codes(self):
+        for language in ({"code": "../es"}, {"code": ""}, {}, "es"):
             with self.subTest(language=language), self.assertRaises(ValueError):
                 self.config([{"name": "home-es", "file": "home-es.png", "expected_title": "Home",
                               "language": language}])
