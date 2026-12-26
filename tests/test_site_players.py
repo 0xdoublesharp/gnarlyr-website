@@ -53,6 +53,90 @@ def load_players_config(identity):
     return release_aliases(json.loads(match.group(1)))
 
 
+class InstallGuideTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import site_install
+        cls.config = load_players_config(publish_site.IDENTITY)
+        cls.recovery = (SITE / "recovery.html").read_text()
+        cls.install = site_install.page(SITE)
+        cls.preview = site_install.fill((SITE / "install.html").read_text(), cls.config,
+                                        (SITE / "companion.html").read_text(), publish_site.PREVIEW_COMPANION)
+
+    def test_companion_setup_instructions_require_model_support(self):
+        for key in self.config["targets"]:
+            with self.subTest(target=key):
+                stable = install_guide(self.install, key).split("</article>", 1)[0]
+                preview = install_guide(self.preview, key).split("</article>", 1)[0]
+                if key != "echo":
+                    self.assertIn("Until then, install over USB.", stable)
+                    self.assertNotIn("Companion downloads", stable)
+                    self.assertNotIn("First install and every update", stable)
+                    self.assertNotIn("Download Companion", stable)
+                for card in (stable, preview) if key == "echo" else (preview,):
+                    self.assertIn("remove the microSD card before connecting", card)
+                    self.assertIn("On Windows and Linux, eject every drive", card)
+                    systems = "Apple Silicon and Intel" if card == preview else "Apple Silicon"
+                    self.assertIn(f"macOS ({systems})", card)
+
+    def test_preview_downloads_require_the_universal_mac_installer_and_keep_stable_available(self):
+        import site_install
+        companion = (SITE / "companion.html").read_text()
+        preview = re.sub(r"desktop-v1\.0\.\d+/", "desktop-v1.1.0-alpha.1/", companion)
+        with self.assertRaisesRegex(ValueError, "macos-universal"):
+            site_install.companion_offered(companion + preview)
+        preview = preview.replace("macos-arm64.dmg", "macos-universal.dmg")
+        self.assertEqual(site_install.companion_offered(companion + preview), (1, 1))
+        with self.assertRaisesRegex(ValueError, "one Companion release"):
+            site_install.companion_offered(preview)
+        for missing in ("windows-x64.exe", "linux-x86_64.AppImage"):
+            with self.assertRaisesRegex(ValueError, "missing Companion installers"):
+                site_install.companion_offered(companion + preview.replace(missing, ""))
+
+    def test_trial_confirmation_requires_internal_storage_and_clean_eject(self):
+        for key, target in self.config["targets"].items():
+            with self.subTest(target=key):
+                guide = install_guide(self.preview, key)
+                step = guide.split('copy a small file to the ', 1)[1].split("</li>", 1)[0]
+                if key != "echo":
+                    self.assertIn(target["volumeLabel"], step)
+                self.assertIn("internal drive", step)
+                self.assertIn("safely eject every drive", step)
+                self.assertIn("Keep USB connected until “Saving this version as the backup” finishes", step)
+                self.assertIn("three failed attempts", guide)
+                self.assertIn("at least 20% battery or USB power", guide)
+
+    def test_recovery_images_match_their_model_and_checksums(self):
+        source = (FIRMWARE / "firmware/docs/device-recovery.md").read_text()
+        stock = dict(re.findall(r"`((?:MINIV|HIFIEC)\d+\.IMG)`[^\n]+?`([a-f0-9]{64})`", source))
+        # Older firmware checkouts name this file without the digest in Companion's player registry.
+        stock.setdefault("HIFIEC40.IMG", "651e8a3080c246c0fb7d3acea080a0507bf15fcf094bf3557b59866eb65f8197")
+        for key, prefix in (("echo-mini-512", "MINIV"), ("echo-mini-8gb", "HIFIEC")):
+            with self.subTest(target=key):
+                table = self.recovery.split(f'id="{key}-verified-images"', 1)[1].split("</table>", 1)[0]
+                images = re.findall(r"<code>(\w+\.IMG)</code></th><td>33,554,436 bytes</td>"
+                                    r"<td><code>([a-f0-9]{64})</code>", table)
+                self.assertEqual(len(images), 3)
+                self.assertEqual(dict(images), {name: sha for name, sha in stock.items() if name.startswith(prefix)})
+        self.assertIn('href="recovery.html#echo-mini-512-verified-images"', install_guide(self.preview, "echo-mini-512"))
+        large = install_guide(self.preview, "echo-mini-8gb")
+        first = large.split('id="echo-mini-8gb-first-install"', 1)[1].split("</section>", 1)[0]
+        self.assertLess(first.index("HIFIEC90.IMG"), first.index('data-release-stock-asset="echo-mini-8gb"'))
+        before_backup = self.recovery.split('id="backup"', 1)[0]
+        self.assertIn("<code>ECHOECHO.img</code> and <code>SHA256SUMS</code>", before_backup)
+
+    def test_hardware_and_build_guides_describe_the_neo_clock(self):
+        hardware = (SITE / "hardware.html").read_text()
+        neo = hardware.split('id="fosi-neo-hardware"', 1)[1]
+        self.assertIn("PCF8563-compatible clock shares I²C0 with the DAC", neo)
+        self.assertIn("0x51", neo)
+        self.assertIn("up to 50 MHz", hardware)
+        self.assertIn("falls back to the 24 MHz crystal", hardware)
+        build = (SITE / "build.html").read_text()
+        self.assertIn("stop playback before setting or syncing the clock", build)
+        self.assertIn("The DAP Neo stores local time", build)
+
+
 class FosiDapNeoSiteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -743,7 +827,7 @@ class PlayerPathTests(unittest.TestCase):
                 marks = ["companion-install-card", f'id="{target_id}-manual-download"', f'id="{target_id}-get-player"']
                 self.assertEqual([get.index(mark) for mark in marks], sorted(get.index(mark) for mark in marks))
                 self.assertIn(f"<h3>Companion for {target['shortName']}</h3>", get)
-                self.assertIn('<h3 class="manual-install-title">Or copy the file over USB</h3>', get)
+                self.assertIn('<h3 class="manual-install-title">Copy the file over USB</h3>', get)
                 self.assertEqual(get.count("data-player-release-box="), len(player["tracks"]))
                 self.assertNotIn("Recommended", guide)
                 # companion.html offers Companion 1.0, which doesn't know these players: no download button.
@@ -813,7 +897,8 @@ class PlayerPathTests(unittest.TestCase):
         companion = (SITE / "companion.html").read_text()
         current = site_install.companion_offered(companion)
         self.assertLess(current, (1, 1))
-        later = companion.replace("desktop-v{}.{}.".format(*current), "desktop-v1.1.")
+        later = companion.replace("desktop-v{}.{}.".format(*current), "desktop-v1.1.").replace(
+            "macos-arm64.dmg", "macos-universal.dmg")
         html = site_install.fill(source, config, later)
         for target_id in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             with self.subTest(target=target_id):

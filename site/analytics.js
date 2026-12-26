@@ -139,7 +139,7 @@
     else if (/\.(?:dmg|exe|appimage)$/.test(file) || file.startsWith('gnarlyr-desktop-') ||
              release?.[1].startsWith('desktop-')) {
       kind = 'companion';
-      platform = ['macos-arm64', 'windows-x64', 'linux-x86_64'].find((name) => file.includes(name)) || 'all';
+      platform = ['macos-universal', 'macos-arm64', 'windows-x64', 'linux-x86_64'].find((name) => file.includes(name)) || 'all';
     }
 
     const tag = release?.[1] || (archive && url.pathname.match(/\/archive\/refs\/tags\/([^/]+)\.(?:zip|tar\.gz)$/i)?.[1]);

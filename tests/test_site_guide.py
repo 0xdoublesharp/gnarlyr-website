@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import re
 import sys
 import unittest
 from unittest import mock
@@ -7,7 +8,9 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from site_guide import FIRMWARE, CONFIG, firmware_settings, guide_errors, players_config, track_settings, track_sources
+from site_guide import (FIRMWARE, CONFIG, firmware_settings, guide_errors, inside, players_config,
+                        track_settings, track_sources, visible)
+from site_locales import Document
 
 
 class GuideCoverageTests(unittest.TestCase):
@@ -21,6 +24,25 @@ class GuideCoverageTests(unittest.TestCase):
     def issues(self, old, new):
         self.assertIn(old, self.source)
         return guide_errors(self.site, self.source.replace(old, new, 1), self.config, self.settings)
+
+    def test_ape_limits_match_the_firmware_selected_for_the_site(self):
+        header = (FIRMWARE / "firmware/platform/device/logic/include/device/ape_track.h").read_text()
+        rates = re.findall(r"\{(\d+),\s*(\d+),\s*\d+,\s*(\d+)\}", header)
+        # Level, mono, and highest stereo rate including the boosted clock.
+        self.assertEqual(rates, [("1000", "192000", "192000"), ("2000", "192000", "96000"),
+                                 ("3000", "96000", "48000")],
+                         "Reconcile the APE levels and rates in Build, Comparison and Companion with this firmware")
+        for page in ("build.html", "comparison.html"):
+            row = next(line for line in (self.site / page).read_text().splitlines()
+                       if "Extra High and Insane" in line)
+            self.assertRegex(row, r"Extra High and Insane are (?:not supported|unsupported)")
+
+    def test_export_instructions_match_the_players_log_filename(self):
+        firmware = (FIRMWARE / "firmware/docs/user-guide.md").read_text()
+        self.assertIn("/.scrobbler.log", firmware)
+        self.assertEqual(".scrobbler-" in firmware, ".scrobbler-" in self.source,
+                         "Check numbered log exports after clearing history and which files Companion imports")
+        self.assertIn("Scrobbles → Save a copy", self.source)
 
     def test_a_shared_topic_stays_linked_and_visible_in_each_guide(self):
         errors = self.issues('<section class="doc-section" id="sound"',
@@ -60,11 +82,23 @@ class GuideCoverageTests(unittest.TestCase):
         self.assertIn("echo documents a setting for another player: STR_WHEEL_ACCELERATION", errors)
         self.assertIn("echo-mini documents a setting for another player: STR_WHEEL_ACCELERATION", errors)
 
-    def test_charging_in_dac_mode_is_scoped_to_players_with_charge_control(self):
-        errors = self.issues('data-guide-model="echo fosi-neo" data-guide-setting="STR_CHARGING"',
-                             'data-guide-setting="STR_CHARGING"')
-        self.assertIn("echo-mini documents a setting for another player: STR_CHARGING", errors)
-        self.assertNotIn("fosi-neo documents a setting for another player: STR_CHARGING", errors)
+    def test_usb_charging_covers_both_mini_variants_only_on_the_new_track(self):
+        errors = self.issues('data-guide-setting="STR_CHARGING"',
+                             'data-guide-model="echo fosi-neo" data-guide-setting="STR_CHARGING"')
+        self.assertIn("echo-mini 1.1 undocumented settings: STR_CHARGING", errors)
+        doc = Document(self.source)
+        row = next(node for node in doc.nodes if node["attrs"].get("data-guide-setting") == "STR_CHARGING")
+        self.assertFalse(visible(row, "echo", "echo", "1.0", previews=False))
+        for model in self.config["players"]:
+            with self.subTest(model=model):
+                choices = " ".join(self.source[node["inside"]:node["stop"]] for node in doc.nodes
+                                   if inside(node, row) and "data-guide-model" in node["attrs"]
+                                   and visible(node, model, "echo", "1.1", previews=False))
+                self.assertIn("Charge fully", choices)
+                self.assertIn("Don’t charge", choices)
+                self.assertEqual("Stop at 80%" in choices, model != "echo-mini")
+                self.assertEqual("512 MB" in choices, model == "echo-mini")
+                self.assertEqual("8 GB" in choices, model == "echo-mini")
 
     def test_hardware_specific_controls_cannot_leak_into_another_guide(self):
         errors = self.issues('data-guide-model="echo fosi-neo" data-guide-setting="STR_PLUG_RUN_USB"',

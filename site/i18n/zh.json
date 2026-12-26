@@ -243,9 +243,9 @@
       "translation": "显示选项"
     },
     "home.m048": {
-      "source": "Change the text size or turn the screen to portrait. On Now Playing, choose Cover, Cover (Full), Cassette, VU meters, or Spectrum. Gnarlyr 1.1 adds Audio Scope.",
-      "source_sha256": "2f9e157b16c31be8022f867bd3fa4787d561ae7d0c160e9e7486a8394f0662a8",
-      "translation": "调整字号或切换到竖屏。“正在播放”界面可选封面、全屏封面、磁带、VU 表或频谱。Gnarlyr 1.1 还新增了 Audio Scope。"
+      "source": "Change the text size or turn the screen to portrait. Choose a cover, VU meters, Spectrum, or a tape deck on Now Playing. Gnarlyr 1.1 adds Audio Scope and Stereo Wave.",
+      "source_sha256": "4179cb585265edcb033bee8b12ca2acf0bee5b26caedd0961cf3683216226895",
+      "translation": "调整字号或切换到竖屏。“正在播放”界面可显示封面、VU 表、频谱或录音机。Gnarlyr 1.1 还新增了示波器和立体声波形。"
     },
     "home.m049": {
       "source": "Personalization →",
@@ -1053,9 +1053,9 @@
       "translation": "音乐字库"
     },
     "home.fonts-download": {
-      "source": "Download music fonts →",
-      "source_sha256": "de74d8a02134796ac6dd20ff3fe7329fdcb57994acdd6f8581f4c25df9c08809",
-      "translation": "下载音乐字库 GNARLYR.FNT →"
+      "source": "Music font options →",
+      "source_sha256": "a46809650f7943a4aba99334039f60890421ce888e850ce6a6445ca32fe4c56f",
+      "translation": "选择音乐字库 GNARLYR.FNT →"
     },
     "home.fonts-footer": {
       "source": "Music fonts",
@@ -1138,9 +1138,9 @@
       "translation": "更好用的 USB DAC"
     },
     "home.m207": {
-      "source": "Five looks for the screen, its own brightness, and your equalizer on every sound from your computer.",
-      "source_sha256": "4bd511345e300e2a27edfe8fe08ae2dcb7e849ebaca19ef742399eb37f7bb4bc",
-      "translation": "五种屏幕样式、独立的亮度设置，电脑的所有声音都会经过你的均衡器。"
+      "source": "Choose from five looks, set the brightness, and use your equalizer for PCM audio from your computer.",
+      "source_sha256": "a8582a1d80aa7fd7c9fe100b95f976ac31c337c49462a4f10f6c05b354bb8efa",
+      "translation": "可选用五种显示样式，单独调节亮度，并用均衡器调整电脑传来的 PCM 音频。"
     },
     "home.m208": {
       "source": "Three players, one Gnarlyr",

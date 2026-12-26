@@ -239,6 +239,7 @@ test('release and direct download clicks send one event with artifact metadata',
   const firmwareTag = 'v1.0.0-beta.1';
   const desktopTag = 'desktop-v1.0.0-beta.1';
   const downloads = [
+    [desktopTag, `${brand}-desktop-macos-universal.dmg`, 'companion', 'macos-universal'],
     [desktopTag, `${brand}-desktop-macos-arm64.dmg`, 'companion', 'macos-arm64'],
     [desktopTag, `${brand}-desktop-macos-arm64.zip`, 'companion', 'macos-arm64'],
     [desktopTag, `${brand}-desktop-windows-x64.exe`, 'companion', 'windows-x64'],

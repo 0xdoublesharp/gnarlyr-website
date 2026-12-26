@@ -92,6 +92,18 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         self.assertIn("MBR", page)
         self.assertIn("GPT", page)
 
+    def test_companion_preview_and_release_notes_describe_the_same_workflows(self):
+        def items(page, section):
+            text = (publisher.SITE / page).read_text().split(f'id="{section}"', 1)[1].split("</section>", 1)[0]
+            return re.findall(r"<li>(.*?)</li>", text, re.S)
+
+        guide = items("companion.html", "companion-1-1-alpha")
+        self.assertEqual(guide, items("changelog.html", "companion-1-1-0-alpha"))
+        workflows = " ".join(guide)
+        for phrase in ("Player health", "Confirm this version", "Remove the microSD card", "My Themes",
+                       "Find album cover", "QOA", "HE-AAC v1/v2", "Export plays", "4,096", "Nightly"):
+            self.assertIn(phrase, workflows)
+
     def test_routes_follow_the_published_players_config(self):
         files = {
             "players-config.js": f'/* manifest */ globalThis.{publisher.PLAYERS_CONFIG_GLOBAL} = '.encode()

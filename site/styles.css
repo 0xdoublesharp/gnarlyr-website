@@ -760,6 +760,11 @@ footer nav a:is(:hover, [aria-current="page"]) { background: none; color: var(--
 .data-table tbody th { width: 32%; }
 .data-table td { color: var(--muted); }
 .data-table code { font-size: .85em; }
+.recovery-table { margin-top: 22px; overflow-x: auto; }
+.recovery-table .data-table { min-width: 34rem; margin-top: 0; }
+.recovery-table .data-table tbody th { width: auto; }
+.recovery-table .data-table td:last-child { min-width: 12rem; padding-right: 0; }
+.recovery-table td:last-child code { user-select: all; }
 
 #compatibility > .intro, #compatibility > .hardware-link { max-width: none; }
 .spec-links { flex-wrap: wrap; gap: 0 20px; margin-top: 12px; }

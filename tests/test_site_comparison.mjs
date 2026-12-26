@@ -296,7 +296,7 @@ function load(address, { restoredWeight, stored, clipboard = workingClipboard(),
       body.append(element('tr', {}, [cell, ...peers]));
     }
     const codecs = root.querySelector('#codecs tbody');
-    for (const key of ['dsd', 'wavpack', 'qoa', 'm3u', 'cue', 'he-aac', 'usb-dac', 'bluetooth', 'bluetooth-in']) {
+    for (const key of ['dsd', 'wavpack', 'qoa', 'm3u', 'cue', 'he-aac', 'm4b', 'usb-dac', 'bluetooth', 'bluetooth-in']) {
       const markup = html.match(new RegExp(`data-${own}-format="${key}"><span[^>]*>.*?</span>(.*?)</td>`))?.[1];
       assert.ok(markup, `Missing codec entry for ${key}`);
       const [prefix, variant] = markup.split('<span data-variant>');
@@ -695,17 +695,24 @@ test('each build names its player in both column headings and carries the 1.1 fe
   const text = (key, id) => view.query(spec(key, id)).textContent;
   const codec = (key, id) => view.query(`#codecs td[data-player="${id}"][data-${own}-format="${key}"]`).textContent;
   for (const id of [echoAlpha, mini, neo]) {
-    assert.match(text('views', id), /6 player views.*Audio Scope.*Sleeve/);
+    assert.match(text('views', id), /7 player views.*Audio Scope.*Stereo Wave.*Sleeve/);
     assert.match(text('cover', id), /Cover \(Full\).*large-cover Cover Flow/);
     assert.match(text('lyrics', id), /LRC.*embedded synced lyrics/);
     assert.match(text('headphones', id), /volume steps/i);
     assert.match(text('language', id), /flipped landscape.*emoji/);
     assert.match(codec('cue', id), /APE/);
-    assert.match(codec('he-aac', id), /AAC-LC core/);
+    assert.match(codec('m4b', id), /HE-AAC.*255 chapters.*Fragmented/);
+    assert.match(codec('he-aac', id), /HE-AAC v1 and v2.*SBR and Parametric Stereo.*No xHE-AAC/);
+    assert.match(codec('wavpack', id), /Hybrid.*96 kHz.*48 kHz for Very High stereo/);
+    assert.match(text('browse', id), /Radio.*offline/);
+    assert.match(text('playlists', id), /99 tracks.*pauses count.*radio\.m3u8/);
   }
+  assert.match(text('usb-dac', mini), /512 MB MINI.*Charge fully or Don’t charge.*8 GB MINI always charges/);
+  assert.doesNotMatch(text('views', echo), /Stereo Wave/);
   assert.match(text('controls', neo), /double-click Center to go back.*hold Vol± to skip/);
   assert.doesNotMatch(text('lyrics', echo), /embedded/);
   assert.doesNotMatch(codec('cue', echo), /APE/);
+  assert.doesNotMatch(codec('m4b', echo), /HE-AAC|Fragmented/);
   assert.match(codec('he-aac', echo), /×/);
 });
 

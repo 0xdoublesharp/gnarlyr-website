@@ -1562,8 +1562,30 @@
 
     const hasReleaseSlots = releaseSlots.size > 0 || releaseSummarySlots.length > 0;
     const lastRenderedTargetSigs = Object.create(null);
+    const fontLinks = document.querySelectorAll('[data-font-asset]');
+    const fontTag = 'fonts-v1';
+
+    function renderMusicFonts() {
+      const release = releaseAssets.find(item => item?.tag_name === fontTag && !item.draft && !item.prerelease);
+      const assets = Array.isArray(release?.assets) ? release.assets : [];
+      let hasCore = false;
+      for (const link of fontLinks) {
+        const name = link.dataset.fontAsset;
+        const href = `${releasesBaseUrl()}/download/${fontTag}/${name}`;
+        const available = assets.some(asset => asset?.name === name && asset.size > 0
+          && asset.browser_download_url === href);
+        link.hidden = !available;
+        if (available) {
+          link.setAttribute('href', href);
+          if (name === 'GNARLYR.FNT') hasCore = true;
+        } else link.removeAttribute('href');
+      }
+      const pending = document.querySelector('[data-font-pending]');
+      if (pending) pending.hidden = hasCore;
+    }
 
     function renderReleases() {
+      if (fontLinks.length) renderMusicFonts();
       if (!hasReleaseSlots) return;
       const changedTargets = new Set();
       for (const targetId of VALID_TARGETS) {
@@ -1645,6 +1667,7 @@
       const missingPinnedTags = (byTag) => {
         const current = resolveAllReleases([...byTag.values()], { includeManifestFallback: false });
         const tags = new Set();
+        if (fontLinks.length && !byTag.has(fontTag)) tags.add(fontTag);
         for (const targetId of VALID_TARGETS) {
           const targetConfig = TARGET_MAP.get(targetId);
           const info = current[targetId];
@@ -1681,7 +1704,7 @@
         const ingest = (items) => {
           for (const item of items) {
             if (!item || item.draft) continue;
-            if (!parseVersionTag(item.tag_name) && !/^languages-v[0-9A-Za-z.-]+-r[1-9]\d{0,7}$/.test(item.tag_name)) continue;
+            if (item.tag_name !== fontTag && !parseVersionTag(item.tag_name) && !/^languages-v[0-9A-Za-z.-]+-r[1-9]\d{0,7}$/.test(item.tag_name)) continue;
             if (!byTag.has(item.tag_name)) byTag.set(item.tag_name, compactItem(item));
           }
         };
@@ -1714,7 +1737,7 @@
               continue;
             }
             const tagData = await tagResp.json();
-            if (tagData && !tagData.draft && parseVersionTag(tagData.tag_name)) {
+            if (tagData && !tagData.draft && tagData.tag_name === tag && (tag === fontTag || parseVersionTag(tag))) {
               byTag.set(tagData.tag_name, compactItem(tagData));
             }
           } catch {
@@ -2545,7 +2568,7 @@
       notify: false,
     });
 
-    const needsReleases = hasReleaseSlots || playerFunnel || releaseCtas.length || document.querySelector('#download-packs');
+    const needsReleases = hasReleaseSlots || playerFunnel || releaseCtas.length || fontLinks.length || document.querySelector('#download-packs');
     const cachedReleases = needsReleases ? readSessionCache(RELEASES_CACHE_KEY) : null;
     releaseAssets = cachedReleases || [];
     resolvedReleases = resolveAllReleases(cachedReleases || [], { includeManifestFallback: !cachedReleases });
@@ -2554,7 +2577,8 @@
     syncReleaseCtas();
     if (needsReleases) {
       renderReleases();
-      if (!cachedReleases && typeof fetch === 'function' && /^https?:$/i.test(location.protocol || '')) {
+      const missingFonts = fontLinks.length && !cachedReleases?.some(item => item?.tag_name === fontTag);
+      if ((!cachedReleases || missingFonts) && typeof fetch === 'function' && /^https?:$/i.test(location.protocol || '')) {
         refreshReleases({ force: true });
       }
     }

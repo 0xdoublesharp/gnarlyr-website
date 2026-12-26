@@ -49,7 +49,8 @@
   <p>Your ECHO keeps a main copy of its firmware in Slot 1 and a backup in Slot 2. This guide backs up both slots, then writes and verifies Slot 2 before touching Slot 1.</p>
   <ul class="detail-list">
     <li><strong>Charge the player</strong> and copy off any music or personal files if its USB drive still mounts.</li>
-    <li><strong>Your firmware file:</strong> Gnarlyr’s <code>ECHOECHO.img</code>, or FiiO’s official <code>ECHOV310.IMG</code> or <code>ECHOV200.IMG</code>.</li>
+    <li><strong>For Gnarlyr,</strong> download <code>ECHOECHO.img</code> and <code>SHA256SUMS</code> from the <a href="/echo/install.html#manual-download">same ECHO release</a>. Put both files in your work folder so the commands can check the image.</li>
+    <li><strong>For FiiO,</strong> use the official <code>ECHOV310.IMG</code> or <code>ECHOV200.IMG</code>.</li>
     <li><strong>The patched recovery tool:</strong> standard <code>rkdeveloptool</code> does not recognize the ECHO’s USB ID (<code>2207:262d</code>). <a href="build.html#recovery-tools">Build the ECHO-patched tool →</a> (<code>rkdeveloptool-rknanod</code> on macOS, <code>rkdeveloptool</code> on Linux, <code>rkdeveloptool.exe</code> on Windows).</li>
     <li><strong>A data USB cable and a paperclip,</strong> plugged straight into your computer, not a hub. Windows needs a one-time Zadig WinUSB driver; Linux needs <code>sudo</code> or a one-time udev rule (both below).</li>
     <li><strong>A clean work folder</strong> with the recovery tool on your <code>PATH</code> for your firmware file, backups, and readbacks.</li>
@@ -226,7 +227,7 @@ echo &quot;Verified backup saved in $dir&quot;</span></code></pre>
     </div>
   </div>
   <ul class="arg-list">
-    <li><strong>Step 1</strong> reads the first block of each slot and prints 8 bytes at offset <code>0x1F8</code>. Both must show <code>RKnanoFW</code>. If neither does, stop.</li>
+    <li><strong>Step 1</strong> reads the first block of each slot and prints 8 bytes at offset <code>0x1F8</code>. Stop if either slot is missing <code>RKnanoFW</code>.</li>
     <li><strong>Step 2</strong> reads all <code>83,886,080</code> bytes twice into a fresh folder, checks both sizes, and compares the copies. It prints <code>Verified backup saved in …</code> only if every read, size, and comparison passes. Keep the folder until your ECHO starts cleanly.</li>
   </ul>
 </section>
@@ -382,6 +383,7 @@ rkdeveloptool rd</span></code></pre>
 <section class="doc-section" id="stock" aria-labelledby="stock-title">
   <h2 id="stock-title">Option B: Restore FiiO’s firmware (V3.1.0 or V2.0.0)</h2>
   <p class="intro">Write FiiO’s official image into Slot 2, verify it, then write and verify Slot 1. Use this instead of Option A. V3.1.0 or V2.0.0 works. If your ECHO still starts Gnarlyr, <a href="/echo/install.html#return-to-stock">the one-file USB copy</a> is much faster.</p>
+  <div class="recovery-table" role="region" aria-labelledby="stock-title" tabindex="0">
   <table class="data-table">
     <thead><tr><th scope="col">FiiO release</th><th scope="col">Download and file</th><th scope="col">Exact size</th><th scope="col">Blocks to read back</th><th scope="col">SHA-256 fingerprint</th></tr></thead>
     <tbody>
@@ -389,6 +391,7 @@ rkdeveloptool rd</span></code></pre>
       <tr><th scope="row">FiiO V2.0.0</th><td><a href="https://fiio-firmware.fiio.net/ECHO/ECHO%20V2.0.0.zip">ECHO V2.0.0.zip ↗</a> · <code>ECHOV200.IMG</code></td><td><code>39,845,892</code> bytes</td><td><code>77825</code></td><td><code>c6a3b6c86b141c0a428771f8a611fbd44cc12d561acb033a98640b0bf24f8d57</code></td></tr>
     </tbody>
   </table>
+  </div>
   <p>If the internal drive still mounts, delete any <code>ECHOECHO.IMG</code>, <code>GNARLYR.IMG</code>, or <code>ECHOVnnn.IMG</code> from its top folder so FiiO does not reinstall an older file on first boot.</p>
 
   <div class="deck command-deck" data-deck="stock-version">
@@ -736,9 +739,24 @@ rkdeveloptool rd</span></code></pre>
   <h2 id="echo-mini-512-title">Recover an ECHO MINI (512 MB)</h2>
   <p class="intro">FiiO’s download includes two images. Choose the <strong>MINIV</strong> file for the 512 MB model. Never rename an image or use the 8 GB <code>HIFIEC</code> file.</p>
   <ul class="detail-list">
-    <li id="echo-mini-512-stock-return"><strong>Return to stock firmware.</strong> In Connect to computer mode, remove <code>GNRM512.IMG</code> and any older update images from <code>GNR MINI512</code>. Copy just one file to the top of that drive. Use <code>MINIV510.IMG</code> for V5.1.0, <code>MINIV500.IMG</code> for V5.0.0, or <code>MINIV400.IMG</code> for V4.0.0. Eject both drives.</li>
-    <li><strong>Won’t start?</strong> Contact FiiO support and say you have the 512 MB model.</li>
+    <li id="echo-mini-512-stock-return"><strong>Return to stock firmware.</strong> Use <code>MINIV510.IMG</code> for V5.1.0, <code>MINIV500.IMG</code> for V5.0.0, or <code>MINIV400.IMG</code> for V4.0.0. Check the extracted file’s SHA-256 against the table below before copying. In Connect to computer mode, remove <code>GNRM512.IMG</code> and any older update images from <code>GNR MINI512</code>. Copy just the verified image to the top of that drive and eject both drives.</li>
+    <li><strong>Use only the 512 MB recovery steps.</strong> The full-size ECHO’s MaskROM commands write to different sectors.</li>
+    <li><strong>Won’t start?</strong> Contact FiiO support and say you have the 512 MB model. The <a href="companion.html#companion-1-1-alpha">preview of Companion 1.1</a> adds guided recovery with the 512 MB FiiO images below.</li>
   </ul>
+  <h3 id="echo-mini-512-verified-images">ECHO MINI (512 MB) firmware images</h3>
+  <div class="recovery-table" role="region" aria-labelledby="echo-mini-512-verified-images" tabindex="0">
+  <table class="data-table">
+    <caption>FiiO firmware for the 512 MB model. The 8 GB image can be the same size.</caption>
+    <thead>
+      <tr><th scope="col">Filename</th><th scope="col">Size</th><th scope="col">SHA-256</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row"><code>MINIV510.IMG</code></th><td>33,554,436 bytes</td><td><code>d659bd4abdbec73dffc4b2f9bd7eb8a15f4e31bdfd2316f6c3e333b4469fb58a</code></td></tr>
+      <tr><th scope="row"><code>MINIV500.IMG</code></th><td>33,554,436 bytes</td><td><code>73d999d12df337768bc31c2124e5e102523d637b1feaa3c9b3dd36165ae951f1</code></td></tr>
+      <tr><th scope="row"><code>MINIV400.IMG</code></th><td>33,554,436 bytes</td><td><code>d9eb87ada56a9f0f1e3ce02f4656c8832b7618a28e15ecc2a7d2394ba568199d</code></td></tr>
+    </tbody>
+  </table>
+  </div>
   <div class="route-links">
     <a class="text-link" href="https://forum.fiio.com/phoneNote/showNoteContent.do?id=202501210934383987154">Find FiiO’s ECHO MINI releases ↗</a>
     <a class="text-link" href="install.html#echo-mini-512">Installation guide →</a>
@@ -747,11 +765,25 @@ rkdeveloptool rd</span></code></pre>
 </section>
 <section class="doc-section wrap model-guide" id="echo-mini-8gb" aria-labelledby="echo-mini-8gb-title" tabindex="-1">
   <h2 id="echo-mini-8gb-title">Recover an ECHO MINI (8 GB)</h2>
-  <p class="intro">Use only FiiO’s firmware made for the 8 GB model.</p>
+  <p class="intro">Choose the <code>HIFIEC</code> file from FiiO’s archive and check its SHA-256 against the table below. The 512 MB image can be the same size. Never use full-size ECHO sector numbers on a MINI.</p>
   <ul class="detail-list">
     <li id="echo-mini-8gb-stock-return"><strong>Return to stock firmware.</strong> Back up your files, because this can erase internal storage. Then follow <a href="https://github.com/BasilSkyWalk/echopod/blob/v0.15.0/docs/device-recovery.md">EchoPod’s Rockusb recovery guide ↗</a>. FiiO support can also help.</li>
-    <li><strong>Won’t start?</strong> Contact FiiO support and say you have the 8 GB model.</li>
+    <li><strong>Won’t start?</strong> Contact FiiO support and say you have the 8 GB model. The <a href="companion.html#companion-1-1-alpha">preview of Companion 1.1</a> adds guided recovery with the 8 GB FiiO images below.</li>
   </ul>
+  <h3 id="echo-mini-8gb-verified-images">ECHO MINI (8 GB) firmware images</h3>
+  <div class="recovery-table" role="region" aria-labelledby="echo-mini-8gb-verified-images" tabindex="0">
+  <table class="data-table">
+    <caption>FiiO firmware for 8 GB recovery only</caption>
+    <thead>
+      <tr><th scope="col">Filename</th><th scope="col">Size</th><th scope="col">SHA-256</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row"><code>HIFIEC51.IMG</code></th><td>33,554,436 bytes</td><td><code>dca7860a0328ec1c460786c75ddf1856b38161b1bcccb798966ddd61b5bde326</code></td></tr>
+      <tr><th scope="row"><code>HIFIEC50.IMG</code></th><td>33,554,436 bytes</td><td><code>a3eca66875a069abff9737b10229ce968e7718d76f25bf44209e17cdc7302656</code></td></tr>
+      <tr><th scope="row"><code>HIFIEC40.IMG</code></th><td>33,554,436 bytes</td><td><code>651e8a3080c246c0fb7d3acea080a0507bf15fcf094bf3557b59866eb65f8197</code></td></tr>
+    </tbody>
+  </table>
+  </div>
   <div class="route-links">
     <a class="text-link" href="https://forum.fiio.com/phoneNote/showNoteContent.do?id=202501210934383987154">FiiO firmware for ECHO MINI ↗</a>
     <a class="text-link" href="install.html#echo-mini-8gb">Installation guide →</a>
@@ -761,6 +793,7 @@ rkdeveloptool rd</span></code></pre>
 <section class="doc-section wrap model-guide" id="fosi-neo" aria-labelledby="fosi-neo-title" tabindex="-1">
   <h2 id="fosi-neo-title">Recover or restore a Fosi Audio DAP Neo</h2>
     <p class="callout"><strong>Do not run <code>rkdeveloptool-rknanod</code> write (<code>wl</code>) or full-size ECHO sector (<code>81920</code>) commands on a DAP Neo.</strong> The steps below only read and back up the player. If a DAP Neo won’t start or show its drive, contact <a href="https://support.fosiaudio.com/products/dapneo">Fosi Audio support ↗</a>. <code>Power + Side Vol+</code> with USB connected enters loader mode, which only Fosi Audio support tools use.</p>
+  <p>The <a href="companion.html#companion-1-1-alpha">preview of Companion 1.1</a> adds guided recovery for the DAP Neo with a matching Gnarlyr image or one of the <a href="#fosi-neo-verified-images">verified Fosi images</a>. The manual commands below are for inspection and backup only.</p>
   <h3 id="fosi-neo-maskrom">MaskROM entry, inspection, and flash layout</h3>
   <ol class="sequence">
     <li><strong>Enter MaskROM.</strong> Power off the DAP Neo completely and unplug USB. Hold <strong>Vol+ + Vol− + Center (OK)</strong> while plugging a direct USB data cable into your computer (no hub). The screen stays black and the player enumerates as <code>2207:262d</code> (<code>Maskrom</code>, RKnanoD <code>C262</code>).</li>
@@ -768,6 +801,8 @@ rkdeveloptool rd</span></code></pre>
       <pre><code><span class="cmd">rkdeveloptool-rknanod ld &amp;&amp; rkdeveloptool-rknanod rci &amp;&amp; rkdeveloptool-rknanod rid &amp;&amp; rkdeveloptool-rknanod rfi</span><span class="cmd">rkdeveloptool-rknanod rl 0 53248 neo-backup-a.bin &amp;&amp; rkdeveloptool-rknanod rl 0 53248 neo-backup-b.bin &amp;&amp; cmp neo-backup-a.bin neo-backup-b.bin</span></code></pre>
     </li>
   </ol>
+  <div class="recovery-table" role="region" aria-label="DAP Neo flash geometry" tabindex="0">
+  <div class="recovery-table" role="region" aria-labelledby="fosi-neo-verified-images" tabindex="0">
   <table class="data-table">
     <caption>DAP Neo flash geometry · 240 MB internal storage (<code>491,520</code> sectors; readable MaskROM LBA range <code>0..483,327</code> after <code>0x2000</code> IDB offset)</caption>
     <thead>
@@ -779,6 +814,8 @@ rkdeveloptool rd</span></code></pre>
       <tr><th scope="row"><code>DAP Sys</code> user volume</th><td><code>196,608</code> (<code>0x30000</code>)</td><td>146.8 MB FAT32</td><td>Internal user storage outside the firmware slots.</td></tr>
     </tbody>
   </table>
+  </div>
+  </div>
   <h3 id="fosi-neo-stock-return">Return a working DAP Neo to stock firmware</h3>
   <ol class="sequence">
     <li><strong>Download and verify <code>DP3_V162.IMG</code>.</strong> Get the official firmware from <a href="https://support.fosiaudio.com/products/dapneo">Fosi Audio DAP Neo support ↗</a> and confirm its size (<code>13,631,492</code> bytes) and SHA-256 against the table below.</li>

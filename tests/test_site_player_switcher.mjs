@@ -316,6 +316,47 @@ function bootSite({
   return { env, window, document, storage, session, replacedUrls, dispatched, navigations, changeHash };
 }
 
+test('music fonts link only to published files and disappear again if an asset is removed', async () => {
+  const name = identity.id + '.FNT';
+  const core = new FakeElement('a', { 'data-font-asset': name, hidden: true });
+  const table = new FakeElement('a', { 'data-font-asset': 'cjk.tbl', hidden: true });
+  const pending = new FakeElement('p', { 'data-font-pending': '' });
+  const { window } = bootSite({ href: siteOrigin + '/fonts.html', buildDom: body => body.append(core, table, pending) });
+  const api = window[releasesApiName];
+  const asset = { name, size: 123, browser_download_url: repoReleases + '/download/fonts-v1/' + name };
+  const release = { tag_name: 'fonts-v1', assets: [asset] };
+  const unavailable = () => {
+    assert.equal(core.hidden, true);
+    assert.equal(core.hasAttribute('href'), false);
+    assert.equal(pending.hidden, false);
+  };
+  unavailable();
+  for (const invalid of [
+    { draft: true }, { prerelease: true }, { tag_name: 'fonts-v2' },
+    { assets: [{ ...asset, size: 0 }] },
+    { assets: [{ ...asset, browser_download_url: 'https://example.org/' + name }] },
+    { assets: [{ ...asset, browser_download_url: asset.browser_download_url + '.xz' }] },
+  ]) {
+    await api.refresh({ releases: [{ ...release, ...invalid }] });
+    unavailable();
+  }
+  const response = data => ({ ok: true, json: async () => data });
+  for (const listed of [true, false]) {
+    await api.refresh({ force: true, fetch: async url => {
+      if (url.endsWith('/tags/fonts-v1')) return response(release);
+      if (url.includes('/tags/')) return { ok: false, status: 404 };
+      return response(listed ? [release] : []);
+    } });
+    assert.equal(core.hidden, false);
+    assert.equal(core.getAttribute('href'), asset.browser_download_url);
+    assert.equal(pending.hidden, true);
+    assert.equal(table.hidden, true);
+    assert.equal(table.hasAttribute('href'), false);
+    await api.refresh({ releases: [] });
+    unavailable();
+  }
+});
+
 test('player switcher resolves ?player= aliases, updates panels/cards/links, and persists to localStorage', () => {
   const storage = new Map();
   let btns;

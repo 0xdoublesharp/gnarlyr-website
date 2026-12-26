@@ -13,6 +13,14 @@ The header and footer live once in `site/partials.html`. Pages keep `<!-- site-h
 - Sync the browser language catalog with `python3 -B "${SITE_SOURCE_ROOT:-../gnarlyr}/firmware/tools/lang_pack.py" --export-catalogue site/language-catalog.js`. Append `--check` to verify it.
 - Deploy to DoublePaaS: follow [../docs/deployment.md](../docs/deployment.md).
 
+## Release downloads
+
+Check the published firmware and Companion assets against their respective `SHA256SUMS` before editing the download cards. Keep the stable cards when adding a preview. Update firmware pins in `players-config.js`, the language packs, and the matching changelog entries together.
+
+For Companion 1.1, link the Windows x64 installer, universal Mac DMG and Linux x86_64 AppImage from the same release. The universal DMG supports both Apple Silicon and Intel. The separate arm64 DMG serves older updaters. The install guides read the versions offered on `companion.html`.
+
+Music fonts use the separate `fonts-v1` release. The fonts page shows a download only when GitHub lists the matching file. Verify the raw Core, regional and Complete packs, compressed Core, and `cjk.tbl` against the public release before announcing their availability.
+
 ## Translation corrections
 
 Keep the published firmware assets intact. Put its original `firmware.json` and `language-catalog.json` in the same directory. Pass the complete reviewed translation for each changed language. Omitted strings fall back to English.

@@ -410,16 +410,18 @@ class PublishedLanguageTests(unittest.TestCase):
         self.assertIn('href="/companion.html#music-fonts"', fonts.source)
         self.assertIn(f"/{publisher.IDENTITY['data_directory']}/fonts/", fonts.source)
         config = publisher.load_players_config(self.files["players-config.js"])
-        release = config["releasesUrl"] + "/download/fonts-v1/"
         filename = publisher.IDENTITY["id"] + ".FNT"
-        downloads = {node["attrs"]["href"] for node in fonts.nodes if node["tag"] == "a"
-                     and "/download/" in node["attrs"]["href"]}
-        self.assertIn(release + filename, downloads)
-        self.assertIn(release + filename + ".xz", downloads)
-        self.assertIn(release + "cjk.tbl", downloads)
-        self.assertTrue(all(url.startswith(release) for url in downloads))
-        for url in downloads:
-            self.assertIsNotNone(release_package.FONT_NAME.fullmatch(url[len(release):]), url)
+        links = [node["attrs"] for node in fonts.nodes if "data-font-asset" in node["attrs"]]
+        self.assertNotIn("/download/fonts-v1/", fonts.source)
+        self.assertIn("data-font-pending", fonts.source)
+        self.assertIn("Install missing fonts", fonts.source)
+        self.assertEqual({link["data-font-asset"] for link in links},
+                         {filename, filename + ".xz", "cjk.tbl",
+                          *(publisher.IDENTITY["id"] + f"-{suffix}.FNT" for suffix in ("JP", "KR", "TC", "COMPLETE"))})
+        for link in links:
+            self.assertIn("hidden", link)
+            self.assertNotIn("href", link)
+            self.assertIsNotNone(release_package.FONT_NAME.fullmatch(link["data-font-asset"]))
         self.assertNotIn("raw.githubusercontent.com", fonts.source)
         published = publisher.add_player_paths(dict(self.files))
         for player in config["players"]:
@@ -427,7 +429,7 @@ class PublishedLanguageTests(unittest.TestCase):
             self.assertIn('href="/fonts.html"', page)
             self.assertIn(filename, page)
             self.assertIn('lang="zh"', page)
-        self.assertIn('href="/fonts.html">下载音乐字库', self.pages["zh/index.html"].source)
+        self.assertIn('href="/fonts.html">选择音乐字库', self.pages["zh/index.html"].source)
 
     def test_each_page_tracks_only_explicit_public_routes(self):
         expected = {"/", *["/" + name for name in publisher.PUBLIC_FILES if name.endswith(".html")]}

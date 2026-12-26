@@ -243,9 +243,9 @@
       "translation": "Opciones de pantalla"
     },
     "home.m048": {
-      "source": "Change the text size or turn the screen to portrait. On Now Playing, choose Cover, Cover (Full), Cassette, VU meters, or Spectrum. Gnarlyr 1.1 adds Audio Scope.",
-      "source_sha256": "2f9e157b16c31be8022f867bd3fa4787d561ae7d0c160e9e7486a8394f0662a8",
-      "translation": "Cambia el tamaño del texto o gira la pantalla a vertical. En la pantalla de reproducción puedes elegir portada, portada (completa), casete, medidores VU o espectro. Gnarlyr 1.1 añade osciloscopio."
+      "source": "Change the text size or turn the screen to portrait. Choose a cover, VU meters, Spectrum, or a tape deck on Now Playing. Gnarlyr 1.1 adds Audio Scope and Stereo Wave.",
+      "source_sha256": "4179cb585265edcb033bee8b12ca2acf0bee5b26caedd0961cf3683216226895",
+      "translation": "Cambia el tamaño del texto o gira la pantalla a la posición vertical. Al reproducir música, elige la portada, los vúmetros, el espectro o un reproductor de cinta. Gnarlyr 1.1 añade Osciloscopio y Onda estéreo."
     },
     "home.m049": {
       "source": "Personalization →",
@@ -1053,9 +1053,9 @@
       "translation": "Fuentes para música"
     },
     "home.fonts-download": {
-      "source": "Download music fonts →",
-      "source_sha256": "de74d8a02134796ac6dd20ff3fe7329fdcb57994acdd6f8581f4c25df9c08809",
-      "translation": "Descargar fuentes para música →"
+      "source": "Music font options →",
+      "source_sha256": "a46809650f7943a4aba99334039f60890421ce888e850ce6a6445ca32fe4c56f",
+      "translation": "Fuentes para títulos de canciones →"
     },
     "home.fonts-footer": {
       "source": "Music fonts",
@@ -1138,9 +1138,9 @@
       "translation": "Un USB DAC mejor"
     },
     "home.m207": {
-      "source": "Five looks for the screen, its own brightness, and your equalizer on every sound from your computer.",
-      "source_sha256": "4bd511345e300e2a27edfe8fe08ae2dcb7e849ebaca19ef742399eb37f7bb4bc",
-      "translation": "Cinco diseños de pantalla, brillo propio y tu ecualizador en todo lo que suena en tu ordenador."
+      "source": "Choose from five looks, set the brightness, and use your equalizer for PCM audio from your computer.",
+      "source_sha256": "a8582a1d80aa7fd7c9fe100b95f976ac31c337c49462a4f10f6c05b354bb8efa",
+      "translation": "Elige entre cinco vistas, ajusta el brillo y usa el ecualizador para el audio PCM de tu ordenador."
     },
     "home.m208": {
       "source": "Three players, one Gnarlyr",

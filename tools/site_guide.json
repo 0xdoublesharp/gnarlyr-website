@@ -50,7 +50,7 @@
     "STR_WHEEL_ACCELERATION": ["fosi-neo"],
     "STR_WHEEL_FEEDBACK": ["fosi-neo"],
     "STR_WHEEL_BACK_HINT": ["fosi-neo"],
-    "STR_CHARGING": ["echo", "fosi-neo"],
+    "STR_CHARGING": ["echo", "echo-mini", "fosi-neo"],
     "STR_PLUG_CARE_80": ["echo", "fosi-neo"],
     "STR_PLUG_FULL_ONCE": ["echo", "fosi-neo"],
     "STR_PLUG_RUN_USB": ["echo", "fosi-neo"]

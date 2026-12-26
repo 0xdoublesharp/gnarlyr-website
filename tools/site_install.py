@@ -49,9 +49,11 @@ FACTS = {
         "return_intro": "FiiO’s download includes two images. Choose the <strong>MINIV</strong> file for the "
                         "512 MB model. Never rename an image or use the 8 GB <code>HIFIEC</code> file.",
         "return_to_stock": [
-            ("Copy one file.", f'Download <a href="{FIIO_MINI_FIRMWARE}">FiiO’s ECHO MINI firmware ↗</a>. In '
-                               "Connect to computer mode, remove {file} and any older update images from "
-                               "{drive}. Copy just one file to the top of that drive: <code>MINIV510.IMG</code> "
+            ("Download and verify.", f'Get <a href="{FIIO_MINI_FIRMWARE}">FiiO’s ECHO MINI firmware ↗</a>. '
+                                     'Check the extracted file’s SHA-256 against the '
+                                     '<a href="recovery.html#echo-mini-512-verified-images">512 MB firmware images</a>.'),
+            ("Copy one file.", "In Connect to computer mode, remove {file} and any older update images from "
+                               "{drive}. Copy just one file to the top of that drive. Use <code>MINIV510.IMG</code> "
                                "for V5.1.0, <code>MINIV500.IMG</code> for V5.0.0, or <code>MINIV400.IMG</code> "
                                "for V4.0.0."),
             ("Eject.", "Eject both drives."),
@@ -65,8 +67,10 @@ FACTS = {
         "caution": 'Back up your files first. To return to FiiO later, use the '
                    '<a href="recovery.html#echo-mini-8gb">8 GB recovery guide</a>.',
         "first_install": [
-            ("Copy.", "Put {stock_file} at the top level of the {stock_drive} internal drive as the only "
-                      "update image."),
+            ("Check the internal drive.", "Remove any other <code>HIFIEC</code> image from the top level of "
+                                          "{stock_drive}, including <code>HIFIEC90.IMG</code> left by another "
+                                          "firmware. The player may install that file instead."),
+            ("Copy.", "Put {stock_file} at the top level of {stock_drive} as the only update image."),
             ("Eject and wait.", "Eject the drives and wait for the update to finish."),
         ],
         "no_return": 'Back up your files, then follow the <a href="recovery.html#echo-mini-8gb">8 GB recovery '
@@ -97,14 +101,16 @@ FACTS = {
         ],
         "troubleshooting": [
             "<strong>Loader mode:</strong> Power + Side Vol+ with USB connected. Only Fosi Audio support tools use it.",
-            "<strong>MaskROM mode:</strong> Power off and hold Vol+ + Vol− + Center (OK) while plugging in a direct USB data cable (<code>2207:262d</code>). Use it only to inspect the player and back it up. Don’t write to the player in this mode.",
+            "<strong>MaskROM mode:</strong> Power off and hold Vol+ + Vol− + Center (OK) while plugging in a direct USB data cable (<code>2207:262d</code>). Limit manual commands to inspection and backup. Never run manual write commands.",
         ],
         "wont_start": f'Contact <a href="{FOSI_SUPPORT}">Fosi Audio support ↗</a>. {{recovery}}',
     },
 }
 
 
-COMPANION_SYSTEMS = "Free for Windows, macOS, and Linux"
+def companion_systems(offered):
+    mac = "Apple Silicon and Intel" if offered >= (1, 1) else "Apple Silicon"
+    return f"Free for Windows x64, macOS ({mac}), and Linux x86_64"
 
 
 def _attr(value):
@@ -134,15 +140,25 @@ def _steps(items, values):
                    for title, text in items)
 
 
-_COMPANION_DOWNLOAD = re.compile(r'/releases/download/desktop-v(\d+)\.(\d+)\.\d+/')
+_COMPANION_DOWNLOAD = re.compile(
+    r'/releases/download/desktop-v(\d+)\.(\d+)\.(\d+)(-(?:alpha|beta|rc)[.\d-]*)?/([^"\s<>]+)')
 
 
 def companion_offered(companion_html):
-    """The Companion release companion.html offers for download, as (major, minor)."""
-    versions = {tuple(map(int, found)) for found in _COMPANION_DOWNLOAD.findall(companion_html)}
-    if len(versions) != 1:
-        raise ValueError("companion.html: its downloads should come from one Companion release")
-    return versions.pop()
+    """Keep the stable download and allow one separately published preview."""
+    releases = {}
+    for major, minor, patch, suffix, asset in _COMPANION_DOWNLOAD.findall(companion_html):
+        version = (int(major), int(minor), int(patch), suffix)
+        releases.setdefault(version, set()).add(asset)
+    if sum(not version[3] for version in releases) != 1 or len(releases) > 2:
+        raise ValueError("companion.html: expected one Companion release plus an optional preview")
+    for version, assets in releases.items():
+        if version[:2] >= (1, 1):
+            required = {f"{BRAND.lower()}-desktop-{name}" for name in
+                        ("macos-universal.dmg", "windows-x64.exe", "linux-x86_64.AppImage")}
+            if missing := required - assets:
+                raise ValueError(f"companion.html: missing Companion installers: {', '.join(sorted(missing))}")
+    return max(releases)[:2]
 
 
 def companion_card(config, target_id, player, facts, offered):
@@ -158,25 +174,28 @@ def companion_card(config, target_id, player, facts, offered):
         shown = (f'data-release-cta="{_attr(target_id)}" data-release-cta-track="{_attr(track)}" '
                  'data-release-when="available"')
         get = (f'<a class="button companion-install-button" href="companion.html#get" {shown}>Download Companion →</a>'
-               f'<span class="companion-install-systems" {shown}>{COMPANION_SYSTEMS}</span>')
-        eyebrow, title, note = "Start here", "Install with Companion", ""
+               f'<span class="companion-install-systems" {shown}>{companion_systems(offered)}</span>')
+        eyebrow, title = "Start here", "Install with Companion"
+        copy = (f"<p>For a first install, remove the microSD card before connecting your {short}. "
+                f"Put it back after {BRAND} starts.</p>"
+                "<p>Companion downloads the firmware and verifies the copy. On macOS it also remounts the drive, "
+                "checks it again, and ejects it. On Windows and Linux, eject every drive yourself when prompted.</p>")
     else:
         # companion.html still offers a Companion that doesn't know this player, so it gets no download button.
         get = '<a class="button language-secondary" href="companion.html">See what Companion does →</a>'
         eyebrow, title = "On your computer", f"Companion for {short}"
-        note = f"<p>{short} support arrives with Companion {escape(track)}. Until then, install over USB.</p>"
+        copy = f"<p>{short} support arrives with Companion {escape(track)}. Until then, install over USB.</p>"
     return f'''<article class="download-card download-card--featured companion-install-card">
     <div class="companion-install-copy">
       <p class="eyebrow">{eyebrow}</p>
       <h3>{title}</h3>
-      <p>Plug in your {short} and follow the steps. Companion downloads the right firmware, checks it, and copies it to the player.</p>{note}
-      <ul class="companion-install-list"><li>First install and every update</li><li>Albums, playlists, and mixtapes</li><li>Themes, fonts, and language packs</li></ul>
+      {copy}
       <div class="download-actions">
         {get}
       </div>
     </div>
     <a class="companion-install-shot" href="companion.html" tabindex="-1" aria-hidden="true"><img src="assets/companion/library-dark.png" width="1280" height="900" loading="lazy" decoding="async" alt=""></a>
-    <p class="companion-install-other"><a class="text-link" href="#{_attr(target_id)}-manual-download" data-cta="manual">Copy the file over USB instead ↓</a> <a class="text-link" href="#{_attr(target_id)}-get-player" data-cta="shop">{need(player)} ↓</a></p>
+    <p class="companion-install-other"><a class="text-link" href="#{_attr(target_id)}-manual-download" data-cta="manual">Copy the file over USB ↓</a> <a class="text-link" href="#{_attr(target_id)}-get-player" data-cta="shop">{need(player)} ↓</a></p>
   </article>'''
 
 
@@ -264,7 +283,8 @@ def guide(config, target_id, offered):
         raise ValueError(f"tools/site_install.py needs return-to-stock facts for {target_id}")
     troubles = [
         "<strong>Update not recognized:</strong> check the filename and location, and that it is the only update image.",
-        "<strong>Hangs during a trial:</strong> hold Power for 10 seconds to restart.",
+        '<strong>Hangs during a trial.</strong> Hold Power for 10 seconds to restart. After three failed attempts, '
+        'the next start with at least 20% battery or USB power <a href="build.html#trial-updates">restores the backup</a>.',
         f"<strong>Won’t start:</strong> {facts['wont_start'].format(**values)}",
         *facts.get("troubleshooting", ()),
         f'<strong>Report a problem:</strong> <a href="{feedback}">share feedback ↗</a> with the version from '
@@ -284,7 +304,7 @@ def guide(config, target_id, offered):
 <section class="doc-section" id="{key}-get" aria-labelledby="{key}-title">
   <h2 id="{key}-title">Firmware for {short}</h2>
   <div {steps}>{companion_card(config, target_id, player, facts, offered)}
-  <h3 class="manual-install-title">Or copy the file over USB</h3>
+  <h3 class="manual-install-title">Copy the file over USB</h3>
   <p class="intro">{facts["intro"]}</p></div>
   <div class="{grid}">
     <article class="download-card release-card" id="{key}-manual-download" data-player-release-box="{key}" data-release-mode="card"></article>
@@ -306,7 +326,7 @@ def guide(config, target_id, offered):
 <section class="doc-section" id="{key}-update" {steps} aria-labelledby="{key}-update-title"><h2 id="{key}-update-title">Update {BRAND}</h2><p class="intro">For {article(target["shortName"])} already running {BRAND}.</p><ol class="sequence">
 <li><strong data-release-update-step-title="{key}">Copy.</strong> In Connect to computer mode, copy {values["file"]} to the top level of the {values["drive"]} internal drive as the only update image.<span data-release-update-checksum="{key}" data-checksum-mode="sentence" hidden></span></li>
 <li><strong>Eject and restart.</strong> Eject every drive and keep USB connected until installation finishes. Then unplug, restart, and check Settings → About.</li>
-<li><strong>Confirm the update.</strong> Reconnect in Connect to computer mode, copy a small file, and eject cleanly. This ends the update’s trial.</li>
+<li><strong>Confirm the update.</strong> Reconnect in Connect to computer mode, copy a small file to the {values["drive"]} internal drive, and safely eject every drive. A microSD write alone won’t confirm the trial. Keep USB connected until “Saving this version as the backup” finishes. If interrupted, repeat this step before installing another update.</li>
 </ol><details data-release-verify-block="{key}" hidden><summary>Check the copied file on macOS</summary><div class="answer"><div class="command" role="group" aria-labelledby="{key}-verify-command-title"><div class="command-header"><h3 id="{key}-verify-command-title">Check the image’s SHA-256</h3><button class="copy-button" type="button" data-copy="{key}-verify-command" aria-label="Copy verification command"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg><span>Copy</span></button></div><pre><code id="{key}-verify-command" data-release-verify-command="{key}" data-verify-volume="{_attr(target["volumeLabel"])}"><span class="cmd">shasum -a 256 &quot;/<wbr>Volumes/<wbr>{escape(target["volumeLabel"])}/<wbr>{escape(target["primaryAsset"])}&quot;</span></code></pre><p class="copy-status" id="{key}-verify-command-status" role="status" aria-live="polite"></p></div><p>Compare the result with <code data-release-update-checksum-file="{key}"></code>. Copy with <code>cp -X</code> and remove any <code data-release-update-asset="{key}" data-asset-prefix="._">._{escape(target["primaryAsset"])}</code> beside the image.</p></div></details></section>
 <section class="doc-section" id="{key}-return-to-stock" {steps} aria-labelledby="{key}-return-to-stock-title"><h2 id="{key}-return-to-stock-title">Return to {vendor} firmware</h2>{stock_return}</section>
 <section class="doc-section" id="{key}-recovery" {steps} aria-labelledby="{key}-recovery-title"><h2 id="{key}-recovery-title">Troubleshooting</h2><ul class="detail-list">{"".join(f"<li>{item}</li>" for item in troubles)}</ul><p><a href="{_attr(routes["docs"])}">Player guide</a> · <a href="{_attr(routes["hardware"])}">{short} hardware</a> · <a href="build.html">Developer tools</a></p></section>
@@ -331,6 +351,8 @@ def fill(source, config, companion_html, preview_companion=None):
         raise ValueError(f"install.html needs one {MARKER}")
     source = re.sub(r'<span data-builtin-theme-count>\d+</span>',
                     f'<span data-builtin-theme-count>{builtin_theme_count()}</span>', source)
+    source = re.sub(r'<span class="companion-install-systems">[^<]+</span>',
+                    f'<span class="companion-install-systems">{companion_systems(offered)}</span>', source)
     written = [target_id for target_id in config["targets"] if f'id="{target_id}"' in source]
     guides = [guide(config, target_id, offered) for player in config["players"] for target_id in player["targets"]
               if target_id not in written]

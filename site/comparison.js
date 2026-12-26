@@ -25,9 +25,9 @@
   const weights = [...prioritySelect.options].map(option => option.value);
   const alphaSpecs = {
     transfers: ['optional auto rescan', 'Prepare one library and its covers in Companion, or let the player scan both drives. Turn off Auto rescan to choose when it checks for changes.', 'docs.html#combined-library', 'Combined library'],
-    browse: ['genres by album or artist', 'Browse a genre by album or artist. Search ignores accents and letter case. Save a filter or open a Smart List to revisit your favorites.', 'docs.html#smart-lists', 'Library and Smart Lists'],
+    browse: ['genres by album or artist', 'Browse a genre by album or artist. Search ignores accents and letter case. Save a filter or open a Smart List. Radio uses the clock to play stations from your own music, even offline.', 'docs.html#smart-lists', 'Library and Smart Lists'],
     playlists: ['74/80 min MixCDs · M3U8 export',
-      'Reorder songs, make a two-sided tape, or finalize a MixCD with gapless playback or two-second pauses. Export a plain mix as M3U8 when its songs are on one drive.',
+      'Make a two-sided tape or a MixCD with up to 99 tracks. Two-second pauses count toward disc time. Export a plain mix as M3U8 when its songs are on one drive. End a playlist name in .radio.m3u or .radio.m3u8 to play it on a schedule.',
       'docs.html#tapes', 'Mixtapes and MixCDs'],
     cover: ['large-cover Cover Flow', 'The chosen album sits in front of its smaller neighbors, in landscape or portrait. With the Sleeve theme, the color follows the album cover. Mark favorites in Cover Flow, see bigger art in Cover (Full), or browse an artist’s albums by year.', 'docs.html#music', 'Cover Flow'],
     lyrics: ['embedded synced lyrics', 'Follow timed lyrics from an LRC file beside the song, or from the song’s own tags.', 'docs.html#words', 'Lyrics'],
@@ -35,11 +35,12 @@
     language: ['flipped landscape · right-to-left menus · emoji and symbols', 'English, German, Spanish, French, Japanese, Portuguese and Simplified Chinese are built in. Titles and lyrics show emoji, common symbols, Greek and accented letters without extra files. Add language packs and fonts for other scripts. Arabic and Hebrew packs use right-to-left menus.', 'docs.html#languages', 'Language and font settings'],
   };
   const alphaCodecs = {
-    wavpack: 'Lossless or hybrid, 8 to 24-bit, mono or stereo. Fast and Normal to 192 kHz. High and Very High to 192 mono / 96 stereo. Hybrid plays from the .wv file alone to 96, or 48 stereo at Very High. Rates in kHz.',
+    wavpack: 'Lossless or hybrid, 8 to 24-bit, mono or stereo. Lossless Fast and Normal play up to 192 kHz. High and Very High reach 192 kHz mono or 96 kHz stereo. Hybrid plays from the .wv file alone up to 96 kHz, or 48 kHz for Very High stereo.',
     qoa: 'Mono and stereo files with a declared sample count and a fixed sample rate.',
     m3u: 'Export plain mixes as M3U8 from a single drive.',
     cue: 'FLAC, WAV, MP3, APE, or WavPack.',
-    'he-aac': 'HE-AACv1 plays its AAC-LC core. No HE-AACv2 or xHE-AAC.',
+    m4b: 'AAC-LC, HE-AAC v1/v2 or ALAC. Up to 255 chapters from Nero lists or QuickTime tracks. Fragmented M4B books also play.',
+    'he-aac': 'HE-AAC v1 and v2 in M4A and M4B, including SBR and Parametric Stereo. No xHE-AAC.',
   };
   const priceOf = player => table.querySelector(`#player-price-row [data-player="${player}"] summary`)?.textContent;
   // First-install wording follows the target's stockInstallVerified and stockInstallAlpha flags.
@@ -53,11 +54,11 @@
       : `Use ${neoStock} on Fosi firmware and ${neoUpdate} to update Gnarlyr. Copy the image to internal storage and eject.`;
   const screen = (id, fallback) => playerApi?.getProfile(id)?.screen?.label || fallback;
   const alphaViews = (id, size, deck) => [
-    screen(id, size) + ' · ' + deck + ' · 6 player views · Audio Scope · Sleeve theme · screen transitions · animated themes',
-    `Choose Cover, Cover (Full), ${deck}, VU meters, Spectrum or Audio Scope. Sleeve, the default of seven built-in themes, takes its color from the album cover. Customize Home, the status bar and screen transitions. Themes can animate startup and shutdown.`,
+    screen(id, size) + ' · ' + deck + ' · 7 player views · Audio Scope · Stereo Wave · Sleeve theme · screen transitions · animated themes',
+    `Choose Cover, Cover (Full), ${deck}, VU meters, Spectrum, Audio Scope or Stereo Wave. Sleeve, the default of seven built-in themes, takes its color from the album cover. Customize Home, the status bar and screen transitions. Themes can animate startup and shutdown.`,
     'docs.html#playing-styles', 'Player views',
   ];
-  // ECHO and DAP Neo can set charging for USB audio. ECHO MINI cannot.
+  // ECHO and DAP Neo have five charging options. The MINI choices depend on storage.
   const dacWithCharging = 'five looks · saved charging choice · DoP64 · software EQ · hardware EQ';
   const devices = {
     echo: { heading: 'ECHO', slug: 'echo', preset: 'echo' },
@@ -77,7 +78,7 @@
         install: ['choose 512 MB or 8 GB', 'Match the first-install image to the internal storage, then copy it to the ECHO MINI drive and eject.', 'install.html#choose-player', 'Select your MINI edition'],
         restore: ['512 MB file restore · 8 GB recovery tools', 'The 512 MB model can restore FiiO firmware by USB file copy. The 8 GB model needs separate recovery tools or FiiO support.', 'recovery.html#choose-player', 'ECHO MINI recovery guide', 3],
         battery: ['', 'Check the estimated time left and choose Charge & play to listen while the ECHO MINI charges over USB.', 'docs.html#power', 'ECHO MINI power settings'],
-        'usb-dac': ['five looks · PCM only · software EQ', 'Choose level bars, VU meters, a spectrum, Audio Scope or a quiet black screen. Your equalizer shapes USB PCM with up to ten filters at every rate up to 192 kHz, and Companion 1.1 can edit EQ live. Play sends play/pause to the computer. The volume buttons adjust the player. UAC1 supports 16- or 24-bit PCM at 44.1 or 48 kHz.', 'docs.html#usb-dac-audio', 'ECHO MINI USB audio guide'],
+        'usb-dac': ['five looks · PCM only · software EQ · charging choice on 512 MB', 'Choose level bars, VU meters, a spectrum, Audio Scope or a quiet black screen. Your equalizer shapes USB PCM with up to ten filters at every rate up to 192 kHz, and Companion 1.1 can edit EQ live. Play sends play/pause to the computer. The volume buttons adjust the player. UAC1 supports 16- or 24-bit PCM at 44.1 or 48 kHz. The 512 MB MINI saves your choice of Charge fully or Don’t charge. The 8 GB MINI always charges during USB audio.', 'docs.html#usb-dac-audio', 'ECHO MINI USB audio guide'],
         controls: ['8 tap/hold mappings · jumps & preview seek · configurable button combinations', 'Remap Play, Menu and both volume buttons. Hold Power and press a volume button to skip tracks while locked. Buttons can also wake the screen. The MINI does not support inline headset remotes.', 'docs.html', 'ECHO MINI player guide'],
         jacks: ['3.5 mm single-ended · 4.4 mm balanced', 'The ECHO MINI has both wired headphone outputs.', 'hardware.html#compatibility', 'ECHO MINI audio hardware'],
       },
