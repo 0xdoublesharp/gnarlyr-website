@@ -491,6 +491,8 @@ def _player_link_targets(players, targets):
             names[alias] = slug
         for page in ("install.html", "recovery.html"):
             routes[page, target_id] = slug
+        # A checksum table always belongs to the named hardware, even from another player's guide.
+        routes["recovery.html", f"{target_id}-verified-images"] = slug
     return names, routes
 
 

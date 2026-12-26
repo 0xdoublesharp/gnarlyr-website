@@ -159,6 +159,21 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         ):
             self.assertIn(expected, page)
 
+    def test_recovery_checksums_always_open_the_named_hardware(self):
+        routes = {"echo-mini-512": "echo-mini", "echo-mini-8gb": "echo-mini", "fosi-neo": "fosi-dap-neo"}
+        files = {
+            "players-config.js": (publisher.SITE / "players-config.js").read_bytes(),
+            "hardware.html": ("<head></head><body>" + "".join(
+                f'<a href="recovery.html#{target}-verified-images">Checksums</a>' for target in routes
+            ) + "</body>").encode(),
+        }
+        pages = publisher.generate_player_pages(files)
+        for slug in ("echo", "echo-mini", "fosi-dap-neo"):
+            for target, owner in routes.items():
+                with self.subTest(slug=slug, target=target):
+                    self.assertIn(f'href="/{owner}/recovery.html#{target}-verified-images"'.encode(),
+                                  pages[f"{slug}/hardware.html"])
+
     def test_generic_step_links_open_each_players_own_steps(self):
         files = {name: (publisher.SITE / name).read_bytes()
                  for name in ("players-config.js", "install.html", "recovery.html", "companion.html")}
