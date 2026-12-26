@@ -398,14 +398,14 @@
       "translation": "ホーム"
     },
     "home.m106": {
-      "source": "Features &amp; improvements",
-      "source_sha256": "2267f6ef99e634acc663d47d6e24cc506c6a9cbdcdb645f8c6e714d3611889a2",
-      "translation": "機能 &amp; 改善点"
+      "source": "Features",
+      "source_sha256": "5697d03daef4de9cf8db7cb11755f71358a32b4acca94909a9d449f71040d2dd",
+      "translation": "機能"
     },
     "home.m107": {
-      "source": "Docs",
-      "source_sha256": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
-      "translation": "ガイド"
+      "source": "User guide",
+      "source_sha256": "86a2a9ba70bc0260ff9c22d7613e8370450e1b41177832912a82e2c33ea43301",
+      "translation": "ユーザーガイド"
     },
     "home.m108": {
       "source": "Hardware",
@@ -433,29 +433,14 @@
       "translation": "開発者向け"
     },
     "home.m113": {
-      "source": "GNARLYR.COM / Open-source player firmware",
-      "source_sha256": "4039c9215ef246aede676042aba89c71465c65993298fb2a0e3426276f8943a2",
-      "translation": "GNARLYR.COM / 音楽プレーヤー向けオープンソースファームウェア"
+      "source": "Open-source player firmware",
+      "source_sha256": "4065ec46845e84ca265ceda07ad9b18463a340e2ee16140f6c4d97c7b8fce12b",
+      "translation": "音楽プレーヤー向けオープンソースファームウェア"
     },
     "home.m114": {
       "source": "Source ↗",
       "source_sha256": "aed7112c3c66ec8107c1073694e5ade256bf09308d9677bf4da667594feb84a9",
       "translation": "ソースコード ↗"
-    },
-    "home.m115": {
-      "source": "Podium ↗",
-      "source_sha256": "1756cd9a20d736066677a78e0b7efdfa211a3576e2bdebfd99e65ee4a6f524f9",
-      "translation": "Podium ↗"
-    },
-    "home.m116": {
-      "source": "EchoPod ↗",
-      "source_sha256": "fe05e24a1800fe82fc51760cfd7e4073bfe6fbe1daac33652e9e0ca1328a72b2",
-      "translation": "EchoPod ↗"
-    },
-    "home.m117": {
-      "source": "ReChord ↗",
-      "source_sha256": "c3b7ee9716497a44d9dd4ca859b11b78a4aee7a42bb77dc443723eac305020c8",
-      "translation": "ReChord ↗"
     },
     "home.m118": {
       "source": "GPL-3.0-or-later ↗",
@@ -463,9 +448,9 @@
       "translation": "GPL-3.0-or-later ↗"
     },
     "home.m119": {
-      "source": "Gnarlyr by Doublesharp. Built on Podium and EchoPod, with hardware research from ReChord.\n",
-      "source_sha256": "6137a42dbfbd07c16868ff66e52fed4dc69f161738a0b04af8c93d191921dc0f",
-      "translation": "Gnarlyr by Doublesharp。PodiumとEchoPodを基盤に、ReChordのハードウェア調査を活用しています。\n"
+      "source": "Gnarlyr by Doublesharp. Built on <a href=\"https://podium-echo.online\">Podium</a> and <a href=\"https://github.com/BasilSkyWalk/echopod\">EchoPod</a>, with hardware research from <a href=\"https://github.com/brnomt/ReChord\">ReChord</a>.",
+      "source_sha256": "4ae215dee8da13168ad7c0914d7696ee6b96b7821a34aa4f78ad1cb05eff215b",
+      "translation": "Gnarlyr by Doublesharp。<a href=\"https://podium-echo.online\">Podium</a>と<a href=\"https://github.com/BasilSkyWalk/echopod\">EchoPod</a>を基盤に、<a href=\"https://github.com/brnomt/ReChord\">ReChord</a>のハードウェア調査を活用しています。"
     },
     "home.m120": {
       "source": "Custom themes →",
@@ -1276,6 +1261,31 @@
       "source": "Can hold the battery near 80%",
       "source_sha256": "db7b9fbc68b95d0de5d0a5c666cfcb885981d6b4d0e4e2661b1c02712c14e276",
       "translation": "バッテリーを80%前後に保てます"
+    },
+    "home.footer-logo": {
+      "source": "Gnarlyr",
+      "source_sha256": "38f135faa3bf705f9e09e8b59fe8c84b81ccb50c9b999b744c503ffca2af3491",
+      "translation": "Gnarlyr"
+    },
+    "home.footer-explore": {
+      "source": "Explore",
+      "source_sha256": "3b73900b8d29f963dece78edd4bd9529d855e50f2a3fcc39b3d66cd657630905",
+      "translation": "見てみる"
+    },
+    "home.footer-guides": {
+      "source": "Guides",
+      "source_sha256": "572cd72feb9a84e0c639af3ccae73f3a4406f69fe193eac69ab0678eee32baff",
+      "translation": "ガイド"
+    },
+    "home.footer-customize": {
+      "source": "Customize",
+      "source_sha256": "c5276e27afba47df67704ededdb5cf2cfaaf0a9d7d1be1eabb0d4087dd2b724b",
+      "translation": "カスタマイズ"
+    },
+    "home.footer-project": {
+      "source": "Project",
+      "source_sha256": "985959785319747668373cc6dee294b11db782b03cdd90a2851fbdc0637c6b7b",
+      "translation": "プロジェクト"
     }
   }
 }
