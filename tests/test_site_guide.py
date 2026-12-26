@@ -26,16 +26,18 @@ class GuideCoverageTests(unittest.TestCase):
         return guide_errors(self.site, self.source.replace(old, new, 1), self.config, self.settings)
 
     def test_ape_limits_match_the_firmware_selected_for_the_site(self):
-        header = (FIRMWARE / "firmware/platform/device/logic/include/device/ape_track.h").read_text()
-        rates = re.findall(r"\{(\d+),\s*(\d+),\s*\d+,\s*(\d+)\}", header)
-        # Level, mono, and highest stereo rate including the boosted clock.
-        self.assertEqual(rates, [("1000", "192000", "192000"), ("2000", "192000", "96000"),
-                                 ("3000", "96000", "48000")],
-                         "Reconcile the APE levels and rates in Build, Comparison and Companion with this firmware")
-        for page in ("build.html", "comparison.html"):
-            row = next(line for line in (self.site / page).read_text().splitlines()
-                       if "Extra High and Insane" in line)
-            self.assertRegex(row, r"Extra High and Insane are (?:not supported|unsupported)")
+        logic = FIRMWARE / "firmware/platform/device/logic"
+        header = (logic / "include/device/ape_track.h").read_text()
+        probe = (logic / "ape_track.c").read_text()
+        self.assertIn("candidate.version < 3970 || candidate.version > 3990", probe)
+        self.assertIn("track->level >= 1000 && track->level <= 5000", header)
+        self.assertIn("track->level % 1000 == 0", header)
+        self.assertIn("track->bits == 16 || track->bits == 24", header)
+        self.assertIn("APE_SAMPLES_PER_SECOND = 192000", header)
+        self.assertIn("track->rate * track->channels <= APE_SAMPLES_PER_SECOND", probe)
+        build = (self.site / "build.html").read_text()
+        self.assertRegex(build, r"APE \(1\.0\).*Extra High and Insane are not supported")
+        self.assertRegex(build, r"APE \(1\.1\).*Fast to Insane.*96 kHz stereo or 192 kHz mono")
 
     def test_export_instructions_match_the_players_log_filename(self):
         firmware = (FIRMWARE / "firmware/docs/user-guide.md").read_text()

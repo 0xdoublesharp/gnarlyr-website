@@ -35,6 +35,7 @@
     language: ['flipped landscape · right-to-left menus · emoji and symbols', 'English, German, Spanish, French, Japanese, Portuguese and Simplified Chinese are built in. Titles and lyrics show emoji, common symbols, Greek and accented letters without extra files. Add language packs and fonts for other scripts. Arabic and Hebrew packs use right-to-left menus.', 'docs.html#languages', 'Language and font settings'],
   };
   const alphaCodecs = {
+    ape: 'Versions 3.97–3.99, 16/24-bit. Fast to Insane, up to 192 kHz mono or 96 kHz stereo. After a seek, sound can take up to 3 seconds to resume with Extra High or 10 seconds with Insane.',
     wavpack: 'Lossless or hybrid, 8 to 24-bit, mono or stereo. Lossless Fast and Normal play up to 192 kHz. High and Very High reach 192 kHz mono or 96 kHz stereo. Hybrid plays from the .wv file alone up to 96 kHz, or 48 kHz for Very High stereo.',
     qoa: 'Mono and stereo files with a declared sample count and a fixed sample rate.',
     m3u: 'Export plain mixes as M3U8 from a single drive.',
@@ -58,6 +59,7 @@
     `Choose Cover, Cover (Full), ${deck}, VU meters, Spectrum, Audio Scope or Stereo Wave. Sleeve, the default of seven built-in themes, takes its color from the album cover. Customize Home, the status bar and screen transitions. Themes can animate startup and shutdown.`,
     'docs.html#playing-styles', 'Player views',
   ];
+  const highRateEq = 'Above 96 kHz, WAV and AIFF keep every filter. Compressed songs use up to seven filters, or five with Crossfeed. Each shelf counts as two.';
   // ECHO and DAP Neo have five charging options. The MINI choices depend on storage.
   const dacWithCharging = 'five looks · saved charging choice · DoP64 · software EQ · hardware EQ';
   const devices = {
@@ -72,7 +74,7 @@
       specs: {
         ...alphaSpecs,
         views: alphaViews('echo-mini', '320 × 170', 'Cassette'),
-        eq: ['stereo width', 'Import AutoEQ or Equalizer APO curves and save eight presets. The MINI uses software EQ for local playback and USB audio up to 192 kHz.', 'docs.html#sound', 'ECHO MINI sound settings'],
+        eq: ['stereo width', 'Import AutoEQ or Equalizer APO curves and save eight presets. The MINI uses software EQ for local playback and USB audio up to 192 kHz. ' + highRateEq, 'docs.html#sound', 'ECHO MINI sound settings'],
         price: [priceOf('mini') || '512 MB or 8 GB', 'The Amazon listing is for the 8 GB MINI. Choose a build to match the internal storage.', 'players.html#echo-mini', 'Choose your MINI'],
         formats: ['DSD64 as PCM · WavPack · QOA', 'Uncompressed DSD64 plays as 88.2 kHz PCM on the ECHO MINI. WavPack and QOA files play too.', 'docs.html#music', 'Player guide'],
         install: ['choose 512 MB or 8 GB', 'Match the first-install image to the internal storage, then copy it to the ECHO MINI drive and eject.', 'install.html#choose-player', 'Select your MINI edition'],
@@ -92,7 +94,7 @@
       specs: {
         ...alphaSpecs,
         views: alphaViews('fosi-neo', '320 × 240', 'Reel-to-reel'),
-        eq: ['hardware EQ · stereo width', 'Import AutoEQ or Equalizer APO curves and save eight presets. The CS43198 can apply compatible curves of up to three filters through 176.4 kHz. Other local and USB PCM curves use software EQ up to 192 kHz.', 'docs.html#sound', 'DAP Neo sound settings'],
+        eq: ['hardware EQ · stereo width', 'Import AutoEQ or Equalizer APO curves and save eight presets. The CS43198 can apply compatible curves of up to three filters through 176.4 kHz. Other local and USB PCM curves use software EQ up to 192 kHz. ' + highRateEq, 'docs.html#sound', 'DAP Neo sound settings'],
         price: [priceOf('fosi') || 'DAP Neo', 'Ships with Fosi firmware. Gnarlyr installs separately and is free.', 'install.html#fosi-neo', 'Check compatibility'],
         formats: ['DSD64 via DoP64 · WavPack · QOA', 'DSD64 can play as DoP64 through the 3.5 mm output with processing bypassed. WavPack and QOA files play too.', 'docs.html#music', 'Player guide'],
         install: ['', neoInstall, 'install.html#fosi-neo', 'DAP Neo install guide'],
@@ -112,7 +114,7 @@
         specs: {
           ...alphaSpecs,
           views: alphaViews('echo', '480 × 222', 'Cassette'),
-          eq: ['hardware EQ · stereo width', 'Use the ECHO’s hardware EQ for compatible curves, software EQ for local and USB PCM up to 192 kHz, or adjust stereo width in software.', 'docs.html#sound', 'ECHO sound settings'],
+          eq: ['hardware EQ · stereo width', 'Use the ECHO’s hardware EQ for compatible curves, software EQ for local and USB PCM up to 192 kHz, or adjust stereo width in software. ' + highRateEq, 'docs.html#sound', 'ECHO sound settings'],
           formats: ['DSD64 via DoP64 · WavPack · QOA', 'Play WavPack and QOA files, or send DSD64 over PCM to the wired DACs.', 'docs.html#music', 'Player guide'],
           controls: ['8 tap/hold mappings · jumps & preview seek · configurable button combinations · inline remote', 'Remap individual buttons and combinations, or use a compatible inline remote. Buttons can also wake the screen.', 'docs.html', 'ECHO player guide'],
           'usb-dac': [dacWithCharging, 'Choose level bars, VU meters, a spectrum, Audio Scope or a quiet black screen. Your equalizer shapes USB PCM with up to ten filters at every rate up to 192 kHz, compatible curves of up to three filters run in the DAC, and Companion 1.1 can edit EQ live. Play sends play/pause to the computer, and the volume buttons adjust the ECHO. Choose how the battery charges during USB audio.', 'docs.html#usb-dac-audio', 'ECHO USB audio guide'],

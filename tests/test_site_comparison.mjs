@@ -296,7 +296,7 @@ function load(address, { restoredWeight, stored, clipboard = workingClipboard(),
       body.append(element('tr', {}, [cell, ...peers]));
     }
     const codecs = root.querySelector('#codecs tbody');
-    for (const key of ['dsd', 'wavpack', 'qoa', 'm3u', 'cue', 'he-aac', 'm4b', 'usb-dac', 'bluetooth', 'bluetooth-in']) {
+    for (const key of ['dsd', 'ape', 'wavpack', 'qoa', 'm3u', 'cue', 'he-aac', 'm4b', 'usb-dac', 'bluetooth', 'bluetooth-in']) {
       const markup = html.match(new RegExp(`data-${own}-format="${key}"><span[^>]*>.*?</span>(.*?)</td>`))?.[1];
       assert.ok(markup, `Missing codec entry for ${key}`);
       const [prefix, variant] = markup.split('<span data-variant>');
@@ -665,8 +665,8 @@ test('shared capabilities stay identical and only different features stand out f
   assert.equal(feature('battery', neo).textContent, feature('battery', echo).textContent);
   assert.equal(feature('usb-dac', neo).textContent, feature('usb-dac', echoAlpha).textContent);
   assert.match(feature('usb-dac', neo).textContent, /five looks.*saved charging choice/);
-  assert.match(feature('usb-dac', mini).textContent, /five looks/);
-  assert.doesNotMatch(view.query(spec('usb-dac', mini)).textContent, /charg/i);
+  assert.match(feature('usb-dac', mini).textContent, /five looks.*charging choice on 512 MB/);
+  assert.doesNotMatch(feature('usb-dac', mini).textContent, /saved charging choice|DoP64/);
   assert.doesNotMatch(feature('usb-dac', echo).textContent, /five looks/);
   assert.equal(codec('usb-dac', neo), codec('usb-dac', echo));
   assert.equal(feature('bluetooth', mini).textContent, feature('bluetooth', echo).textContent);
@@ -701,9 +701,11 @@ test('each build names its player in both column headings and carries the 1.1 fe
     assert.match(text('headphones', id), /volume steps/i);
     assert.match(text('language', id), /flipped landscape.*emoji/);
     assert.match(codec('cue', id), /APE/);
+    assert.match(codec('ape', id), /Fast to Insane.*192 kHz mono or 96 kHz stereo.*3 seconds.*10 seconds/);
     assert.match(codec('m4b', id), /HE-AAC.*255 chapters.*Fragmented/);
     assert.match(codec('he-aac', id), /HE-AAC v1 and v2.*SBR and Parametric Stereo.*No xHE-AAC/);
     assert.match(codec('wavpack', id), /Hybrid.*96 kHz.*48 kHz for Very High stereo/);
+    assert.match(text('eq', id), /Above 96 kHz.*seven filters.*five with Crossfeed/);
     assert.match(text('browse', id), /Radio.*offline/);
     assert.match(text('playlists', id), /99 tracks.*pauses count.*radio\.m3u8/);
   }
@@ -712,6 +714,7 @@ test('each build names its player in both column headings and carries the 1.1 fe
   assert.match(text('controls', neo), /double-click Center to go back.*hold Vol± to skip/);
   assert.doesNotMatch(text('lyrics', echo), /embedded/);
   assert.doesNotMatch(codec('cue', echo), /APE/);
+  assert.match(codec('ape', echo), /Extra High and Insane are unsupported/);
   assert.doesNotMatch(codec('m4b', echo), /HE-AAC|Fragmented/);
   assert.match(codec('he-aac', echo), /×/);
 });

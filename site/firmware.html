@@ -86,7 +86,8 @@
 <li><strong>Smart Lists.</strong> Recently Added, Recently Played, Most Played, Never Played, and Old Favorites.</li>
 <li><strong>Offline Radio.</strong> In 1.1, <a href="docs.html#radio">join a station mid-song</a> or set a playlist to follow the clock. Both play music already on your player.</li>
 <li><strong>Artist playback.</strong> Play the whole discography or shuffle albums in track order.</li>
-<li><strong>Genres and menus, your way.</strong> In 1.1, open a genre by artist or album, show song titles or file names in Folders, and show, hide, or reorder items in the Music menu.</li>
+<li><strong>Folder order.</strong> In 1.1, <a href="docs.html#folder-order">sort loose songs by title or file name</a>. Part 2 comes before Part 10. Albums keep their disc and track order.</li>
+<li><strong>Genres and menus, your way.</strong> In 1.1, open a genre by artist or album and show, hide, or reorder items in the Music menu.</li>
 <li><strong>Track actions.</strong> <a href="docs.html#track-actions">Hide a song or delete its file</a>.</li>
 <li><strong>Background covers.</strong> Keep browsing while Gnarlyr builds artwork during charging or rest.</li>
 </ul>
@@ -95,8 +96,10 @@
 <section class="doc-section" id="foundation" aria-labelledby="foundation-title">
 <h2 class="feature-heading" id="foundation-title"><svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-feature-wave"/></svg><span>Playback and formats</span></h2>
 <ul class="detail-list">
-<li id="gapless"><strong>Gapless playback.</strong> Keep same-rate tracks flowing. MP3s need gapless metadata. In 1.1, WAV and AIFF at 176.4 and 192 kHz play without gaps with every equalizer.</li>
+<li id="gapless"><strong>Gapless playback.</strong> Tracks at the same sample rate play back to back. MP3 and AAC need gapless metadata to skip encoder padding. When the sample rate changes, there’s a short pause while the DAC switches rates.</li>
 <li><strong>Formats.</strong> FLAC and WAV up to 192 kHz, plus MP3, AIFF, APE, WMA Standard, Ogg Vorbis, Opus, and M4A or M4B (AAC-LC or Apple Lossless). 1.1 adds WavPack, Quite OK Audio (QOA), fragmented M4B books, and HE-AAC v1 and v2. <a href="docs.html#music-formats">Check format limits →</a></li>
+<li><strong>Monkey’s Audio.</strong> In 1.1, all five APE compression levels, from Fast to Insane, play at up to 96 kHz stereo or 192 kHz mono.</li>
+<li><strong>WAV tags.</strong> In 1.1, the library fills in missing song details from WAV <code>LIST/INFO</code> tags. ID3 tags take priority.</li>
 <li><strong>DSD.</strong> <span data-feature-players="board:AUDIO_HAS_DOP">ECHO and DAP Neo</span> play DSD64 as DoP over wired headphones with sound processing off. Other modes and <span data-feature-players="!board:AUDIO_HAS_DOP">ECHO MINI</span> use 88.2 kHz PCM.</li>
 <li><strong>Playlists and CUE.</strong> Play M3U and M3U8 files or split one-file albums (including FLAC, WAV, MP3, APE, and WavPack in 1.1) into tracks with a CUE sheet. Save favorite albums and songs.</li>
 <li><strong>Shuffle and repeat.</strong> Shuffle songs or albums. Set a 0.5- to 6-second fade for shuffled songs.</li>
@@ -120,6 +123,7 @@
 <li><strong>Four headphone profiles.</strong> Save level, balance, and a volume ceiling for each pair (plus linked onboard EQ slots in 1.1).</li>
 <li><strong>Sound shaping.</strong> <a href="docs.html#sound-shaping">Adjust warmth, punch, air, and more</a>.</li>
 <li><strong>Ten-filter Parametric EQ.</strong> <a href="docs.html#parametric-eq">Import AutoEQ or Equalizer APO settings</a> and save up to eight presets. In 1.1, set exact values digit by digit.</li>
+<li><strong>EQ above 96 kHz.</strong> In 1.1, WAV and AIFF use the full curve. For compressed tracks, Gnarlyr keeps the <a href="docs.html#high-rate-eq">filters that change the sound most</a>.</li>
 <li><strong>A/B compare.</strong> In 1.1, hold Play, or Center on <span data-feature-players="board:INPUT_HAS_WHEEL">DAP Neo</span>, in any equalizer screen to <a href="docs.html#sound">switch between two sounds</a> while the music plays.</li>
 <li><strong>Crossfeed.</strong> Soften hard left/right separation on headphones.</li>
 <li><strong>Stereo width.</strong> In 1.1, widen the stereo image in three steps, or swap the left and right channels.</li>
@@ -127,7 +131,7 @@
 <li><strong>ReplayGain.</strong> Level tracks or albums with clipping prevention.</li>
 <li><strong>Quick Settings.</strong> <a href="docs.html#quick-settings">Change settings without leaving the song</a>.</li>
 <li><strong>Listening Recap.</strong> See time listened, favorites, and highlights. <a href="docs.html#recap">Open your Recap →</a></li>
-<li id="scrobbling"><strong>Offline Last.fm scrobbling.</strong> <a href="docs.html#export-plays">Export plays from Recap</a> and save a copy on your computer before your next export.</li>
+<li id="scrobbling"><strong>Offline Last.fm scrobbling.</strong> <a href="docs.html#export-plays">Export plays from Recap</a> for submission on your computer. In 1.1, clearing history starts a new numbered file on the next export. Copy numbered files over USB.</li>
 <li><strong>Timed lyrics.</strong> Add a matching LRC file beside the song, or read embedded synced lyrics from ID3v2, Vorbis/Opus, MP4, and APEv2 tags in 1.1.</li>
 <li><strong>Saved Moments.</strong> <a href="docs.html#moments">Mark up to 64 spots</a> and jump back anytime.</li>
 <li><strong>Sleep timer and A–B repeat.</strong> Stop on a timer or loop a passage.</li>
