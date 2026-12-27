@@ -68,9 +68,9 @@
       "translation": "Baladeurs"
     },
     "home.m006": {
-      "source": "Companion",
-      "source_sha256": "1dadb3284b8b358259ac6c0d3fb12e6884aa8d566282a1277d2a06a026d12c4f",
-      "translation": "Companion"
+      "source": "Desktop app",
+      "source_sha256": "7102842054a4a55bb11a84e9ca549c31daf4d932f05ed075ca8ca569ef09f0ab",
+      "translation": "Appli de bureau"
     },
     "home.m007": {
       "source": "Install",
@@ -413,9 +413,9 @@
       "translation": "Matériel"
     },
     "home.m109": {
-      "source": "Companion",
-      "source_sha256": "1dadb3284b8b358259ac6c0d3fb12e6884aa8d566282a1277d2a06a026d12c4f",
-      "translation": "Companion"
+      "source": "Desktop app",
+      "source_sha256": "7102842054a4a55bb11a84e9ca549c31daf4d932f05ed075ca8ca569ef09f0ab",
+      "translation": "Appli de bureau"
     },
     "home.m110": {
       "source": "Install &amp; update",
@@ -1128,9 +1128,9 @@
       "translation": "Entendez chaque réglage de l’égaliseur"
     },
     "home.m205": {
-      "source": "Hold a button to switch between your old and new curve. With Companion 1.1, edit the EQ on your computer while the player plays its sound.",
-      "source_sha256": "ad5735c4b498511348e674979520e270b57a52f9c5f9e9b2e88bcd4d67ac3ded",
-      "translation": "Maintenez un bouton pour passer de l’ancienne courbe à la nouvelle. Avec Companion 1.1, réglez l’égaliseur sur votre ordinateur pendant que le baladeur en joue le son."
+      "source": "Hold a button to switch between your old and new curve. With Gnarlyr Deck 1.1, edit the EQ on your computer while the player plays its sound.",
+      "source_sha256": "b02fbf55317f17685fb8bca97a2cf2bd26806a36b9c82aae663e913f388f7da1",
+      "translation": "Maintenez un bouton pour passer de l’ancienne courbe à la nouvelle. Avec Gnarlyr Deck 1.1, réglez l’égaliseur sur votre ordinateur pendant que le baladeur en joue le son."
     },
     "home.m206": {
       "source": "A better USB DAC",

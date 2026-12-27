@@ -749,7 +749,7 @@ test('a track install cell offers its download once the track publishes', () => 
   view.releasesUpdated();
   assert.deepEqual(install().querySelectorAll('.comparison-sources a').map(a => a.getAttribute('href')), ['/echo/install.html#echo-alpha']);
   assert.match(install().textContent, /download it for USB installation/);
-  assert.match(install().querySelector('summary').textContent, /guided Companion install/);
+  assert.match(install().querySelector('summary').textContent, /guided Deck install/);
 });
 
 test('each player has independent ratings, setup instructions, audio modes and offers', async () => {

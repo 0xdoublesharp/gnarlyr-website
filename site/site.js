@@ -2632,6 +2632,11 @@
       if (ownDownload) {
         systemDownloads.forEach((link) => link.classList.toggle('language-secondary', link !== ownDownload));
         ownDownload.parentElement.prepend(ownDownload);
+        const guides = [...document.querySelectorAll('[data-desktop-guide]')];
+        if (!guides.some((guide) => location.hash === '#' + guide.id)) {
+          const ownGuide = guides.find((guide) => guide.dataset.desktopGuide === visitorOs);
+          if (ownGuide) ownGuide.open = true;
+        }
       }
     }
 
@@ -2826,7 +2831,7 @@
           button.setAttribute('aria-pressed', button.dataset.changelogFilter === active ? 'true' : 'false');
         });
         if (status) {
-          const label = active === 'firmware' ? 'firmware' : active === 'companion' ? 'Companion' : 'total';
+          const label = active === 'firmware' ? 'firmware' : active === 'companion' ? 'desktop app' : 'total';
           status.textContent = `${shown} ${label} releases`;
         }
         if (history.replaceState) {

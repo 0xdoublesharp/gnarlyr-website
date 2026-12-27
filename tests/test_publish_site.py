@@ -92,6 +92,29 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         self.assertIn("MBR", page)
         self.assertIn("GPT", page)
 
+    def test_desktop_install_and_upgrade_guides_match_the_two_app_generations(self):
+        page = (publisher.SITE / "companion.html").read_text()
+        setup = page.split('id="desktop-install"', 1)[1].split("</section>", 1)[0]
+        for phrase in ('id="upgrade"', "Gnarlyr Deck", "Gnarlyr Companion</strong> data folder", "Nightly",
+                       "Check for updates", "Settings → Updates → Check now", "Download update"):
+            self.assertIn(phrase, setup)
+        for system, labels in {
+            "windows": ("gnarlyr-desktop-windows-x64.exe", "Start menu", "installation folder"),
+            "mac": ("Apple Silicon", "Intel", "gnarlyr-desktop-macos-universal.dmg", "arm64", "Applications", "Move to Trash"),
+            "linux": ("chmod +x", "./gnarlyr-desktop-linux-x86_64.AppImage",
+                      "Choose Companion AppImage…", "Open backup folder", "launcher", "fusermount3"),
+        }.items():
+            with self.subTest(system=system):
+                self.assertIn(f'href="#desktop-{system}"', setup)
+                section = setup.split(f'id="desktop-{system}"', 1)[1].split("</details>", 1)[0]
+                for label in (f'data-desktop-guide="{system}"', 'First install.', 'Upgrade.', *labels):
+                    self.assertIn(label, section)
+        checks = setup.split('id="desktop-checksums"', 1)[1].split("</details>", 1)[0]
+        for command in ("Get-FileHash", "shasum -a 256", "sha256sum"):
+            self.assertIn(command, checks)
+        self.assertNotIn('/download/desktop-v1.1', page)
+        self.assertIn('href="companion.html#upgrade"', (publisher.SITE / "changelog.html").read_text())
+
     def test_companion_preview_and_release_notes_describe_the_same_workflows(self):
         def items(page, section):
             text = (publisher.SITE / page).read_text().split(f'id="{section}"', 1)[1].split("</section>", 1)[0]
@@ -101,7 +124,7 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         self.assertEqual(guide, items("changelog.html", "companion-1-1-0-alpha"))
         workflows = " ".join(guide)
         for phrase in ("Player health", "Confirm this version", "Remove the microSD card", "My Themes",
-                       "Find album cover", "QOA", "HE-AAC v1/v2", "Export plays", "4,096", "Nightly"):
+                       "Search MusicBrainz", "Create smart playlist", "QOA", "HE-AAC v1/v2", "Export plays", "4,096", "Nightly"):
             self.assertIn(phrase, workflows)
 
     def test_routes_follow_the_published_players_config(self):

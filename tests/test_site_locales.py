@@ -190,7 +190,11 @@ class PublishedLanguageTests(unittest.TestCase):
                     node["attrs"]["href"] if node["tag"] == "a" else node["tag"]
                     for node in doc.nodes if node["parent"] is nav
                 ]
-                self.assertIn('>Companion</a>', doc.source[nav["inside"]:nav["stop"]])
+                desktop = next(node for node in doc.nodes if node["parent"] is nav
+                               and node["attrs"].get("href") == "/companion.html")
+                self.assertTrue(doc.source[desktop["inside"]:desktop["stop"]].strip())
+                if path == "index.html":
+                    self.assertIn(">Desktop app</a>", doc.source[nav["inside"]:nav["stop"]])
                 self.assertEqual(top_items, ["/firmware.html", "details", "/themes.html", "/companion.html",
                                              "/install.html"])
                 link = next(node for node in doc.nodes if node["parent"] is nav

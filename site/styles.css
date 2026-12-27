@@ -1634,6 +1634,10 @@ footer nav a:is(:hover, [aria-current="page"]) { background: none; color: var(--
 .doc-section .command-header h3 { margin: 0; }
 .doc-section details { margin-top: 22px; }
 .doc-section .answer { max-width: none; }
+.desktop-platforms { margin-top: 26px; border-top: 1px solid var(--line); }
+.doc-section .desktop-platforms details { margin: 0; }
+.desktop-platforms .answer { padding-right: 0; }
+.desktop-platforms .answer > p:first-child { margin-top: 0; }
 .doc-section .sequence { margin-top: 20px; font-size: 16px; line-height: 1.75; }
 .doc-section .sequence li + li { margin-top: 15px; }
 .doc-section .sequence p { margin-top: 6px; }

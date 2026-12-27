@@ -69,13 +69,17 @@ class InstallGuideTests(unittest.TestCase):
                 stable = install_guide(self.install, key).split("</article>", 1)[0]
                 preview = install_guide(self.preview, key).split("</article>", 1)[0]
                 if key != "echo":
-                    self.assertIn("Until then, install over USB.", stable)
+                    self.assertIn("See the manual USB steps below.", stable)
                     self.assertNotIn("Companion downloads", stable)
                     self.assertNotIn("First install and every update", stable)
-                    self.assertNotIn("Download Companion", stable)
+                    self.assertNotIn("companion-install-button", stable)
+                    self.assertIn("companion.html#companion-1-1-alpha", stable)
                 for card in (stable, preview) if key == "echo" else (preview,):
                     self.assertIn("remove the microSD card before connecting", card)
                     self.assertIn("On Windows and Linux, eject every drive", card)
+                    name = "Gnarlyr Deck" if card == preview else "Companion"
+                    self.assertIn(f"Install with {name}", card)
+                    self.assertIn(f"Download {name} →", card)
                     systems = "Apple Silicon and Intel" if card == preview else "Apple Silicon"
                     self.assertIn(f"macOS ({systems})", card)
 
@@ -826,13 +830,13 @@ class PlayerPathTests(unittest.TestCase):
                 # Companion first, then a card per release track, then the player's own listing.
                 marks = ["companion-install-card", f'id="{target_id}-manual-download"', f'id="{target_id}-get-player"']
                 self.assertEqual([get.index(mark) for mark in marks], sorted(get.index(mark) for mark in marks))
-                self.assertIn(f"<h3>Companion for {target['shortName']}</h3>", get)
+                self.assertIn(f"<h3>Gnarlyr Deck for {target['shortName']}</h3>", get)
                 self.assertIn('<h3 class="manual-install-title">Copy the file over USB</h3>', get)
                 self.assertEqual(get.count("data-player-release-box="), len(player["tracks"]))
                 self.assertNotIn("Recommended", guide)
                 # companion.html offers Companion 1.0, which doesn't know these players: no download button.
                 self.assertNotIn('href="/companion.html#get"', get)
-                self.assertIn("support arrives with Companion 1.1. Until then, install over USB.</p>", get)
+                self.assertIn("support arrives with Gnarlyr Deck 1.1. See the manual USB steps below.</p>", get)
                 shop = re.search(r'<a [^>]*data-shop-for="([^"]+)" href="([^"]+)"[^>]*aria-describedby="([^"]+)"', get)
                 self.assertEqual(shop.group(1, 2), (player["shop"]["target"], player["shop"]["url"]))
                 self.assertIn(f'<p class="affiliate-disclosure" id="{shop[3]}">', get[shop.end():])
@@ -903,8 +907,8 @@ class PlayerPathTests(unittest.TestCase):
         for target_id in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             with self.subTest(target=target_id):
                 get = install_guide(html, target_id)
-                self.assertNotIn("support arrives with Companion", get)
-                self.assertIn("<h3>Install with Companion</h3>", get)
+                self.assertNotIn("support arrives with Gnarlyr Deck", get)
+                self.assertIn("<h3>Install with Gnarlyr Deck</h3>", get)
                 # Then the button shows with the player's own 1.1 release.
                 self.assertRegex(get, rf'<a class="button companion-install-button" href="companion.html#get" data-release-cta="{target_id}" '
                                       r'data-release-cta-track="1\.1" data-release-when="available">')
@@ -913,7 +917,7 @@ class PlayerPathTests(unittest.TestCase):
         preview = site_install.fill(source, config, companion, publish_site.PREVIEW_COMPANION)
         for target_id in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             with self.subTest(preview=target_id):
-                self.assertNotIn("support arrives with Companion", install_guide(preview, target_id))
+                self.assertNotIn("support arrives with Gnarlyr Deck", install_guide(preview, target_id))
 
     def test_install_guides_name_only_their_own_players_files(self):
         config = publish_site.load_players_config(self.files["players-config.js"])
@@ -1262,6 +1266,8 @@ class ReleaseTrackTests(unittest.TestCase):
         re.compile(r"""\bversion["']?:\s*["']1\.0\.0["']"""),
         # Companion's own release, which players-config.js does not describe.
         re.compile(r'<p class="eyebrow">v1\.0\.2 Stable</p><h3>Windows'),
+        # The original AppImages supported by Deck's migration tool.
+        re.compile(r'Companion 1\.0\.1 and 1\.0\.2 AppImages'),
         # Firmware releases that published language packs, before GitHub hydration adds later ones.
         re.compile(r'new Set\(\["v1\.0\.0", "v1\.0\.1", stable\.tag\]\)'),
         re.compile(r'compareSemver\(tag, "v1\.0\.0"\)'),

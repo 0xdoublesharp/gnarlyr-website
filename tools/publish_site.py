@@ -1206,7 +1206,7 @@ PREVIEW_COMPANION = (1, 1)
 
 def add_install_guides(files, preview_companion=None):
     """install.html: a guide for each target without a hand-written one, from players-config.js.
-    The alpha preview passes PREVIEW_COMPANION so the guides look as they will once Companion 1.1 ships."""
+    The alpha preview passes PREVIEW_COMPANION so the guides look as they will once Gnarlyr Deck 1.1 ships."""
     source = files["install.html"].decode()
     if site_install.MARKER not in source:
         return
