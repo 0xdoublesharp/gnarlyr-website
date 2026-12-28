@@ -174,5 +174,9 @@ def main(config, player, files, hero, adds):
     then the buy box, then the themes. Narrow screens lead with the themes and buy box (styles.css)."""
     sections = [hero, track_cards(config, player, files.get("changelog.html", b"").decode()), tasks(config, player),
                 adds.replace("</section>", compare_links(player) + "</section>", 1),
-                buy(config, player), themes(files, player)]
+                buy(config, player), themes(files, player),
+                f'<details class="wrap" id="tour"><summary>Explore the {escape(player["shortName"])} screens</summary>'
+                '<!-- hub-tour -->'
+                '<p class="discovery-links"><a href="docs.html">Open the player guide →</a>'
+                '<a href="/players.html#tour">Compare all screens →</a></p></details>']
     return '<main id="main" class="player-hub">\n' + "\n".join(section for section in sections if section) + "\n</main>"

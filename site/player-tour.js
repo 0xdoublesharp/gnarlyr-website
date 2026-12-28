@@ -1,5 +1,6 @@
 (() => {
   for (const tour of document.querySelectorAll('.player-tour')) {
+    const hubPlayer = document.body.dataset.defaultPlayer;
     const tabs = tour.querySelector('.tour-tabs');
     const atlas = tour.querySelector('.tour-atlas');
     const compare = tour.querySelector('.tour-compare');
@@ -28,7 +29,11 @@
       title.append(size);
       atlas.querySelector('.tour-columns').append(title);
       const model = { tab, size, screens, frames, id: template.dataset.model, index: 0 };
-      tab.onclick = () => select(model);
+      tab.onclick = () => {
+        const hub = window.gnarlyrPlayer?.getProfile(model.id)?.routes.hub;
+        if (hub && !hubPlayer) location.assign(hub + '#tour');
+        else select(model);
+      };
       return model;
     });
     const maxPixels = Math.max(...models.flatMap(model => model.screens.map(frame => frame.width)));
@@ -115,6 +120,7 @@
     }
     group.onchange = search.oninput = filter;
     scale.onchange = () => atlas.classList.toggle('match-scale', scale.checked);
+    if (hubPlayer) tabs.hidden = true;
     compare.onclick = () => select(null);
     let current;
     function show(step) {
@@ -141,7 +147,7 @@
       tour.dataset.model = model.id;
       tour.querySelector('.tour-name').textContent = model.tab.textContent;
       if (setup) {
-        setup.href = '?player=' + model.id + '#' + model.id;
+        setup.href = '/players.html#' + model.id;
         setup.textContent = 'Check ' + model.tab.textContent + ' setup →';
       }
       wheel.hidden = model.id !== 'fosi-neo';
@@ -193,7 +199,7 @@
       openFromLink();
       window.addEventListener('hashchange', openFromLink);
     }
-    const requested = new URLSearchParams(location.search).get('player');
+    const requested = hubPlayer || new URLSearchParams(location.search).get('player');
     select(models.find(item => item.id === requested) || null);
   }
 })();

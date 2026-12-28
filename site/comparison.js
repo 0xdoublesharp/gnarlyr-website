@@ -86,7 +86,7 @@
       },
     },
     'fosi-neo': {
-      heading: 'DAP Neo', slug: 'fosi-dap-neo', preset: 'neo',
+      heading: 'DAP Neo', slug: 'fosi-neo', preset: 'neo',
       codecs: {
         ...alphaCodecs,
         bluetooth: playerApi?.getProfile('fosi-neo')?.hardware?.bluetooth || 'SBC',
@@ -174,7 +174,7 @@
     }
   }
 
-  const playerGuide = /(?:^|\/)((?:docs|hardware|recovery|install)\.html(?:#.*)?)$/;
+  const playerGuide = /(?:^|\/)((?:docs|firmware|hardware|recovery|install|themes)\.html(?:#.*)?)$/;
   function renderSpec(cell, spec, slug) {
     const [label, description, path, source, points] = spec;
     const details = cell.querySelector('details');
@@ -320,12 +320,13 @@
     cells: new Map([...row.querySelectorAll('[data-score]')].map(cell => [cell.dataset.player, cell])),
   }));
   const deviceForPreset = preset => Object.keys(devices).find(id => devices[id].preset === preset);
+  const deviceSlug = id => playerApi?.getProfile(id)?.slug || devices[id].slug;
   let device = 'echo';
 
   function selectDevice(value) {
     const normalized = playerApi?.normalize?.(value) || value;
     return Object.hasOwn(devices, normalized) ? normalized
-      : Object.keys(devices).find(id => (playerApi?.getProfile?.(id)?.slug || devices[id].slug) === value);
+      : Object.keys(devices).find(id => deviceSlug(id) === value);
   }
 
   // Older custom links use "gnarlyr" for whichever device the link selected.
@@ -358,9 +359,8 @@
     return match ? match[0] : 'custom';
   };
 
-  // Shared links keep the view in the query string: compare names a preset, show lists other
-  // selections in table order, and weight names a priority. Include even the
-  // default model and preset so the recipient's saved player can't change the result.
+  // Shared links name the model in the path and keep the comparison filters in the query.
+  // Older links can still specify a player in the query or just select a preset.
   function readAddress() {
     const query = new URLSearchParams(location.search);
     const shown = new Set((query.get('show') ?? '').split(/[\s,]+/).map(resolveSetup).filter(player => names.has(player)));
@@ -373,17 +373,22 @@
     prioritySelect.value = weights.includes(weight) ? weight : defaultWeight;
   }
 
-  function viewAddress(preset = presetFor(selected)) {
+  function viewAddress({ preset = presetFor(selected), inPlace = false } = {}) {
     const url = new URL(location.href);
     const query = url.searchParams;
-    if (routed !== device) query.set('player', device);
-    else query.delete('player');
+    // Keep the shared page's relative links working while editing its filters.
+    // Copied links always identify the player, even for the default preset.
+    const scoped = !inPlace || !!routed;
+    if (/^https?:$/.test(url.protocol)) {
+      if (scoped) url.pathname = '/' + deviceSlug(device) + '/comparison.html';
+      query.delete('player');
+    } else query.set('player', device);
     for (const key of ['compare', 'show', 'weight', 'differences']) query.delete(key);
     if (preset === 'custom') {
       // Keep a half-finished selection on reload without changing how old, invalid links fall back.
       if (selected.size < minimumPlayers) query.set('compare', 'custom');
       const keys = allPlayers.filter(player => selected.has(player));
-      query.set('show', keys.map(player => player === setup(device) ? 'gnarlyr' : player).join(','));
+      query.set('show', keys.map(player => scoped && player === setup(device) ? 'gnarlyr' : player).join(','));
     } else query.set('compare', preset);
     if (prioritySelect.value !== defaultWeight) query.set('weight', prioritySelect.value);
     if (differencesOnly) query.set('differences', '1');
@@ -392,7 +397,7 @@
   }
 
   function writeAddress() {
-    const url = viewAddress();
+    const url = viewAddress({ inPlace: true });
     if (url.href === location.href) return;
     try {
       history.replaceState(history.state, '', url);
@@ -456,7 +461,7 @@
     const players = allPlayers.filter(player => selected.has(player));
     const ready = players.length >= minimumPlayers;
     if (shortcut) {
-      const url = viewAddress('gnarlyr');
+      const url = viewAddress({ preset: 'gnarlyr' });
       url.hash = 'feature-matrix';
       shortcut.href = url.href;
     }

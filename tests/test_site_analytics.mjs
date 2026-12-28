@@ -714,9 +714,9 @@ test('shared theme links attribute only the sanitized handle, even when session 
 
 test('player-scoped routes preserve placements, comparison controls, and per-target firmware platforms', () => {
   const scopedPaths = [
-    '/fosi-dap-neo/comparison.html',
+    '/fosi-neo/comparison.html',
     '/echo-mini/install.html',
-    '/fosi-dap-neo/hardware.html',
+    '/fosi-neo/hardware.html',
     '/echo/firmware.html',
   ];
   const makeDoc = () => ({
@@ -725,7 +725,7 @@ test('player-scoped routes preserve placements, comparison controls, and per-tar
     currentScript: { dataset: { domain, websiteId, paths: [...paths, ...scopedPaths].join(',') } },
   });
 
-  const comparison = visit({ document: makeDoc(), location: new URL(`${site}/fosi-dap-neo/comparison.html`) });
+  const comparison = visit({ document: makeDoc(), location: new URL(`${site}/fosi-neo/comparison.html`) });
   for (const value of ['neo', 'y1', 'rockbox']) {
     comparison.emit('change', { target: { tagName: 'SELECT', id: 'comparison-players', value } });
   }
@@ -735,7 +735,7 @@ test('player-scoped routes preserve placements, comparison controls, and per-tar
     ['comparison_filter', { control: 'players', value: 'y1' }],
     ['comparison_filter', { control: 'players', value: 'rockbox' }],
     ['retailer_click', { retailer: 'amazon', placement: 'comparison', product: 'fosi-dap-neo', offer: 'amazon-fosi-dap-neo' }],
-  ], '/fosi-dap-neo/comparison.html');
+  ], '/fosi-neo/comparison.html');
 
   const install = visit({ document: makeDoc(), location: new URL(`${site}/echo-mini/install.html`) });
   const releases = `${repository}/releases/download/v1.1.0-alpha.1/`;
@@ -755,11 +755,11 @@ test('player-scoped routes preserve placements, comparison controls, and per-tar
     'download', { kind: 'firmware', asset, platform, version: 'v1.1.0-alpha.1', placement: 'install' },
   ]), '/echo-mini/install.html');
 
-  const hardware = visit({ document: makeDoc(), location: new URL(`${site}/fosi-dap-neo/hardware.html`) });
+  const hardware = visit({ document: makeDoc(), location: new URL(`${site}/fosi-neo/hardware.html`) });
   clickLink(hardware, link('https://fosiaudio.com/products/dap-neo-mp3-player'));
   expectEvents(hardware, [
     ['retailer_click', { retailer: 'fosi-audio', placement: 'hardware', product: 'fosi-dap-neo', offer: 'fosi-dap-neo-official' }],
-  ], '/fosi-dap-neo/hardware.html');
+  ], '/fosi-neo/hardware.html');
 
   const firmware = visit({ document: makeDoc(), location: new URL(`${site}/echo/firmware.html`) });
   clickLink(firmware, link('/install.html', { dataset: { cta: 'install' } }, ['.page-intro']));

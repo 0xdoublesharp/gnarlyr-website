@@ -124,6 +124,7 @@ class PublicationMediaTests(unittest.TestCase):
         with (mock.patch.object(media, "capture", return_value=self.frames),
               mock.patch.object(site, "public_files", return_value=self.frames),
               mock.patch.object(site, "add_player_paths"),
+              mock.patch.object(site, "add_previous_player_paths"),
               mock.patch.object(media, "check_previews")):
             site.build_site(tour_output=output)
         html = output.write_bytes.call_args.args[0]

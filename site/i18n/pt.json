@@ -1223,9 +1223,9 @@
       "translation": "Versões para 512 MB e 8 GB"
     },
     "home.m224": {
-      "source": "<a href=\"/fosi-dap-neo/\">DAP Neo</a>",
-      "source_sha256": "f2f58f09da9a817f00b35af4a5b1fd34c528fdb3031e6b5020edad6451b9ff5a",
-      "translation": "<a href=\"/fosi-dap-neo/\">DAP Neo</a>"
+      "source": "<a href=\"/fosi-neo/\">DAP Neo</a>",
+      "source_sha256": "92ae8426c65ec7e5d0fb72de7fed40d52e00d151dd9ebc111b5074b8ebada098",
+      "translation": "<a href=\"/fosi-neo/\">DAP Neo</a>"
     },
     "home.m225": {
       "source": "Made for the scroll wheel.",

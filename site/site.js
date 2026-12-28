@@ -1772,12 +1772,18 @@
     // Mirrors PLAYER_PAGE_METADATA in tools/publish_site.py: pages with a /{player}/ route.
     const funnelPages = new Set(['index.html', 'firmware.html', 'install.html', 'comparison.html',
       'docs.html', 'hardware.html', 'recovery.html', 'themes.html']);
-    const pathParts = (location.pathname || '').split('/');
-    const [, routeSlug, routePage = '', ...routeRest] = pathParts;
-    const isFunnelPage = page => !page || page === 'players.html' || funnelPages.has(page);
-    const scopedRoute = !routeRest.length && isFunnelPage(routePage)
-      && [...PLAYER_MAP.values()].some(profile => profile.slug === routeSlug);
-    const hardwareOverview = location.pathname === '/hardware.html';
+    const httpPage = /^https?:$/i.test(location.protocol);
+    const [, first, second, ...rest] = (location.pathname || '').split('/');
+    const routePage = (second ?? first) || 'index.html';
+    const playerPage = httpPage && !rest.length && funnelPages.has(routePage);
+    const scopedRoute = playerPage && second !== undefined
+      && [...PLAYER_MAP.values()].some(profile => profile.slug === first);
+    const routeSlug = scopedRoute ? first : null;
+    const sharedRoute = playerPage && second === undefined;
+    // The inline homepage demo previews players in place. The header opens the player's page.
+    const canSwitchPage = scopedRoute || (sharedRoute && routePage !== 'index.html');
+    const changesPlayerPage = player => canSwitchPage && routeSlug !== PLAYER_MAP.get(player)?.slug;
+    const isSharedTour = () => location.pathname === '/players.html' && location.hash === '#tour';
     const hardwarePlayer = scopedRoute && routePage === 'hardware.html' ? normalizePlayer(routeSlug) : null;
     const sharedHardwareSections = new Set(['compatibility', 'ratings', 'spec-device', 'spec-audio',
       'spec-gnarlyr', 'shop', 'sources', 'usb-speed']);
@@ -1894,20 +1900,20 @@
 
     function playerRouteUrl(profile) {
       const url = new URL(location.href);
-      const page = hardwareOverview ? 'hardware.html' : routePage;
-      url.pathname = `/${profile.slug}/${page === 'index.html' ? '' : page}`;
+      url.pathname = `/${profile.slug}/${routePage === 'index.html' ? '' : routePage}`;
       url.searchParams.delete('player');
       if (!normalizeTrack(url.searchParams.get('track'), profile.id)) url.searchParams.delete('track');
       return url;
     }
 
-    function navigatePlayerRoute(profile) {
+    function navigatePlayerRoute(profile, hash) {
       const url = playerRouteUrl(profile);
       // The comparison's player selection belongs to the old model; the new route applies its own preset.
       if (routePage === 'comparison.html') for (const key of ['compare', 'show']) url.searchParams.delete(key);
-      if (hardwareOverview || hardwarePlayer) {
+      if (routePage === 'hardware.html') {
         if (!sharedHardwareSections.has(url.hash.slice(1))) url.hash = '';
-      } else if (modelGuides.length) url.hash = activeTarget;
+      } else if (hash !== undefined) url.hash = hash;
+      else if (modelGuides.length) url.hash = activeTarget;
       else if (normalizePlayer(url.hash.slice(1))) url.hash = '';
       location.assign(url.href);
     }
@@ -1959,6 +1965,16 @@
     const hrefSelector = hrefKeys.map((id) => `[data-player-href-${id}]`).join(', ');
     const playerHrefLinks = hrefSelector ? [...document.querySelectorAll(hrefSelector)] : [];
     const playerRouteLinks = [...document.querySelectorAll('[data-player-route]')];
+    // The shared navigation is also used on global pages and translated homepages.
+    const navigationLinks = [];
+    if (httpPage && !scopedRoute) {
+      for (const link of document.querySelectorAll('header.header a[href], footer a[href]')) {
+        const page = link.getAttribute('href').replace(/^\//, '');
+        if (funnelPages.has(page) && page !== 'index.html' && !link.hasAttribute('data-player-route')) {
+          navigationLinks.push([link, page]);
+        }
+      }
+    }
     const rootRelativeLinks = new WeakSet();
     for (const link of [...playerHrefLinks, ...playerRouteLinks]) {
       const initialHref = link.getAttribute('href') || '';
@@ -1973,11 +1989,13 @@
 
     function resolveSiteHref(rawHref, link) {
       if (typeof rawHref !== 'string' || !rawHref) return rawHref;
+      const relative = rawHref.replace(/^\//, '');
+      const profile = PLAYER_MAP.get(activePlayer);
+      if (httpPage && profile?.slug && funnelPages.has(relative.split(/[?#]/, 1)[0])) {
+        return `/${profile.slug}/${relative}`;
+      }
       if (rawHref.startsWith('/') || rawHref.startsWith('#') || rawHref.startsWith('?') || /^[a-z][a-z0-9+.-]*:/i.test(rawHref)) {
         return rawHref;
-      }
-      if (scopedRoute && funnelPages.has(rawHref.split(/[?#]/, 1)[0])) {
-        return `/${PLAYER_MAP.get(activePlayer).slug}/${rawHref}`;
       }
       if ((link && rootRelativeLinks.has(link)) || isNestedHttpPath()) {
         return `/${rawHref}`;
@@ -2232,7 +2250,7 @@
         || typeof history.replaceState !== 'function') return;
       try {
         const url = new URL(location.href);
-        if (activeTrack && activeTrack !== defaultTrack(activePlayer)) url.searchParams.set('track', activeTrack);
+        if (playerTracks(activePlayer).length > 1) url.searchParams.set('track', activeTrack);
         else url.searchParams.delete('track');
         history.replaceState(history.state, '', url.pathname + url.search + url.hash);
       } catch { /* Non-HTTP preview URLs keep working without history updates. */ }
@@ -2343,6 +2361,9 @@
 
       const profile = PLAYER_MAP.get(activePlayer);
       if (profile) {
+        for (const [link, page] of navigationLinks) {
+          if (profile.slug) link.setAttribute('href', `/${profile.slug}/${page}`);
+        }
         if (funnelCurrent) {
           const label = profile.shortName || profile.name;
           if (funnelCurrent.textContent !== label) funnelCurrent.textContent = label;
@@ -2384,16 +2405,16 @@
       }
 
       for (const link of document.querySelectorAll('[data-player-tour]')) {
-        link.href = resolveSiteHref(`players.html?player=${activePlayer}#tour`, link);
+        if (httpPage && profile?.routes?.hub) link.href = profile.routes.hub + '#tour';
       }
       syncPlayerGuide(activePlayer);
       syncTrack();
       syncModelGuides(activePlayer, activeTarget);
 
-      if (options.updateUrl && !scopedRoute && typeof history !== 'undefined' && typeof history.replaceState === 'function') {
+      if (options.updateUrl && !canSwitchPage && typeof history !== 'undefined' && typeof history.replaceState === 'function') {
         try {
           const url = new URL(location.href);
-          url.searchParams.set('player', activePlayer);
+          url.searchParams.delete('player');
           if (!normalizeTrack(url.searchParams.get('track'), activePlayer)) url.searchParams.delete('track');
           if (options.hash !== undefined) url.hash = options.hash;
           else if (modelGuides.length && activeTarget) url.hash = `#${activeTarget}`;
@@ -2403,9 +2424,12 @@
 
       // A cross-route switch leaves this page: navigate before page scripts react, so listeners
       // cannot rewrite this history entry (e.g. ?compare=) and Back returns to the original view.
-      const routeProfile = options.navigate ? PLAYER_MAP.get(activePlayer) : null;
-      if (routeProfile && (scopedRoute || hardwareOverview) && routeSlug !== routeProfile.slug) {
-        navigatePlayerRoute(routeProfile);
+      if (options.openHub) {
+        location.assign(profile.routes.hub + (isSharedTour() ? '#tour' : ''));
+        return activePlayer;
+      }
+      if ((options.navigate || options.updateUrl) && changesPlayerPage(activePlayer)) {
+        navigatePlayerRoute(profile, options.hash);
         return activePlayer;
       }
 
@@ -2432,17 +2456,11 @@
       const storedTarget = normalizeTarget(readStorage(TARGET_STORAGE_KEY));
       const pageDefault = normalizePlayer(playerGuide?.dataset.playerGuide) || DEFAULT_PLAYER;
 
-      // A hardware guide describes a fixed board. Only the MINI storage edition varies on that page.
-      // Old ?player= bookmarks should land on the same guide as its permanent link.
-      if (hardwarePlayer || (hardwareOverview && fromQuery)) {
-        const player = hardwarePlayer || fromQuery;
+      // A permanent path identifies the player. A specific installation or recovery
+      // step can still direct a visitor to a different model's instructions.
+      if (scopedRoute && !hashGuidePlayer) {
+        const player = normalizePlayer(routeSlug);
         const target = [explicitHashTarget, explicitQueryTarget].find(id => normalizePlayer(id) === player);
-        if (fromQuery) {
-          const url = playerRouteUrl(PLAYER_MAP.get(player));
-          if (fromHash && fromHash !== player) url.hash = '';
-          if (target && target !== player && (!url.hash || fromHash)) url.hash = target;
-          location.replace(url.href);
-        }
         return { player, target, persist: true };
       }
 
@@ -2477,7 +2495,7 @@
           fromHash: false,
         };
       }
-      const bodyDefault = normalizePlayer(document.body?.dataset.defaultPlayer) || (scopedRoute && normalizePlayer(routeSlug));
+      const bodyDefault = normalizePlayer(document.body?.dataset.defaultPlayer);
       if (bodyDefault) {
         return {
           player: bodyDefault,
@@ -2525,7 +2543,8 @@
             event.preventDefault();
           }
           const isHome = document.body?.classList.contains('home');
-          const changesRoute = (scopedRoute || hardwareOverview) && routeSlug !== PLAYER_MAP.get(choice)?.slug;
+          const openHub = isDropdown && ((sharedRoute && routePage === 'index.html') || isSharedTour());
+          const changesRoute = openHub || changesPlayerPage(choice);
           const closesDropdown = isDropdown && playerFunnel.open;
           if (closesDropdown) playerFunnel.open = false;
           applyPlayer(choice, {
@@ -2533,6 +2552,7 @@
             persist: true,
             updateUrl: !scopedRoute && !changesRoute && !isHome && !switcher.hasAttribute('data-player-no-url'),
             navigate: changesRoute,
+            openHub,
           });
           if (closesDropdown && !changesRoute) funnelTrigger.focus();
         });
@@ -2558,7 +2578,7 @@
           const choice = normalizePlayer(link.dataset.guidePlayer);
           if (!choice) return;
           event.preventDefault();
-          const changesRoute = scopedRoute && routeSlug !== PLAYER_MAP.get(choice)?.slug;
+          const changesRoute = changesPlayerPage(choice);
           applyPlayer(choice, { persist: true, updateUrl: !scopedRoute, navigate: changesRoute });
         });
       }
@@ -2571,7 +2591,7 @@
           const id = link.getAttribute('href').slice(1);
           const choice = normalizePlayer(id);
           if (!choice) return;
-          const changesRoute = scopedRoute && routeSlug !== PLAYER_MAP.get(choice)?.slug;
+          const changesRoute = changesPlayerPage(choice);
           if (changesRoute) event.preventDefault();
           applyPlayer(choice, { target: id, persist: true, updateUrl: false, navigate: changesRoute });
         });
@@ -2585,6 +2605,23 @@
     }
 
     const initialSelection = initialPlayerSelection();
+    const legacyPlayer = new URLSearchParams(location.search).get('player');
+    const personalized = sharedRoute && ['firmware.html', 'docs.html', 'install.html', 'recovery.html'].includes(routePage)
+      && (initialSelection.persist || normalizePlayer(readStorage(PLAYER_STORAGE_KEY)));
+    if (isSharedTour() && normalizePlayer(legacyPlayer)) {
+      const url = playerRouteUrl(PLAYER_MAP.get(initialSelection.player));
+      url.pathname = PLAYER_MAP.get(initialSelection.player).routes.hub;
+      location.replace(url.href);
+    } else if (personalized || ((sharedRoute || scopedRoute) && normalizePlayer(legacyPlayer))
+        || (scopedRoute && normalizePlayer(routeSlug) !== initialSelection.player)) {
+      const url = playerRouteUrl(PLAYER_MAP.get(initialSelection.player));
+      const hashPlayer = normalizePlayer(url.hash.slice(1));
+      if (hashPlayer && hashPlayer !== initialSelection.player) url.hash = '';
+      const edition = normalizeExplicitTarget(legacyPlayer);
+      if (edition && edition !== initialSelection.player && initialSelection.target === edition
+          && (!url.hash || hashPlayer)) url.hash = edition;
+      location.replace(url.href);
+    }
     applyPlayer(initialSelection.player, {
       target: initialSelection.target,
       track: new URLSearchParams(location.search).get('track') || undefined,
@@ -2592,6 +2629,13 @@
       fromHash: initialSelection.fromHash,
       notify: false,
     });
+    // A shared guide should reopen on the same release and storage edition, even if
+    // the recipient has a different preference saved on this device.
+    if (scopedRoute && (playerGuide || modelGuides.length) && playerTracks(activePlayer).length > 1
+        && !new URLSearchParams(location.search).has('track')) writeTrackParam();
+    if (scopedRoute && modelGuides.length && activeTarget !== activePlayer && !location.hash) {
+      history.replaceState(history.state, '', location.pathname + location.search + '#' + activeTarget);
+    }
     if (hardwarePlayer) {
       window.addEventListener('hashchange', () => {
         const target = normalizeExplicitTarget(location.hash.slice(1));

@@ -119,7 +119,7 @@ def screen(player, scene, caption):
     folder = player["media"]["hero"].rsplit("/", 1)[0]
     size = player["media"]
     return f'''<figure class="guide-screen">
-      <a href="players.html?player={player['id']}#tour" data-cta="explore">
+      <a href="/{player['slug']}/#tour" data-cta="explore">
         <img src="{folder}/{scene}.png" alt="{escape(caption)}" width="{size['width']}" height="{size['height']}">
         <span>Try {escape(player['shortName'])} →</span>
       </a>

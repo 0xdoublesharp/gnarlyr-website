@@ -536,6 +536,20 @@ async function load() {
   fillOptions(category, Object.entries(categories).filter(([id]) => categoryIds.has(id)));
   const tags = [...new Set(cards.flatMap((entry) => entry.tags))].sort((a, b) => a.localeCompare(b));
   fillOptions(tag, tags.map((tag) => [tag, tag]));
+  // Changing players loads a new page. Restore the other filters for this navigation only.
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('gnarlyr.galleryFilters'));
+    sessionStorage.removeItem('gnarlyr.galleryFilters');
+    if (saved?.player === player.value) {
+      search.value = saved.search;
+      category.value = saved.category;
+      tag.value = saved.tag;
+      sort.value = saved.sort;
+      artwork.checked = saved.artwork;
+      matchAll.checked = saved.matchAll;
+      for (const color of saved.colors) selectedColors.add(color);
+    }
+  } catch { /* Storage can be unavailable in private browsing. */ }
   let shownCreators = 0;
   for (const { handle, name, url } of creators.values()) {
     const authored = visibleThemes.filter(({ creator }) => creator === handle);
@@ -611,9 +625,23 @@ function renderEditions() {
 
 function selectPlayer() {
   const url = new URL(location.href);
-  // ?player=all keeps All players when the visitor's own player would otherwise apply.
-  url.searchParams.set('player', player.value || 'all');
-  if (player.value) window.gnarlyrPlayer?.set(player.value, { persist: true, updateUrl: false });
+  const api = window.gnarlyrPlayer;
+  const profile = player.value && api?.getProfile(player.value);
+  if (profile && /^https?:$/.test(url.protocol) && url.pathname !== `/${profile.slug}/themes.html`) {
+    try {
+      sessionStorage.setItem('gnarlyr.galleryFilters', JSON.stringify({
+        player: player.value, search: search.value, category: category.value, tag: tag.value,
+        sort: sort.value, artwork: artwork.checked, matchAll: matchAll.checked, colors: [...selectedColors],
+      }));
+    } catch { /* Keep navigation available without storage. */ }
+    api.set(player.value, { navigate: true, hash: 'gallery' });
+    return;
+  }
+  // All players is a gallery filter, independent of the player's guide.
+  if (player.value) {
+    url.searchParams.delete('player');
+    api?.set(player.value, { persist: true, updateUrl: false });
+  } else url.searchParams.set('player', 'all');
   try {
     history.replaceState(history.state, '', url);
   } catch { /* Non-HTTP preview URLs keep working without history updates. */ }

@@ -31,6 +31,7 @@
  * ----
  * `routes.hub` is the player's page at /<slug>/, which tools/site_hub.py builds from
  * index.html: its releases, guides, features, buy box and themes.
+ * When a slug changes, keep the old one in `previousSlugs` so existing links redirect.
  * `routes.hardware` is the canonical reference for the board. Editions share
  * the same guide, with an anchor per target where their hardware differs.
  *
@@ -134,10 +135,10 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "routes": {
         "hub": "/echo/",
         "install": "install.html#echo",
-        "docs": "docs.html?player=echo",
+        "docs": "/echo/docs.html",
         "hardware": "/echo/hardware.html",
         "recovery": "recovery.html#echo",
-        "themes": "themes.html?player=echo#gallery"
+        "themes": "/echo/themes.html#gallery"
       },
       "media": {
         "hero": "assets/screens/now-playing-cassette.png",
@@ -202,10 +203,10 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "routes": {
         "hub": "/echo-mini/",
         "install": "install.html#echo-mini-512",
-        "docs": "docs.html?player=echo-mini",
+        "docs": "/echo-mini/docs.html",
         "hardware": "/echo-mini/hardware.html",
         "recovery": "recovery.html#echo-mini-512",
-        "themes": "themes.html?player=echo-mini#gallery"
+        "themes": "/echo-mini/themes.html#gallery"
       },
       "media": {
         "hero": "assets/screens/echo-mini/now-playing-cassette.png",
@@ -223,7 +224,8 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
     {
       "id": "fosi-neo",
       "pitch": "Spin through your library with the wheel, read a book, and burn a MixCD with Gnarlyr 1.1.",
-      "slug": "fosi-dap-neo",
+      "slug": "fosi-neo",
+      "previousSlugs": ["fosi-dap-neo"],
       "hardwareSummary": "Explore the click wheel, portrait display, stereo DAC, and internal flash. Check measured transfer speeds against Fosi firmware.",
       "name": "Fosi Audio DAP Neo",
       "shortName": "DAP Neo",
@@ -268,12 +270,12 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "tracks": ["1.1"],
       "defaultTrack": "1.1",
       "routes": {
-        "hub": "/fosi-dap-neo/",
+        "hub": "/fosi-neo/",
         "install": "install.html#fosi-neo",
-        "docs": "docs.html?player=fosi-neo",
-        "hardware": "/fosi-dap-neo/hardware.html",
+        "docs": "/fosi-neo/docs.html",
+        "hardware": "/fosi-neo/hardware.html",
         "recovery": "recovery.html#fosi-neo",
-        "themes": "themes.html?player=fosi-neo#gallery"
+        "themes": "/fosi-neo/themes.html#gallery"
       },
       "media": {
         "hero": "assets/screens/fosi-neo/now-playing-full.png",

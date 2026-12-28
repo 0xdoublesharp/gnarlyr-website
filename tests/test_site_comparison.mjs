@@ -14,6 +14,7 @@ const playersConfig = configContext[`${identity.id}_PLAYERS_CONFIG`];
 const profiles = new Map(playersConfig.players.map(player => [player.id, player]));
 const html = readFileSync(new URL('../site/comparison.html', import.meta.url), 'utf8');
 const pageUrl = html.match(/<link rel="canonical" href="([^"]+)">/)[1];
+const echoUrl = new URL('/echo/comparison.html', pageUrl).href;
 const decode = (text) => text.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&');
 const columns = html.slice(html.indexOf('<thead'), html.indexOf('</thead>'));
 const players = [...columns.matchAll(/data-player="([a-z0-9]+)">([^<]+)</g)].map(([, id, name]) => ({ id, name: decode(name) }));
@@ -233,6 +234,7 @@ function load(address, { restoredWeight, stored, clipboard = workingClipboard(),
   // Browsers can restore a form value on reload before the page script runs.
   if (restoredWeight) priority.value = restoredWeight;
   const root = element('main', {}, [
+    element('a', { class: 'compare-gnarlyr' }),
     element('section', { id: 'feature-matrix' }, [
       element('div', { class: 'comparison-controls', hidden: '' }, [
         element('label', { class: 'comparison-differences' }, [element('input', { type: 'checkbox' })]),
@@ -330,6 +332,7 @@ function load(address, { restoredWeight, stored, clipboard = workingClipboard(),
     [`${own}Releases`]: { hasRelease: (player, track) => released.has(`${player} ${track}`), get: () => null },
     [`${own}Player`]: {
       config,
+      normalize: player => config.players.find(profile => profile.aliases.includes(player))?.id,
       getProfile: player => config.players.find(profile => profile.id === player),
       // Mirrors site.js: a switch that leaves a player route navigates before page scripts hear of it
       // and drops the old model's selection, so the current history entry is never rewritten.
@@ -501,29 +504,30 @@ test('the default view leaves the address alone until a selection is made', () =
   view.choose('comparison-priority', 'audio');
   view.choose('comparison-priority', 'even');
   view.choose('format-players', 'firmware');
-  assert.equal(view.location.href, pageUrl + '?player=echo&compare=firmware#codecs');
+  assert.equal(view.location.href, pageUrl + '?compare=firmware#codecs');
 });
 
-test('each change replaces the address with a readable link and keeps the fragment', () => {
+test('edits on the shared page keep its relative links, fragment and explicit custom columns', () => {
   const view = load('?ref=maker#codecs');
   view.choose('comparison-players', 'echo');
-  assert.equal(view.address(), '?ref=maker&player=echo&compare=echo#codecs');
+  assert.equal(view.address(), '?ref=maker&compare=echo#codecs');
   view.choose('comparison-players', 'echo');
   assert.equal(view.writes.length, 1, 'An unchanged view does not write the address again');
   view.toggle('hiby');
-  assert.equal(view.address(), `?ref=maker&player=echo&show=${own},stock,podium,hiby#codecs`);
+  assert.equal(view.address(), `?ref=maker&show=${echo},stock,podium,hiby#codecs`);
   view.choose('comparison-priority', 'audio');
-  assert.equal(view.address(), `?ref=maker&player=echo&show=${own},stock,podium,hiby&weight=audio#codecs`);
+  assert.equal(view.address(), `?ref=maker&show=${echo},stock,podium,hiby&weight=audio#codecs`);
   view.toggle('hiby', 1);
-  assert.equal(view.address(), '?ref=maker&player=echo&compare=echo&weight=audio#codecs');
+  assert.equal(view.address(), '?ref=maker&compare=echo&weight=audio#codecs');
   view.location.hash = '#feature-matrix';
   view.choose('format-players', 'all');
-  assert.equal(view.address(), '?ref=maker&player=echo&compare=all&weight=audio#feature-matrix');
+  assert.equal(view.address(), '?ref=maker&compare=all&weight=audio#feature-matrix');
   view.choose('comparison-priority', 'even');
   view.choose('format-players', 'firmware');
-  assert.equal(view.address(), '?ref=maker&player=echo&compare=firmware#feature-matrix');
+  assert.equal(view.address(), '?ref=maker&compare=firmware#feature-matrix');
   assert.equal(view.writes.length, 7);
   for (const write of view.writes) {
+    assert.equal(new URL(write.url).pathname, '/comparison.html');
     assert.equal(write.state, view.history.state);
     assert.equal(write.title, '');
     assert.doesNotMatch(write.url, /%2C/i);
@@ -587,19 +591,19 @@ test('a custom list wins over a preset and later writes use the canonical form',
   const both = load('?compare=echo&show=hiby,tangara&player=echo-mini');
   assert.deepEqual(both.visible(), ['hiby', 'tangara']);
   both.choose('comparison-priority', 'audio');
-  assert.equal(both.address(), '?player=echo-mini&show=hiby,tangara&weight=audio');
+  assert.equal(both.address(), '?show=hiby,tangara&weight=audio');
 
   const named = load(`?show=podium,stock,${own}&weight=bogus`);
   assert.equal(named.value('comparison-players'), 'echo');
   named.choose('comparison-priority', 'library');
-  assert.equal(named.address(), '?player=echo&compare=echo&weight=library');
+  assert.equal(named.address(), '?compare=echo&weight=library');
 });
 
-test('Copy link copies the current address and resets when the view changes', async () => {
+test('Copy link uses a player path and resets when the view changes', async () => {
   const view = load('?ref=maker#codecs');
   view.choose('comparison-players', 'echo');
   await view.copyLink();
-  assert.deepEqual(view.clipboard.writes, [pageUrl + '?ref=maker&player=echo&compare=echo#codecs']);
+  assert.deepEqual(view.clipboard.writes, [echoUrl + '?ref=maker&compare=echo#codecs']);
   assert.deepEqual(view.copyState(), {
     label: 'Copied', action: 'Copied link to this comparison. Copy again.', status: 'Copied link to this comparison.', field: null,
   });
@@ -613,7 +617,7 @@ test('Copy link copies the current address and resets when the view changes', as
   view.toggle('hiby');
   assert.deepEqual(view.copyState(), idle, 'A new view clears the old confirmation');
   await view.copyLink();
-  assert.equal(view.clipboard.writes.at(-1), pageUrl + `?ref=maker&player=echo&show=${own},stock,podium,hiby#codecs`);
+  assert.equal(view.clipboard.writes.at(-1), echoUrl + `?ref=maker&show=${own},stock,podium,hiby#codecs`);
   assert.equal(view.writes.length, 2, 'Copying does not change the address');
 });
 
@@ -625,7 +629,7 @@ test('without clipboard access the link is shown and selected for copying', asyn
     const field = view.byId('comparison-link');
     assert.deepEqual(view.copyState(), {
       label: 'Copy link', action: copyAction, status: 'The link is selected. Copy it to share.',
-      field: pageUrl + '?player=echo&compare=rockbox&weight=audio',
+      field: echoUrl + '?compare=rockbox&weight=audio',
     });
     assert.ok(field.focused && field.selected);
     assert.equal(view.timers.at(-1).delay, 8000);
@@ -768,12 +772,12 @@ test('each player has independent ratings, setup instructions, audio modes and o
   assert.equal(neoUsbDac.dataset.score, '4');
   assert.match(neoUsbDac.querySelector('summary').textContent, /UAC2 up to 192 kHz\/32-bit PCM.*hardware EQ/);
   assert.match(neoUsbDac.querySelector('p').textContent, /single CS43198.*Center.*side Vol±/);
-  assert.equal(neoUsbDac.querySelector('a').getAttribute('href'), '/fosi-dap-neo/docs.html#usb-dac-audio');
+  assert.equal(neoUsbDac.querySelector('a').getAttribute('href'), '/fosi-neo/docs.html#usb-dac-audio');
   assert.match(cell(neo, 'restore').textContent, /Stock DP3_V162\.IMG copy/);
   assert.match(cell(neo, 'install').textContent, new RegExp(escapeRegExp(identity.fosi_neo.update_file)));
   assert.equal(cell(neo, 'bluetooth').dataset.score, cell(echo, 'bluetooth').dataset.score);
   assert.match(cell(neo, 'bluetooth').textContent, /SBC output.*Center to reconnect/);
-  assert.equal(cell(neo, 'bluetooth').querySelector('a').getAttribute('href'), '/fosi-dap-neo/docs.html#usb');
+  assert.equal(cell(neo, 'bluetooth').querySelector('a').getAttribute('href'), '/fosi-neo/docs.html#usb');
   assert.match(view.query('.comparison-score-summary').textContent, /^6 of 6 /);
   assert.equal(view.query(dsdFormat(neo)).textContent, view.query(dsdFormat(echo)).textContent);
   assert.match(cell(neo, 'formats').textContent, /DoP64 through the 3.5 mm output/);
@@ -787,7 +791,7 @@ test('each player has independent ratings, setup instructions, audio modes and o
   assert.match(cell(mini, 'install').textContent, /512 MB or 8 GB/);
   assert.equal(cell(mini, 'price').querySelector('summary').textContent, '$65 · 8 GB');
   assert.equal(cell(mini, 'price').querySelector('details').querySelector('a').getAttribute('href'), '/players.html#echo-mini');
-  assert.equal(cell(echo, 'views').querySelector('a').getAttribute('href'), '/themes.html');
+  assert.equal(cell(echo, 'views').querySelector('a').getAttribute('href'), '/echo/themes.html');
   assert.equal(cell(mini, 'restore').dataset.score, '3');
   assert.equal(cell(mini, 'restore').querySelector('a').getAttribute('href'), '/echo-mini/recovery.html#choose-player');
   assert.match(cell(echo, 'usb-dac').textContent, /hardware EQ/);
@@ -832,14 +836,17 @@ test('custom combinations keep independent firmware columns and older links reso
   assert.deepEqual(view.visible(), [neo, 'echopod', 'fosi', 'y1']);
   view.playerChange('echo-mini');
   assert.deepEqual(view.visible(), [mini, 'mini', 'echopod', 'recho']);
-  assert.equal(view.location.searchParams.get('player'), 'echo-mini');
+  assert.equal(view.location.searchParams.has('player'), false);
+  await view.copyLink();
+  assert.equal(new URL(view.clipboard.writes.at(-1)).pathname, '/echo-mini/comparison.html');
   assert.equal(view.value('comparison-players'), 'mini');
 });
 
 test(`the comparison selects the ${ownName} model from player routes and shared URLs`, () => {
   assert.equal(load('/echo-mini/comparison.html').checked()[0], mini);
-  assert.equal(load('/fosi-dap-neo/comparison.html').checked()[0], neo);
+  assert.equal(load('/fosi-neo/comparison.html').checked()[0], neo);
   assert.equal(load('?player=fosi-neo').checked()[0], neo);
+  assert.equal(load('?player=fosi-dap-neo').checked()[0], neo);
 });
 
 test('choosing a model preset on a player route keeps the current address and opens the new player preset', () => {
@@ -851,11 +858,30 @@ test('choosing a model preset on a player route keeps the current address and op
   assert.equal(view.writes.length, writes);
   assert.equal(view.playerNavigation.length, 1);
   const next = new URL(view.playerNavigation[0]);
-  assert.equal(next.pathname, '/fosi-dap-neo/comparison.html');
+  assert.equal(next.pathname, '/fosi-neo/comparison.html');
   assert.equal(next.searchParams.has('compare'), false);
   assert.equal(next.searchParams.get('weight'), 'audio');
   assert.equal(next.hash, '#codecs');
   assert.deepEqual(load(next.href).visible(), [neo, 'echopod', 'fosi', 'y1']);
+});
+
+test('a legacy DAP Neo comparison shares the player path with filters and the active section intact', async () => {
+  const view = load('?player=fosi-dap-neo&compare=neo&track=1.1&differences=1#codecs');
+  view.choose('comparison-priority', 'audio');
+  await view.copyLink();
+  const url = new URL(view.clipboard.writes[0]);
+  assert.equal(url.pathname, '/fosi-neo/comparison.html');
+  assert.equal(url.search, '?track=1.1&compare=neo&weight=audio&differences=1');
+  assert.equal(url.hash, '#codecs');
+  const shortcut = new URL(view.query('.compare-gnarlyr').href);
+  assert.equal(shortcut.pathname, url.pathname);
+  assert.equal(shortcut.searchParams.get('compare'), own);
+  assert.equal(shortcut.hash, '#feature-matrix');
+  const reopened = load(url.href, { stored: 'echo-mini' });
+  assert.deepEqual(snapshot(reopened), snapshot(view));
+  reopened.choose('comparison-priority', 'even');
+  assert.equal(reopened.location.pathname, url.pathname);
+  assert.equal(reopened.location.search, '?track=1.1&compare=neo&differences=1');
 });
 
 test('comparison keeps relative source links on file: URLs instead of root-prefixed player routes', () => {
@@ -888,7 +914,9 @@ test('shared comparisons override the recipient’s last player even for the def
     await view.copyLink();
     const url = view.clipboard.writes[0];
     const opened = load(url, { stored: 'fosi-neo' });
-    assert.equal(opened.location.searchParams.get('player'), view.location.searchParams.get('player') ?? 'echo');
+    const slug = { neo: 'fosi-neo', mini: 'echo-mini' }[group] || 'echo';
+    assert.equal(opened.location.pathname, `/${slug}/comparison.html`);
+    assert.equal(opened.location.searchParams.has('player'), false);
     assert.deepEqual(snapshot(opened), snapshot(view));
     assert.equal(opened.location.hash, '#codecs');
   }
@@ -897,11 +925,13 @@ test('shared comparisons override the recipient’s last player even for the def
   const explicit = load('/echo/comparison.html?player=fosi-neo&weight=audio#codecs');
   await explicit.copyLink();
   const reopened = load(explicit.clipboard.writes[0]);
+  assert.equal(reopened.location.pathname, '/fosi-neo/comparison.html');
+  assert.equal(reopened.location.searchParams.has('player'), false);
   assert.equal(reopened.checked()[0], neo);
   assert.deepEqual(snapshot(reopened), snapshot(explicit));
   const routed = load('/echo/comparison.html?weight=audio#codecs');
   routed.choose('format-players', 'neo');
-  assert.match(routed.playerNavigation[0], /fosi-dap-neo\/comparison.html\?weight=audio#codecs/);
+  assert.match(routed.playerNavigation[0], /fosi-neo\/comparison.html\?weight=audio#codecs/);
 });
 
 test('extra track columns come from each player’s tracks in the manifest', () => {

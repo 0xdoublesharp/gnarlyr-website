@@ -65,7 +65,7 @@ PLAYER_PAGE_METADATA = {
     "comparison.html": ("Compare {brand} on {player}", "Compare {brand} on {player} with stock and community firmware by features, formats, and price."),
     "docs.html": ("{brand} user guide for {player}", "Learn the controls, find your music, and set up playback in {brand} on {player}."),
     "hardware.html": ("{player} hardware guide | {brand}", "Check the display, controls, storage, and audio connections on {player}."),
-    "recovery.html": ("Recover {player} | {brand}", "Find the stock firmware restore and recovery options for {player}."),
+    "recovery.html": ("Recover {player} with {brand}", "Find the stock firmware restore and recovery options for {player}."),
     "themes.html": ("{brand} themes for {player}", "Find themes with full artwork for {player}, preview them, and install the edition for your {brand} version."),
 }
 PLAYER_FUNNEL_PAGES = tuple(PLAYER_PAGE_METADATA)
@@ -448,7 +448,22 @@ def _rewrite_head(player, page_name, files, scenes):
     scene = scenes.get(f"player-{slug}", "firmware")
     og_image_alt = f"{brand} {scene} on {player_name}." if player_image else f"{brand} Now Playing."
 
-    return _page_metadata(title, description, canonical, og_image_url, og_image_alt)
+    trail = [(brand, SITE_ORIGIN + "/"), (player_name, f"{SITE_ORIGIN}/{slug}/")]
+    if page_name != "index.html":
+        trail.append((title, canonical))
+    structured = json.dumps({
+        "@context": "https://schema.org", "@type": "WebPage",
+        "name": title, "url": canonical, "description": description, "inLanguage": "en",
+        "breadcrumb": {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": name, "item": url}
+                for i, (name, url) in enumerate(trail, 1)
+            ],
+        },
+    }, ensure_ascii=False).replace("<", "\\u003c")
+    return (_page_metadata(title, description, canonical, og_image_url, og_image_alt)
+            + f'\n<script type="application/ld+json">{structured}</script>')
 
 
 def _page_metadata(title, description, canonical, og_image_url, og_image_alt):
@@ -565,9 +580,14 @@ def _rewrite_player_links(source, slug, player_names, player_routes, step_links=
             path = re.split(r"[?#]", value, maxsplit=1)[0]
             page = path.removeprefix("/").removeprefix("./")
             if attribute == "href" and page in PLAYER_FUNNEL_PAGES:
-                query_player = parse_qs(url.query).get("player", [""])[0].lower()
-                target_slug = player_routes.get((page, unquote(url.fragment))) or player_names.get(query_player) or slug
+                query = parse_qs(url.query, keep_blank_values=True)
+                requested = player_names.get(query.get("player", [""])[0].lower())
+                target_slug = player_routes.get((page, unquote(url.fragment))) or requested or slug
                 rest = value[len(path):]
+                if requested:
+                    other = [field for field in url.query.split("&") if unquote(field.partition("=")[0]) != "player"]
+                    suffix = url._replace(path="", query="&".join(other)).geturl()
+                    rest = html_escape(suffix, quote=True)
                 step = (step_links or {}).get((page, unquote(url.fragment))) if target_slug == slug else None
                 if step:
                     rest = rest.partition("#")[0] + "#" + step
@@ -675,6 +695,8 @@ def _show_player_static(source, page_name, player, config):
         nonlocal in_guide
         tag = match[0]
         attrs = _attributes(tag)
+        if attrs.get("data-player-choice") == player["id"] and tag.startswith("<a "):
+            return _set_attribute(tag, "aria-current", "page")
         if page_name == "docs.html":
             if "data-player-guide" in attrs:
                 in_guide = True
@@ -1269,11 +1291,18 @@ def player_hub(source, files, config, player):
             raise ValueError(f"index.html hero needs {pattern[:40]} for the player hubs")
     adds = player_adds(config, site_features.Catalog(config), player, files, section_id="features")
     name = f"{player['slug']}/index.html"
-    fragment = {name: site_hub.main(config, player, files, hero, adds).encode(),
+    prefix = source[:main.start()]
+    content = site_hub.main(config, player, files, hero, adds)
+    if b'class="player-tour"' in files.get("players.html", b""):
+        import player_tour
+        content = content.replace("<!-- hub-tour -->", player_tour.panel([player], files, tour_version()))
+        prefix = prefix.replace("</head>", '<link rel="stylesheet" href="player-tour.css">\n'
+                                '<script src="player-tour.js" defer></script>\n</head>', 1)
+    fragment = {name: content.encode(),
                 "players-config.js": files["players-config.js"], "install.html": files.get("install.html", b"")}
     bind_shop_links(fragment, config)
     bind_release_labels(fragment)
-    return source[:main.start()] + fragment[name].decode() + source[main.end():]
+    return prefix + fragment[name].decode() + source[main.end():]
 
 
 def generate_player_pages(files):
@@ -1297,8 +1326,14 @@ def generate_player_pages(files):
             new_head_tags = _rewrite_head(player, page_name, files, scenes)
             source = _replace_metadata(source, new_head_tags)
             source = _rewrite_player_links(source, slug, player_names, player_routes, step_links)
+            source = re.sub(r'<a\b[^>]*\sdata-player-tour\b[^>]*>',
+                            lambda link: _set_attribute(link[0], "href", f"/{slug}/#tour"), source)
             if page_name == "hardware.html":
                 source = site_hardware.player_page(source, player, config)
+            elif page_name != "index.html":
+                heading = PLAYER_PAGE_METADATA[page_name][0].format(brand=IDENTITY["name"], player=player["name"])
+                source = re.sub(r'<h1 class="page-title">.*?</h1>',
+                                lambda _: f'<h1 class="page-title">{html_escape(heading)}</h1>', source, count=1)
             source = re.sub(
                 r"<body\b[^>]*>",
                 lambda match: re.sub(r'\sdata-default-player="[^"]*"', "", match[0][:-1])
@@ -1479,6 +1514,27 @@ def add_player_paths(files):
     return files
 
 
+def add_previous_player_paths(files, players):
+    """Keep bookmarks working on any static server, outside the sitemap and search index."""
+    for player in players:
+        for previous in player.get("previousSlugs", []):
+            for page in PLAYER_FUNNEL_PAGES:
+                old = f"{previous}/{page}"
+                current = f"{player['slug']}/{page}"
+                if not re.fullmatch(r"[a-z0-9-]+", previous) or old in files or current not in files:
+                    raise ValueError(f"Invalid player redirect: {old} to {current}")
+                path = "/" + current.removesuffix("index.html")
+                files[old] = (
+                    '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+                    '<meta name="robots" content="noindex">'
+                    f'<link rel="canonical" href="{SITE_ORIGIN}{path}">'
+                    f'<title>{html_escape(player["name"])}</title>'
+                    f'<script>location.replace("{path}" + location.search + location.hash)</script>'
+                    f'<noscript><meta http-equiv="refresh" content="0;url={path}"></noscript>'
+                    f'</head><body><a href="{path}">{html_escape(player["name"])}</a></body></html>'
+                ).encode()
+
+
 def publication_root():
     mounts = []
     for line in (SITE / "deploy/compose.yaml").read_text().splitlines():
@@ -1536,6 +1592,7 @@ def build_site(*, search=False, alpha_preview=False, tour_output=None):
         add_search(files)
         version_links(files, [name for name in files if name.endswith(".html")])
     site_media.check_previews(files, players)
+    add_previous_player_paths(files, players)
     # The player's short URL resolves through the static server's directory index.
     files["fonts/index.html"] = (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'

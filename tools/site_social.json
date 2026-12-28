@@ -20,6 +20,6 @@
   "playerCards": [
     {"name":"player-echo","label":"Open-source firmware","title":["{firmware_name} for","Snowsky ECHO"],"description":["Flip through covers, build mixtapes,","and tune your headphones."],"image":"assets/screens/now-playing-spectrum.png","image_alt":"Now Playing with the spectrum visualizer"},
     {"name":"player-echo-mini","title_size":52,"label":"Open-source firmware","title":["{firmware_name} for","Snowsky ECHO MINI"],"description":["Browse album covers, save a mixtape,","and queue the next track."],"image":"assets/screens/echo-mini/now-playing-cassette.png","image_alt":"Now Playing with the cassette deck"},
-    {"name":"player-fosi-dap-neo","title_size":53,"label":"Open-source firmware","title":["{firmware_name} for","Fosi Audio DAP Neo"],"description":["Browse albums with the rotary wheel,","make mixtapes, and adjust the EQ."],"image":"assets/screens/fosi-neo/cover-flow.png","image_alt":"Cover Flow with album artwork"}
+    {"name":"player-fosi-neo","title_size":53,"label":"Open-source firmware","title":["{firmware_name} for","Fosi Audio DAP Neo"],"description":["Browse albums with the rotary wheel,","make mixtapes, and adjust the EQ."],"image":"assets/screens/fosi-neo/cover-flow.png","image_alt":"Cover Flow with album artwork"}
   ]
 }

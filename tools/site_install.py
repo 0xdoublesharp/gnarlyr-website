@@ -91,7 +91,7 @@ FACTS = {
         "return_to_stock": [
             ("Download and verify <code>DP3_V162.IMG</code>.",
              f'Get the official firmware from <a href="{FOSI_SUPPORT}">Fosi Audio DAP Neo support ↗</a> and '
-             'check its size and SHA-256 against the <a href="recovery.html?player=fosi-neo#fosi-neo-verified-images">DAP Neo '
+             'check its size and SHA-256 against the <a href="/fosi-neo/recovery.html#fosi-neo-verified-images">DAP Neo '
              "firmware images</a>."),
             ("Copy to internal storage.", "In Connect to computer mode, copy <code>DP3_V162.IMG</code> to the "
                                           "top level of the {drive} internal drive and delete any pending "
@@ -388,7 +388,7 @@ def route_steps(source, player, config):
     """On another player's route, the generic step ids (#update) open that player's own steps.
 
     ECHO's hand-written guide owns the generic ids, so without JavaScript a link to
-    /fosi-dap-neo/install.html#update would open ECHO's update steps. On every other route ECHO's
+    /fosi-neo/install.html#update would open ECHO's update steps. On every other route ECHO's
     step ids become "echo-<id>", and each one moves to the player's own step (#fosi-neo-update),
     the step around it, or its guide. The MINI has two storage editions, so there each generic id
     names a choice of edition; site.js skips it and opens the visitor's own.

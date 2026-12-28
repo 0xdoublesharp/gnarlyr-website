@@ -20,7 +20,7 @@
     language: navigator.language,
     referrer,
   };
-  const routePath = page.url.replace(/^\/(?:echo|echo-mini|fosi-dap-neo)(?=\/)/, '');
+  const routePath = page.url.replace(/^\/(?:echo|echo-mini|fosi-neo)(?=\/)/, '');
 
   function trackingEnabled() {
     return navigator.doNotTrack !== '1' && navigator.doNotTrack !== 'yes' &&

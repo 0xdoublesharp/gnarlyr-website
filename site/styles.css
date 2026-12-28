@@ -2958,6 +2958,7 @@ html:is([lang="ja"], [lang="zh"]) .home h2 { line-height: 1.35; letter-spacing: 
   .player-hub > .hub-get { order: 3; }
   .player-hub > .hub-tasks { order: 4; }
   .player-hub > .player-adds { order: 5; }
+  .player-hub > #tour { order: 6; }
   .guide-links.hub-task-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .hub-task-links .guide-link { padding: 12px 14px; }
   .hub-task-links .guide-link strong { font-size: 15px; }

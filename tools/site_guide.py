@@ -18,7 +18,7 @@ from pathlib import Path
 import re
 import struct
 import subprocess
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
 from site_source import FIRMWARE, parse_players_config, setting_titles
 from site_locales import Document
@@ -156,7 +156,7 @@ def require_match(errors, label, actual, expected):
         errors.append(f"{label} unexpectedly includes {', '.join(sorted(extra))}")
 
 
-def check_catalog(errors, site, players):
+def check_catalog(errors, site, players, guide_paths):
     doc = Document((site / "players.html").read_text())
     cards = {node["attrs"]["id"]: node for node in doc.nodes if has_class(node, "player-card")}
     routes = {}
@@ -171,7 +171,7 @@ def check_catalog(errors, site, players):
             continue
         links = {node["attrs"].get("href", "").lstrip("/") for node in doc.nodes
                  if node["tag"] == "a" and inside(node, cards[model])}
-        expected = {f"install.html#{target}", f"recovery.html#{target}", f"docs.html?player={routes[target]}"}
+        expected = {f"install.html#{target}", f"recovery.html#{target}", guide_paths[model].lstrip("/")}
         if missing := expected - links:
             errors.append(f"{target} catalog card missing {', '.join(sorted(missing))}")
     import site_install
@@ -257,10 +257,11 @@ def guide_errors(site, doc_source, config, settings, *, tracks=None, files=None)
     require_match(errors, "Guide picker", [node["attrs"]["data-guide-player"] for node in pickers], players)
     if not pickers or pickers[0]["attrs"]["data-guide-player"] != default_model:
         errors.append("The first guide link must match the default player")
+    catalog, _ = players_config()
+    guide_paths = {player["id"]: player["routes"]["docs"] for player in catalog["players"]}
     for node in pickers:
         attrs = node["attrs"]
-        link = urlsplit(attrs.get("href", ""))
-        if link.path.lstrip("/") != "docs.html" or parse_qs(link.query).get("player") != [attrs["data-guide-player"]]:
+        if attrs.get("href", "") != guide_paths.get(attrs["data-guide-player"]):
             errors.append(f"Guide picker has the wrong link for {attrs['data-guide-player']}")
     badges = [node for node in nodes if "data-track-badge" in node["attrs"]]
     for node in nodes:
@@ -299,7 +300,7 @@ def guide_errors(site, doc_source, config, settings, *, tracks=None, files=None)
     anchors = Counter(node["attrs"]["id"] for node in nodes if "id" in node["attrs"])
     if repeated := sorted(name for name, count in anchors.items() if count > 1):
         errors.append(f"Guide anchors must be unique: {', '.join(repeated)}")
-    check_catalog(errors, site, players)
+    check_catalog(errors, site, players, guide_paths)
 
     for model, profile in players.items():
         for track in tracks.get(model, []):
