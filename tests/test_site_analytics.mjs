@@ -329,15 +329,15 @@ test('install and shopping navigation report only authored actions and placement
 
   // A player hub: its themes button and the comparison in its buy box.
   const hub = visit({
-    document: { ...document, currentScript: { dataset: { domain, websiteId, paths: [...paths, '/echo-mini/'].join(',') } } },
-    location: new URL(site + '/echo-mini/'),
+    document: { ...document, currentScript: { dataset: { domain, websiteId, paths: [...paths, '/snowsky-echo-mini/'].join(',') } } },
+    location: new URL(site + '/snowsky-echo-mini/'),
   });
   clickLink(hub, link('#themes', { dataset: { cta: 'themes' } }, ['.hero']));
   clickLink(hub, link('/vs-fiio-mini.html', { dataset: { cta: 'compare' } }, ['.buy-box']));
   expectEvents(hub, [
     ['site_cta', { action: 'themes', placement: 'hero' }],
     ['site_cta', { action: 'compare', placement: 'buy-box' }],
-  ], '/echo-mini/');
+  ], '/snowsky-echo-mini/');
 
   const install = visit({ location: new URL(site + '/install.html') });
   clickLink(install, link('#manual-download', { dataset: { cta: 'manual' } }));
@@ -714,10 +714,11 @@ test('shared theme links attribute only the sanitized handle, even when session 
 
 test('player-scoped routes preserve placements, comparison controls, and per-target firmware platforms', () => {
   const scopedPaths = [
-    '/fosi-neo/comparison.html',
-    '/echo-mini/install.html',
-    '/fosi-neo/hardware.html',
-    '/echo/firmware.html',
+    '/fosi-dap-neo/comparison.html',
+    '/snowsky-echo-mini/install.html',
+    '/fosi-dap-neo/hardware.html',
+    '/snowsky-echo/firmware.html',
+    '/snowsky-echo-mini/themes.html',
   ];
   const makeDoc = () => ({
     title: docsTitle,
@@ -725,7 +726,7 @@ test('player-scoped routes preserve placements, comparison controls, and per-tar
     currentScript: { dataset: { domain, websiteId, paths: [...paths, ...scopedPaths].join(',') } },
   });
 
-  const comparison = visit({ document: makeDoc(), location: new URL(`${site}/fosi-neo/comparison.html`) });
+  const comparison = visit({ document: makeDoc(), location: new URL(`${site}/fosi-dap-neo/comparison.html`) });
   for (const value of ['neo', 'y1', 'rockbox']) {
     comparison.emit('change', { target: { tagName: 'SELECT', id: 'comparison-players', value } });
   }
@@ -735,9 +736,9 @@ test('player-scoped routes preserve placements, comparison controls, and per-tar
     ['comparison_filter', { control: 'players', value: 'y1' }],
     ['comparison_filter', { control: 'players', value: 'rockbox' }],
     ['retailer_click', { retailer: 'amazon', placement: 'comparison', product: 'fosi-dap-neo', offer: 'amazon-fosi-dap-neo' }],
-  ], '/fosi-neo/comparison.html');
+  ], '/fosi-dap-neo/comparison.html');
 
-  const install = visit({ document: makeDoc(), location: new URL(`${site}/echo-mini/install.html`) });
+  const install = visit({ document: makeDoc(), location: new URL(`${site}/snowsky-echo-mini/install.html`) });
   const releases = `${repository}/releases/download/v1.1.0-alpha.1/`;
   const imgCases = [
     ['ECHOECHO.img', 'echo'],
@@ -753,19 +754,23 @@ test('player-scoped routes preserve placements, comparison controls, and per-tar
   for (const [file] of imgCases) clickLink(install, link(releases + file));
   expectEvents(install, imgCases.map(([asset, platform]) => [
     'download', { kind: 'firmware', asset, platform, version: 'v1.1.0-alpha.1', placement: 'install' },
-  ]), '/echo-mini/install.html');
+  ]), '/snowsky-echo-mini/install.html');
 
-  const hardware = visit({ document: makeDoc(), location: new URL(`${site}/fosi-neo/hardware.html`) });
+  const hardware = visit({ document: makeDoc(), location: new URL(`${site}/fosi-dap-neo/hardware.html`) });
   clickLink(hardware, link('https://fosiaudio.com/products/dap-neo-mp3-player'));
   expectEvents(hardware, [
     ['retailer_click', { retailer: 'fosi-audio', placement: 'hardware', product: 'fosi-dap-neo', offer: 'fosi-dap-neo-official' }],
-  ], '/fosi-neo/hardware.html');
+  ], '/fosi-dap-neo/hardware.html');
 
-  const firmware = visit({ document: makeDoc(), location: new URL(`${site}/echo/firmware.html`) });
+  const firmware = visit({ document: makeDoc(), location: new URL(`${site}/snowsky-echo/firmware.html`) });
   clickLink(firmware, link('/install.html', { dataset: { cta: 'install' } }, ['.page-intro']));
   expectEvents(firmware, [
     ['site_cta', { action: 'install', placement: 'features-intro' }],
-  ], '/echo/firmware.html');
+  ], '/snowsky-echo/firmware.html');
+
+  const themes = visit({ document: makeDoc(), location: new URL(`${site}/snowsky-echo-mini/themes.html`) });
+  themes.emit(`${brand}:theme-gallery-search`, { detail: { results: 'found' } });
+  expectEvents(themes, [['theme_search', { results: 'found' }]], '/snowsky-echo-mini/themes.html');
 });
 
 test('accessory reporting only accepts published categories and drops search terms', () => {

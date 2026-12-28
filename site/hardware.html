@@ -65,7 +65,7 @@
 <p class="intro">Expand a guide to read it alongside the comparison, or open its own page.</p>
 <details data-hardware-profile="echo">
 <summary>Snowsky ECHO</summary>
-<a class="text-link" href="/echo/hardware.html">Open the ECHO hardware guide →</a>
+<a class="text-link" href="/snowsky-echo/hardware.html">Open the ECHO hardware guide →</a>
 <section class="doc-section" id="specs" aria-labelledby="specs-title">
 <h2 id="specs-title">ECHO specifications
 </h2>
@@ -106,7 +106,7 @@
 <p>For the formats and controls provided by Gnarlyr, see <a href="firmware.html#foundation">built-in playback</a>.
 </p>
 <h3 id="technical-notes">Board components</h3>
-<p>The measurements below come from a 4 GB ECHO. The teardown photos show an 8 GB unit. All three players share the boot address <code>0x03050000</code> and initial stack pointer <code>0x03004000</code>. See the <a href="#chips">ECHO DAC addresses</a> and <a href="/fosi-neo/hardware.html#fosi-neo-hardware">DAP Neo pin map</a>.</p>
+<p>The measurements below come from a 4 GB ECHO. The teardown photos show an 8 GB unit. All three players share the boot address <code>0x03050000</code> and initial stack pointer <code>0x03004000</code>. See the <a href="#chips">ECHO DAC addresses</a> and <a href="/fosi-dap-neo/hardware.html#fosi-neo-hardware">DAP Neo pin map</a>.</p>
 <table class="data-table"><caption>One line per part · details further down</caption><tbody>
 <tr><th scope="row">Processor</th><td>Rockchip RKNanoD · two Cortex-M3 cores rated 250 / 500 MHz · <a href="#engineering">cores and clocks</a></td></tr>
 <tr><th scope="row">DACs</th><td>Two Cirrus Logic CS43198, one per channel · <a href="#chips">analog path</a></td></tr>
@@ -118,7 +118,7 @@
 <section class="doc-section" id="chips" aria-labelledby="chips-title">
 <h2 id="chips-title">ECHO DACs and analog path
 </h2>
-<p class="intro">On Snowsky ECHO, two Cirrus Logic CS43198 DACs, one per channel, feed an external headphone amplifier. (ECHO MINI uses dual CS43131 DACs; <a href="/fosi-neo/hardware.html#fosi-neo-hardware">DAP Neo</a> uses a single CS43198.)
+<p class="intro">On Snowsky ECHO, two Cirrus Logic CS43198 DACs, one per channel, feed an external headphone amplifier. (ECHO MINI uses dual CS43131 DACs; <a href="/fosi-dap-neo/hardware.html#fosi-neo-hardware">DAP Neo</a> uses a single CS43198.)
 </p>
 <table class="data-table">
 <tbody>
@@ -191,7 +191,7 @@
 <section class="doc-section" id="display" aria-labelledby="display-title">
 <h2 id="display-title">ECHO screen, backlight, buttons, and remotes
 </h2>
-<p class="intro">Details below describe the Snowsky ECHO’s ST7796S panel (with on-chip GRAM), five-button SAR ADC ladder, and 3.5 mm remote input. (See the <a href="#compatibility">comparison table</a> for ECHO MINI and <a href="/fosi-neo/hardware.html#fosi-neo-hardware">DAP Neo hardware</a> for the ST7789V screen and rotary wheel.)
+<p class="intro">Details below describe the Snowsky ECHO’s ST7796S panel (with on-chip GRAM), five-button SAR ADC ladder, and 3.5 mm remote input. (See the <a href="#compatibility">comparison table</a> for ECHO MINI and <a href="/fosi-dap-neo/hardware.html#fosi-neo-hardware">DAP Neo hardware</a> for the ST7789V screen and rotary wheel.)
 </p>
 <ul class="detail-list">
 <li><strong>Controller &amp; 8080 parallel bus.</strong> The driver speaks Sitronix ST7796S commands—the 24-command startup sequence uses ST7796S’s specific command-2 unlock bytes (<code>0xF0 0xC3</code> / <code>0x96</code>), enables IPS inversion (<code>0x21</code>), and selects 16-bit RGB565 (<code>0x3A = 0x55</code>). RKNanoD’s VOP drives it over an <strong>8-bit 8080 MCU parallel bus</strong> on <code>GPIO0.15–25</code> (8 data lines plus CS, DC, WR), with hardware reset on <code>GPIO2.15</code>.
@@ -214,7 +214,7 @@
 <section class="doc-section" id="usb" aria-labelledby="usb-title">
 <h2 id="usb-title">ECHO USB, power, and Bluetooth
 </h2>
-<p class="intro">All three players share the RKNanoD USB 2.0 controller; the GPIO pins, charging log, and JieLi Bluetooth teardown notes below were measured on Snowsky ECHO (see <a href="/fosi-neo/hardware.html#fosi-neo-hardware">DAP Neo hardware</a> for DAP Neo’s pins). How to use each mode: <a href="docs.html#usb">player guide</a>.</p>
+<p class="intro">All three players share the RKNanoD USB 2.0 controller; the GPIO pins, charging log, and JieLi Bluetooth teardown notes below were measured on Snowsky ECHO (see <a href="/fosi-dap-neo/hardware.html#fosi-neo-hardware">DAP Neo hardware</a> for DAP Neo’s pins). How to use each mode: <a href="docs.html#usb">player guide</a>.</p>
 <ul class="detail-list">
 <li><strong>USB controller.</strong> A Synopsys DesignWare USB 2.0 OTG controller with integrated PHY (480 Mbit/s High Speed, 12 Mbit/s Full Speed, 308 words / 1,232 bytes of FIFO RAM). Storage can negotiate high speed and retry at full speed if needed. <code>GHWCFG2</code> reads <code>0x0820CC42</code>: dual-role, slave mode (the CPU moves FIFO data, with no DMA), a UTMI+ high-speed PHY, 4 device endpoints and 4 host channels. The controller can enter host mode, but Gnarlyr doesn’t support USB accessories.
 </li>
@@ -251,7 +251,7 @@
 <section class="doc-section" id="memory" aria-labelledby="memory-title">
 <h2 id="memory-title">ECHO storage, 1 MiB SRAM, and real-time clock
 </h2>
-<p class="intro">All RKNanoD players run in 1 MiB of on-chip SRAM with no external DRAM. The eMMC layout, 5 MiB firmware slots, and real-time clock below describe the Snowsky ECHO. The <a href="/fosi-neo/hardware.html#fosi-neo-hardware">DAP Neo</a> uses two 13 MiB slots and shares its clock bus with the DAC. A <a href="install.html#update">trial update</a> runs from slot 1 while the previous build waits in slot 2.
+<p class="intro">All RKNanoD players run in 1 MiB of on-chip SRAM with no external DRAM. The eMMC layout, 5 MiB firmware slots, and real-time clock below describe the Snowsky ECHO. The <a href="/fosi-dap-neo/hardware.html#fosi-neo-hardware">DAP Neo</a> uses two 13 MiB slots and shares its clock bus with the DAC. A <a href="install.html#update">trial update</a> runs from slot 1 while the previous build waits in slot 2.
 </p>
 <table class="data-table">
 <tbody>
@@ -287,7 +287,7 @@
 </details>
 <details data-hardware-profile="echo-mini">
 <summary>Snowsky ECHO MINI</summary>
-<a class="text-link" href="/echo-mini/hardware.html">Open the ECHO MINI hardware guide →</a>
+<a class="text-link" href="/snowsky-echo-mini/hardware.html">Open the ECHO MINI hardware guide →</a>
 <section class="doc-section" id="echo-mini-hardware" aria-labelledby="echo-mini-hardware-title">
   <h2 id="echo-mini-hardware-title">Which MINI do you have?</h2>
   <p class="intro">Check the player’s internal storage before choosing firmware. The <a href="#echo-mini-512">512 MB</a> and <a href="#echo-mini-8gb">8 GB</a> editions use different flash interfaces and charging controls. The size of the microSD card doesn’t identify the edition.</p>
@@ -305,7 +305,7 @@
     </tbody>
   </table>
   <p>Neither edition offers <strong>Run from USB power</strong> or <strong>Battery care (80%)</strong>. The charging choices during USB audio depend on the edition.</p>
-  <div class="route-links"><a href="/echo-mini/docs.html#usb-dac-audio">USB audio guide →</a><a href="https://www.fiio.com/echomini_parameters">FiiO ECHO MINI specifications ↗</a></div>
+  <div class="route-links"><a href="/snowsky-echo-mini/docs.html#usb-dac-audio">USB audio guide →</a><a href="https://www.fiio.com/echomini_parameters">FiiO ECHO MINI specifications ↗</a></div>
 </section>
 <section class="doc-section" id="echo-mini-512" aria-labelledby="echo-mini-512-title">
   <h2 id="echo-mini-512-title">ECHO MINI 512 MB</h2>
@@ -313,19 +313,19 @@
   <p><strong>USB audio.</strong> Choose <strong>Charge fully</strong> or <strong>Don’t charge</strong>. Below 3.60 V the player charges first to protect a low battery. The setting applies only while USB audio is open.</p>
   <p><strong>Power controls.</strong> Gnarlyr uses <code>GPIO0.14</code> and <code>GPIO2.1</code> to control charging. At shutdown it drives both low and waits 5 ms before releasing the power hold on <code>GPIO2.6</code>. On the measured unit, ADC channel 0 read 861 at 4,204 mV.</p>
   <p><strong>Returning to FiiO firmware.</strong> The 512 MB updater accepts selected FiiO images by file copy. Check the image against the 512 MB recovery table. The other edition’s image can be the same size.</p>
-  <div class="route-links"><a href="/echo-mini/install.html#echo-mini-512">Install or update the 512 MB model →</a><a href="/echo-mini/recovery.html#echo-mini-512">512 MB recovery →</a></div>
+  <div class="route-links"><a href="/snowsky-echo-mini/install.html#echo-mini-512">Install or update the 512 MB model →</a><a href="/snowsky-echo-mini/recovery.html#echo-mini-512">512 MB recovery →</a></div>
 </section>
 <section class="doc-section" id="echo-mini-8gb" aria-labelledby="echo-mini-8gb-title">
   <h2 id="echo-mini-8gb-title">ECHO MINI 8 GB</h2>
   <p class="intro">The 8 GB firmware addresses the internal eMMC by sector. Gnarlyr supports two layouts documented in <a href="https://github.com/BasilSkyWalk/echopod/blob/v0.15.0/docs/hardware.md">EchoPod’s board research ↗</a>. They reserve 60 or 68 MiB for firmware and leave a 1 MiB gap before the FAT32 volume.</p>
   <p><strong>USB audio.</strong> This edition always charges over USB. There’s no charging choice in the USB audio menu. On this board, Gnarlyr uses <code>GPIO2.1</code> to reset the DACs.</p>
   <p><strong>Returning to FiiO firmware.</strong> The 8 GB updater accepts Gnarlyr updates only. Back up your files before using the Rockusb recovery procedure. It can erase internal storage.</p>
-  <div class="route-links"><a href="/echo-mini/install.html#echo-mini-8gb">Install or update the 8 GB model →</a><a href="/echo-mini/recovery.html#echo-mini-8gb">8 GB recovery →</a></div>
+  <div class="route-links"><a href="/snowsky-echo-mini/install.html#echo-mini-8gb">Install or update the 8 GB model →</a><a href="/snowsky-echo-mini/recovery.html#echo-mini-8gb">8 GB recovery →</a></div>
 </section>
 </details>
 <details data-hardware-profile="fosi-neo">
 <summary>Fosi Audio DAP Neo</summary>
-<a class="text-link" href="/fosi-neo/hardware.html">Open the DAP Neo hardware guide →</a>
+<a class="text-link" href="/fosi-dap-neo/hardware.html">Open the DAP Neo hardware guide →</a>
 <section class="doc-section" id="fosi-neo-hardware" aria-labelledby="fosi-neo-hardware-title">
 <h2 id="fosi-neo-hardware-title">Board and controls</h2>
 <p class="intro">The DAP Neo pairs a click wheel with a portrait screen, one stereo DAC, and a 3.5 mm jack. It shares the <a href="#compatibility">ECHO family’s RKnanoD processor</a> and boot window.</p>
@@ -360,7 +360,7 @@
 <div class="route-links">
   <a class="text-link" href="install.html#fosi-neo">Install &amp; update DAP Neo →</a>
   <a class="text-link" href="recovery.html#fosi-neo">DAP Neo stock return &amp; recovery →</a>
-  <a class="text-link" href="/fosi-neo/docs.html#fosi-neo-guide">Wheel shortcuts &amp; player guide →</a>
+  <a class="text-link" href="/fosi-dap-neo/docs.html#fosi-neo-guide">Wheel shortcuts &amp; player guide →</a>
 </div>
 </section>
 </details>

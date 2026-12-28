@@ -1,6 +1,6 @@
 # Gnarlyr.com Static Site
 
-Source lives in `site/`; `tools/publish_site.py` validates, builds player-specific routes (`/echo/`, `/echo-mini/`, `/fosi-neo/`), and exports the static tree. Player specs and release asset patterns have one source of truth in `site/players-config.js`.
+Source lives in `site/`; `tools/publish_site.py` validates, builds player-specific routes (`/snowsky-echo/`, `/snowsky-echo-mini/`, `/fosi-dap-neo/`), and exports the static tree. Player specs and release asset patterns have one source of truth in `site/players-config.js`.
 
 The header and footer live once in `site/partials.html`. Pages keep `<!-- site-header -->` and `<!-- site-footer -->` where they go; the build fills them in, marks the current page, and fails if a page lacks either. Their text uses homepage translation IDs, so edits need `site/i18n` updates.
 
@@ -21,11 +21,11 @@ For animated scenes, `frames` selects the first frame and `animation_interval_ms
 
 ## Hardware references
 
-Use `/hardware.html` for the comparison and `/<player-slug>/hardware.html` for a specific board. The published paths are `/echo/hardware.html`, `/echo-mini/hardware.html`, and `/fosi-neo/hardware.html`. Link to `#echo-mini-512` or `#echo-mini-8gb` for edition-specific details. The MINI editions share their display, audio hardware, and controls.
+Use `/hardware.html` for the comparison and `/<player-slug>/hardware.html` for a specific board. The published paths are `/snowsky-echo/hardware.html`, `/snowsky-echo-mini/hardware.html`, and `/fosi-dap-neo/hardware.html`. Link to `#echo-mini-512` or `#echo-mini-8gb` for edition-specific details. The MINI editions share their display, audio hardware, and controls.
 
 Keep specs, the hardware summary, and permanent links in `players-config.js`. Write board notes once in the matching `data-hardware-profile` block in `hardware.html`. The builder uses those sections in both the expandable overview and each standalone article. Add the short navigation labels to `tools/site_hardware.py`. The sitemap and Pagefind include the standalone pages. Shared tables and articles are indexed on the overview.
 
-Link to a player's pages by path, such as `/fosi-neo/firmware.html`. Link to a player’s tour at its hub, such as `/echo-mini/#tour`. Use fragments for sections and query parameters for firmware tracks and comparison filters. Old `?player=` bookmarks open the corresponding player page. When renaming a player path, add the old slug to `previousSlugs` in `players-config.js` so the build generates redirects outside the sitemap and search index.
+Link to a player's pages by path, such as `/fosi-dap-neo/firmware.html`. Link to a player’s tour at its hub, such as `/snowsky-echo-mini/#tour`. Use fragments for sections and query parameters for firmware tracks and comparison filters. Old `?player=` bookmarks open the corresponding player page. When renaming a player path, add the old slug to `previousSlugs` in `players-config.js` so the build generates redirects outside the sitemap and search index.
 
 ## Desktop app
 

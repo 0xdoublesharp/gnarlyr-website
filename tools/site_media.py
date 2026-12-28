@@ -161,7 +161,8 @@ def prepare(files, players, images):
 
 def check_previews(files, players):
     """Validate the actual output including localized homepages and player routes."""
-    names = {p["slug"]: p["name"] for p in players}
+    by_slug = {p["slug"]: p for p in players}
+    by_id = {p["id"]: p for p in players}
     for page, data in files.items():
         if not page.endswith(".html") or page in REDIRECTS:
             continue
@@ -176,11 +177,10 @@ def check_previews(files, players):
         title = fields.get("og:title")
         alt = fields.get("og:image:alt")
         guide = site_discovery.COMPARISONS.get(page)
-        slug = next(p["slug"] for p in players if p["id"] == guide.player) if guide else page.partition("/")[0]
-        player = names.get(slug)
+        player = by_id[guide.player] if guide else by_slug.get(page.partition("/")[0])
         public_text = " ".join(filter(None, (title, description, alt)))
         if player:
-            if not all(player in value for value in (title or "", description or "", alt or "")):
+            if not all(player["name"] in value for value in (title or "", description or "", alt or "")):
                 raise ValueError(f"{page}: missing player in preview")
         elif page == "echo-vs-mini.html":
             if "ECHO" not in title or "MINI" not in title:
@@ -189,7 +189,7 @@ def check_previews(files, players):
             raise ValueError(f"{page}: shared preview singles out a player")
         origin = "https://" + shots.IDENTITY["name"].lower() + ".com/"
         path = image.removeprefix(origin)
-        if player and not re.fullmatch(r"assets/social/player-" + re.escape(slug) + r"-[a-f0-9]{12}\.png", path):
+        if player and not re.fullmatch(r"assets/social/player-" + re.escape(player["id"]) + r"-[a-f0-9]{12}\.png", path):
             raise ValueError(f"{page}: preview image belongs to another player")
         if not player and path.startswith("assets/social/player-"):
             raise ValueError(f"{page}: shared preview uses a player-specific card")

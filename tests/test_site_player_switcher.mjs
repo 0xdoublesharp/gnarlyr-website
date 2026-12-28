@@ -395,9 +395,9 @@ test('player switcher resolves ?player= aliases, updates panels/cards/links, and
   assert.equal(panels[1].hidden, false);
   assert.equal(panels[2].hidden, true);
   assert.equal(cards[1].classList.contains('is-selected'), true);
-  assert.equal(cta.getAttribute('href'), '/echo-mini/install.html#echo-mini-512');
+  assert.equal(cta.getAttribute('href'), '/snowsky-echo-mini/install.html#echo-mini-512');
 
-  assert.deepEqual(redirects, [`${siteOrigin}/echo-mini/firmware.html`]);
+  assert.deepEqual(redirects, [`${siteOrigin}/snowsky-echo-mini/firmware.html`]);
 
   // The new route loads its own static content and metadata.
   btns[2].click();
@@ -408,19 +408,19 @@ test('player switcher resolves ?player= aliases, updates panels/cards/links, and
   assert.equal(btns[2].getAttribute('aria-pressed'), 'true');
   assert.equal(btns[1].getAttribute('aria-pressed'), 'false');
   assert.equal(cards[2].classList.contains('is-selected'), true);
-  assert.equal(cta.getAttribute('href'), '/fosi-neo/install.html#fosi-neo');
-  assert.deepEqual(navigations, [`${siteOrigin}/fosi-neo/firmware.html`]);
+  assert.equal(cta.getAttribute('href'), '/fosi-dap-neo/install.html#fosi-neo');
+  assert.deepEqual(navigations, [`${siteOrigin}/fosi-dap-neo/firmware.html`]);
   assert.deepEqual(replacedUrls, []);
 });
 
 test('legacy hardware bookmarks lead directly to each board, preserving the section and supported track', () => {
   for (const [path, destination, player] of [
-    ['/hardware.html?player=echo#specs', '/echo/hardware.html#specs', 'echo'],
-    ['/hardware.html?player=mini#compatibility', '/echo-mini/hardware.html#compatibility', 'echo-mini'],
-    ['/hardware.html?player=gnrm8gb', '/echo-mini/hardware.html#echo-mini-8gb', 'echo-mini'],
-    ['/hardware.html?player=neo&track=1.0#fosi-neo-hardware', '/fosi-neo/hardware.html#fosi-neo-hardware', 'fosi-neo'],
-    ['/hardware.html?ref=docs&player=fosi-neo&track=1.1#shop', '/fosi-neo/hardware.html?ref=docs&track=1.1#shop', 'fosi-neo'],
-    ['/echo/hardware.html?player=neo#chips', '/echo/hardware.html#chips', 'echo'],
+    ['/hardware.html?player=echo#specs', '/snowsky-echo/hardware.html#specs', 'echo'],
+    ['/hardware.html?player=mini#compatibility', '/snowsky-echo-mini/hardware.html#compatibility', 'echo-mini'],
+    ['/hardware.html?player=gnrm8gb', '/snowsky-echo-mini/hardware.html#echo-mini-8gb', 'echo-mini'],
+    ['/hardware.html?player=neo&track=1.0#fosi-neo-hardware', '/fosi-dap-neo/hardware.html#fosi-neo-hardware', 'fosi-neo'],
+    ['/hardware.html?ref=docs&player=fosi-neo&track=1.1#shop', '/fosi-dap-neo/hardware.html?ref=docs&track=1.1#shop', 'fosi-neo'],
+    ['/snowsky-echo/hardware.html?player=neo#chips', '/snowsky-echo/hardware.html#chips', 'echo'],
   ]) {
     const { redirects, window, navigations } = bootSite({ href: siteOrigin + path, buildDom() {} });
     assert.deepEqual(redirects, [siteOrigin + destination], path);
@@ -431,13 +431,13 @@ test('legacy hardware bookmarks lead directly to each board, preserving the sect
 
 test('the header opens static player pages from shared pages and other player paths', () => {
   for (const page of ['firmware.html', 'docs.html', 'install.html', 'recovery.html', 'themes.html', 'comparison.html']) {
-    for (const prefix of ['/', '/echo/']) {
+    for (const prefix of ['/', '/snowsky-echo/']) {
       const { document, navigations, replacedUrls } = bootSite({
         href: `${siteOrigin}${prefix}${page}?ref=nav&track=1.0#topic`,
         buildDom(body) { body.append(new FakeElement('header', { class: 'header' })); },
       });
       document.querySelector('[data-player-choice="fosi-neo"]').click();
-      assert.deepEqual(navigations, [`${siteOrigin}/fosi-neo/${page}?ref=nav#topic`]);
+      assert.deepEqual(navigations, [`${siteOrigin}/fosi-dap-neo/${page}?ref=nav#topic`]);
       assert.deepEqual(replacedUrls, []);
     }
   }
@@ -445,17 +445,22 @@ test('the header opens static player pages from shared pages and other player pa
 
 test('legacy player selectors become clean paths without losing the rest of a bookmark', () => {
   for (const [path, destination] of [
-    ['/firmware.html?player=fosi-neo', '/fosi-neo/firmware.html'],
-    ['/firmware.html?player=fosi-dap-neo&ref=mail#features', '/fosi-neo/firmware.html?ref=mail#features'],
-    ['/docs.html?track=1.1&player=mini#sound', '/echo-mini/docs.html?track=1.1#sound'],
-    ['/install.html?player=gnrm8gb', '/echo-mini/install.html#echo-mini-8gb'],
-    ['/comparison.html?player=echo&weight=audio#codecs', '/echo/comparison.html?weight=audio#codecs'],
-    ['/themes.html?player=neo&theme=vice-86', '/fosi-neo/themes.html?theme=vice-86'],
-    ['/fosi-neo/docs.html?player=echo#sound', '/fosi-neo/docs.html#sound'],
-    ['/?player=neo', '/fosi-neo/'],
-    ['/players.html?player=echo#tour', '/echo/#tour'],
-    ['/players.html?player=mini#tour', '/echo-mini/#tour'],
-    ['/players.html?player=fosi-neo#tour', '/fosi-neo/#tour'],
+    ['/echo/firmware.html?ref=mail#features', '/snowsky-echo/firmware.html?ref=mail#features'],
+    ['/echo-mini/install.html#echo-mini-8gb', '/snowsky-echo-mini/install.html#echo-mini-8gb'],
+    ['/fosi-neo/comparison.html?weight=audio#codecs', '/fosi-dap-neo/comparison.html?weight=audio#codecs'],
+    ['/firmware.html?player=snowsky-echo', '/snowsky-echo/firmware.html'],
+    ['/firmware.html?player=snowsky-echo-mini', '/snowsky-echo-mini/firmware.html'],
+    ['/firmware.html?player=fosi-neo', '/fosi-dap-neo/firmware.html'],
+    ['/firmware.html?player=fosi-dap-neo&ref=mail#features', '/fosi-dap-neo/firmware.html?ref=mail#features'],
+    ['/docs.html?track=1.1&player=mini#sound', '/snowsky-echo-mini/docs.html?track=1.1#sound'],
+    ['/install.html?player=gnrm8gb', '/snowsky-echo-mini/install.html#echo-mini-8gb'],
+    ['/comparison.html?player=echo&weight=audio#codecs', '/snowsky-echo/comparison.html?weight=audio#codecs'],
+    ['/themes.html?player=neo&theme=vice-86', '/fosi-dap-neo/themes.html?theme=vice-86'],
+    ['/fosi-dap-neo/docs.html?player=echo#sound', '/fosi-dap-neo/docs.html#sound'],
+    ['/?player=neo', '/fosi-dap-neo/'],
+    ['/players.html?player=echo#tour', '/snowsky-echo/#tour'],
+    ['/players.html?player=mini#tour', '/snowsky-echo-mini/#tour'],
+    ['/players.html?player=fosi-neo#tour', '/fosi-dap-neo/#tour'],
   ]) {
     const { redirects } = bootSite({ href: siteOrigin + path, buildDom() {} });
     assert.deepEqual(redirects, [siteOrigin + destination], path);
@@ -468,14 +473,25 @@ test('legacy player selectors become clean paths without losing the rest of a bo
   }
 });
 
+test('full paths select stable player IDs even with another player saved', () => {
+  for (const [slug, id] of [['snowsky-echo', 'echo'], ['snowsky-echo-mini', 'echo-mini'], ['fosi-dap-neo', 'fosi-neo']]) {
+    const storage = new Map([[playerStorageKey, id === 'echo' ? 'fosi-neo' : 'echo']]);
+    const { window, redirects } = bootSite({ href: `${siteOrigin}/${slug}/firmware.html`, storage, buildDom() {} });
+    assert.deepEqual(redirects, []);
+    assert.equal(window[playerApiName].get(), id);
+    assert.equal(window[playerApiName].getProfile(slug).id, id);
+    assert.equal(storage.get(playerStorageKey), id);
+  }
+});
+
 test('the hardware overview stays available and the player menu keeps only shared sections across boards', () => {
   for (const [path, destination] of [
-    ['/hardware.html', '/fosi-neo/hardware.html'],
-    ['/hardware.html?player=unknown#shop', '/fosi-neo/hardware.html#shop'],
-    ['/echo/hardware.html#chips', '/fosi-neo/hardware.html'],
-    ['/echo-mini/hardware.html#echo-mini-8gb', '/fosi-neo/hardware.html'],
-    ['/echo/hardware.html?track=1.0#usb-speed', '/fosi-neo/hardware.html#usb-speed'],
-    ['/echo-mini/hardware.html#spec-device', '/fosi-neo/hardware.html#spec-device'],
+    ['/hardware.html', '/fosi-dap-neo/hardware.html'],
+    ['/hardware.html?player=unknown#shop', '/fosi-dap-neo/hardware.html#shop'],
+    ['/snowsky-echo/hardware.html#chips', '/fosi-dap-neo/hardware.html'],
+    ['/snowsky-echo-mini/hardware.html#echo-mini-8gb', '/fosi-dap-neo/hardware.html'],
+    ['/snowsky-echo/hardware.html?track=1.0#usb-speed', '/fosi-dap-neo/hardware.html#usb-speed'],
+    ['/snowsky-echo-mini/hardware.html#spec-device', '/fosi-dap-neo/hardware.html#spec-device'],
   ]) {
     const { document, navigations, redirects, replacedUrls } = bootSite({
       href: siteOrigin + path,
@@ -491,7 +507,7 @@ test('the hardware overview stays available and the player menu keeps only share
 
 test('a direct MINI hardware bookmark overrides storage and follows both edition links', () => {
   const { window, storage, changeHash, redirects } = bootSite({
-    href: siteOrigin + '/echo-mini/hardware.html#echo-mini-8gb',
+    href: siteOrigin + '/snowsky-echo-mini/hardware.html#echo-mini-8gb',
     storage: new Map([[playerStorageKey, 'fosi-neo'], [targetStorageKey, 'echo-mini-512']]),
     buildDom() {},
   });
@@ -590,7 +606,7 @@ test('declarative data-player-view, data-player-only, routes, fields, and auto-s
       onlyMini8gb = new FakeElement('div', { 'data-player-only': 'echo-mini-8gb' });
       routeInstall = new FakeElement('a', { href: 'install.html', 'data-player-route': 'install' });
       routeDocs = new FakeElement('a', { href: 'docs.html', 'data-player-route': 'docs' });
-      routeHub = new FakeElement('a', { href: '/echo/', 'data-player-route': 'hub' });
+      routeHub = new FakeElement('a', { href: '/snowsky-echo/', 'data-player-route': 'hub' });
       screenSlot = new FakeElement('span', { 'data-player-field': 'screen.label' });
       body.append(switcher, viewEchoNeo, onlyMini512, onlyMini8gb, routeInstall, routeDocs, routeHub, screenSlot);
     },
@@ -607,19 +623,19 @@ test('declarative data-player-view, data-player-only, routes, fields, and auto-s
   assert.equal(viewEchoNeo.hidden, true);
   assert.equal(onlyMini512.hidden, true);
   assert.equal(onlyMini8gb.hidden, false);
-  assert.equal(routeInstall.getAttribute('href'), '/echo-mini/install.html#echo-mini-8gb');
-  assert.equal(routeDocs.getAttribute('href'), '/echo-mini/docs.html');
+  assert.equal(routeInstall.getAttribute('href'), '/snowsky-echo-mini/install.html#echo-mini-8gb');
+  assert.equal(routeDocs.getAttribute('href'), '/snowsky-echo-mini/docs.html');
   // The homepage's "Open your player's page" follows the choice to that player's hub.
-  assert.equal(routeHub.getAttribute('href'), '/echo-mini/');
+  assert.equal(routeHub.getAttribute('href'), '/snowsky-echo-mini/');
   assert.equal(screenSlot.textContent, '320 × 170');
 
   // Switching to fosi-neo updates declarative views, routes, and fields
   pills[2].click();
   assert.equal(viewEchoNeo.hidden, false);
   assert.equal(onlyMini8gb.hidden, true);
-  assert.equal(routeInstall.getAttribute('href'), '/fosi-neo/install.html#fosi-neo');
-  assert.equal(routeDocs.getAttribute('href'), '/fosi-neo/docs.html');
-  assert.equal(routeHub.getAttribute('href'), '/fosi-neo/');
+  assert.equal(routeInstall.getAttribute('href'), '/fosi-dap-neo/install.html#fosi-neo');
+  assert.equal(routeDocs.getAttribute('href'), '/fosi-dap-neo/docs.html');
+  assert.equal(routeHub.getAttribute('href'), '/fosi-dap-neo/');
   assert.equal(screenSlot.textContent, '320 × 240');
 });
 
@@ -1243,11 +1259,11 @@ function bootInstallSteps(href, { storage = new Map(), defaultPlayer, choices = 
 
 {
   const cases = [
-    { href: `${siteOrigin}/echo-mini/install.html#update`, defaultPlayer: 'echo-mini',
+    { href: `${siteOrigin}/snowsky-echo-mini/install.html#update`, defaultPlayer: 'echo-mini',
       target: 'echo-mini-512', hash: '#echo-mini-512-update', saved: ['echo-mini', 'echo-mini-512'] },
     { href: `${siteOrigin}/install.html?player=echo-mini#update`,
       target: 'echo-mini-512', hash: '#echo-mini-512-update', saved: ['echo-mini', 'echo-mini-512'] },
-    { href: `${siteOrigin}/fosi-neo/install.html#update`, defaultPlayer: 'fosi-neo',
+    { href: `${siteOrigin}/fosi-dap-neo/install.html#update`, defaultPlayer: 'fosi-neo',
       target: 'fosi-neo', hash: '#fosi-neo-update', saved: ['fosi-neo', 'fosi-neo'] },
     { href: `${siteOrigin}/install.html#update`, stored: ['echo-mini', 'echo-mini-512'],
       target: 'echo-mini-512', hash: '#echo-mini-512-update', saved: ['echo-mini', 'echo-mini-512'] },
@@ -1256,10 +1272,10 @@ function bootInstallSteps(href, { storage = new Map(), defaultPlayer, choices = 
     { href: `${siteOrigin}/install.html#return-to-stock`, stored: ['echo-mini', 'echo-mini-8gb'],
       target: 'echo-mini-8gb', hash: '#echo-mini-8gb-return-to-stock', saved: ['echo-mini', 'echo-mini-8gb'] },
     // A step nested in ECHO's update section lands on the target's own update steps.
-    { href: `${siteOrigin}/fosi-neo/install.html#usb`, defaultPlayer: 'fosi-neo',
+    { href: `${siteOrigin}/fosi-dap-neo/install.html#usb`, defaultPlayer: 'fosi-neo',
       target: 'fosi-neo', hash: '#fosi-neo-update', saved: ['fosi-neo', 'fosi-neo'] },
     // No equivalent step, or one hidden until a release provides it: the target's own section top.
-    { href: `${siteOrigin}/fosi-neo/install.html#setup`, defaultPlayer: 'fosi-neo',
+    { href: `${siteOrigin}/fosi-dap-neo/install.html#setup`, defaultPlayer: 'fosi-neo',
       target: 'fosi-neo', hash: '#fosi-neo', saved: ['fosi-neo', 'fosi-neo'] },
     { href: `${siteOrigin}/install.html?player=echo-mini-8gb#first-install`,
       target: 'echo-mini-8gb', hash: '#echo-mini-8gb', saved: ['echo-mini', 'echo-mini-8gb'] },
@@ -1282,7 +1298,7 @@ function bootInstallSteps(href, { storage = new Map(), defaultPlayer, choices = 
 for (const [stored, hash] of [[null, '#echo-mini-512-update'], ['echo-mini-8gb', '#echo-mini-8gb-update']]) {
   test(`on the MINI route a generic step skips the storage choice for ${stored || 'the default edition'}`, () => {
     const storage = new Map(stored ? [[playerStorageKey, 'echo-mini'], [targetStorageKey, stored]] : []);
-    const { window, env, active } = bootInstallSteps(`${siteOrigin}/echo-mini/install.html#usb`, {
+    const { window, env, active } = bootInstallSteps(`${siteOrigin}/snowsky-echo-mini/install.html#usb`, {
       storage, defaultPlayer: 'echo-mini', choices: [['usb', 'usb update'], ['update', 'update']],
     });
     assert.equal(env.location.hash, hash);
@@ -1342,7 +1358,7 @@ test('per-target aliases resolve 8 GB and stock-install aliases to the exact tar
   assert.equal(window[playerApiName].normalizeTarget(neoStockAlias), 'fosi-neo');
   assert.equal(onlyMini512.hidden, true);
   assert.equal(onlyMini8gb.hidden, false);
-  assert.equal(routeInstall.getAttribute('href'), '/echo-mini/install.html#echo-mini-8gb');
+  assert.equal(routeInstall.getAttribute('href'), '/snowsky-echo-mini/install.html#echo-mini-8gb');
 });
 
 test('per-asset checksums are scoped accurately and never claimed to verify a separate stock-install image', async () => {
@@ -1593,20 +1609,20 @@ test('localized homepage (/es/index.html and /es/) keeps hydrated Install and Do
     });
 
     // Localized homepages link to the player, outside the language directory.
-    assert.equal(heroInstall.getAttribute('href'), '/echo-mini/install.html#echo-mini-8gb');
-    assert.equal(new URL(heroInstall.getAttribute('href'), pageHref).pathname, '/echo-mini/install.html');
-    assert.equal(bottomInstall.getAttribute('href'), '/echo-mini/install.html#echo-mini-8gb');
-    assert.equal(docsLink.getAttribute('href'), '/echo-mini/docs.html');
-    assert.equal(new URL(docsLink.getAttribute('href'), pageHref).pathname, '/echo-mini/docs.html');
-    assert.equal(legacyHrefLink.getAttribute('href'), '/echo-mini/install.html#echo-mini-512');
-    assert.equal(new URL(legacyHrefLink.getAttribute('href'), pageHref).pathname, '/echo-mini/install.html');
+    assert.equal(heroInstall.getAttribute('href'), '/snowsky-echo-mini/install.html#echo-mini-8gb');
+    assert.equal(new URL(heroInstall.getAttribute('href'), pageHref).pathname, '/snowsky-echo-mini/install.html');
+    assert.equal(bottomInstall.getAttribute('href'), '/snowsky-echo-mini/install.html#echo-mini-8gb');
+    assert.equal(docsLink.getAttribute('href'), '/snowsky-echo-mini/docs.html');
+    assert.equal(new URL(docsLink.getAttribute('href'), pageHref).pathname, '/snowsky-echo-mini/docs.html');
+    assert.equal(legacyHrefLink.getAttribute('href'), '/snowsky-echo-mini/install.html#echo-mini-512');
+    assert.equal(new URL(legacyHrefLink.getAttribute('href'), pageHref).pathname, '/snowsky-echo-mini/install.html');
 
     // Switching players on /es/ keeps links root-relative
     btns[2].click();
-    assert.equal(heroInstall.getAttribute('href'), '/fosi-neo/install.html#fosi-neo');
-    assert.equal(new URL(heroInstall.getAttribute('href'), pageHref).pathname, '/fosi-neo/install.html');
-    assert.equal(docsLink.getAttribute('href'), '/fosi-neo/docs.html');
-    assert.equal(legacyHrefLink.getAttribute('href'), '/fosi-neo/install.html#fosi-neo');
+    assert.equal(heroInstall.getAttribute('href'), '/fosi-dap-neo/install.html#fosi-neo');
+    assert.equal(new URL(heroInstall.getAttribute('href'), pageHref).pathname, '/fosi-dap-neo/install.html');
+    assert.equal(docsLink.getAttribute('href'), '/fosi-dap-neo/docs.html');
+    assert.equal(legacyHrefLink.getAttribute('href'), '/fosi-dap-neo/install.html#fosi-neo');
   }
 
   // Local file:// preview retains relative hrefs so opening site/index.html directly still works
@@ -1637,7 +1653,7 @@ test('family-only ?player=echo-mini preserves saved echo-mini-8gb while explicit
   assert.equal(preserved.window[playerApiName].get(), 'echo-mini');
   assert.equal(preserved.window[playerApiName].getTarget(), 'echo-mini-8gb');
   assert.equal(saved8gb.get(targetStorageKey), 'echo-mini-8gb');
-  assert.equal(homeInstall.getAttribute('href'), '/echo-mini/install.html#echo-mini-8gb');
+  assert.equal(homeInstall.getAttribute('href'), '/snowsky-echo-mini/install.html#echo-mini-8gb');
 
   // 2. Family-only alias ?player=mini also preserves saved echo-mini-8gb
   const saved8gbAlias = new Map([[playerStorageKey, 'echo-mini'], [targetStorageKey, 'echo-mini-8gb']]);
@@ -1663,7 +1679,7 @@ test('family-only ?player=echo-mini preserves saved echo-mini-8gb while explicit
   assert.equal(overridden.window[playerApiName].get(), 'echo-mini');
   assert.equal(overridden.window[playerApiName].getTarget(), 'echo-mini-512');
   assert.equal(override512.get(targetStorageKey), 'echo-mini-512');
-  assert.equal(install512.getAttribute('href'), '/echo-mini/install.html#echo-mini-512');
+  assert.equal(install512.getAttribute('href'), '/snowsky-echo-mini/install.html#echo-mini-512');
 
   // 4. No saved Mini variant + ?player=echo-mini defaults to echo-mini-512
   const emptyStorage = new Map();
@@ -2316,7 +2332,7 @@ test('a pinned release that could not be checked is looked up again on the next 
 
 test('the header player menu persists selection, refreshes release labels, and switches player-scoped routes', async () => {
   const { window, document, storage, dispatched, navigations } = bootSite({
-    href: `${siteOrigin}/echo/comparison.html?compare=all&weight=audio#codecs`,
+    href: `${siteOrigin}/snowsky-echo/comparison.html?compare=all&weight=audio#codecs`,
     buildDom(body) {
       body.setAttribute('data-default-player', 'echo');
       const header = new FakeElement('header', { class: 'header' });
@@ -2361,12 +2377,12 @@ test('the header player menu persists selection, refreshes release labels, and s
   // Leaving the route must not let page scripts react first and rewrite the current history entry.
   assert.equal(dispatched.slice(selectionEvents).some(({ type }) => type === playerChangeEvent), false);
   assert.deepEqual(menu.querySelectorAll('a').map(link => link.getAttribute('href')), ['/players.html']);
-  assert.deepEqual(navigations, [`${siteOrigin}/fosi-neo/comparison.html?weight=audio#codecs`]);
+  assert.deepEqual(navigations, [`${siteOrigin}/fosi-dap-neo/comparison.html?weight=audio#codecs`]);
 });
 
 test('header dropdown keys focus options without selecting or navigating', () => {
   const { document, window, storage, dispatched, navigations } = bootSite({
-    href: `${siteOrigin}/echo/comparison.html`,
+    href: `${siteOrigin}/snowsky-echo/comparison.html`,
     buildDom(body) {
       body.append(new FakeElement('header', { class: 'header' }));
     },
@@ -2456,9 +2472,9 @@ test('the first 1.1.0 alpha release replaces upcoming placeholders without offer
 
 test('every page with the shared header gets the player menu, in the header\'s language', () => {
   for (const [path, lang] of [
-    ['/', 'en'], ['/es/', 'es'], ['/build.html', 'en'], ['/themes.html', 'en'], ['/echo/themes.html', 'en'],
+    ['/', 'en'], ['/es/', 'es'], ['/build.html', 'en'], ['/themes.html', 'en'], ['/snowsky-echo/themes.html', 'en'],
     ['/studio.html', 'en'], ['/languages.html', 'en'], ['/changelog.html', 'en'], ['/brand.html', 'en'],
-    ['/players.html', 'en'], ['/fosi-neo/', 'en'], ['/vs-podium.html', 'en'],
+    ['/players.html', 'en'], ['/fosi-dap-neo/', 'en'], ['/vs-podium.html', 'en'],
   ]) {
     const { document } = bootSite({
       href: siteOrigin + path,
@@ -2490,7 +2506,7 @@ test('every page with the shared header gets the player menu, in the header\'s l
 
 test('stock return, shop links, and screen attributes follow the active model', () => {
   const { window, document, navigations } = bootSite({
-    href: `${siteOrigin}/echo/comparison.html#codecs`,
+    href: `${siteOrigin}/snowsky-echo/comparison.html#codecs`,
     loadConfig: false,
     buildDom(body) {
       body.setAttribute('data-default-player', 'echo');
@@ -2505,21 +2521,21 @@ test('stock return, shop links, and screen attributes follow the active model', 
   const stock = document.querySelector('[data-player-route]');
   const shop = document.querySelector('[data-player-shop]');
   const image = document.querySelector('[data-player-field]');
-  assert.equal(stock.getAttribute('href'), '/echo/install.html#return-to-stock');
+  assert.equal(stock.getAttribute('href'), '/snowsky-echo/install.html#return-to-stock');
   api.set('echo-mini-8gb');
-  assert.equal(stock.getAttribute('href'), '/echo-mini/recovery.html#echo-mini-8gb');
+  assert.equal(stock.getAttribute('href'), '/snowsky-echo-mini/recovery.html#echo-mini-8gb');
   assert.equal(shop.textContent, 'View ECHO MINI 8 GB on Amazon');
   assert.equal(shop.getAttribute('href'), `https://www.amazon.com/dp/B0FCRML8L5?${shopTag}`);
   api.set('echo-mini-512');
-  assert.equal(stock.getAttribute('href'), '/echo-mini/recovery.html#echo-mini-512');
+  assert.equal(stock.getAttribute('href'), '/snowsky-echo-mini/recovery.html#echo-mini-512');
   assert.equal(shop.hidden, true);
   assert.equal(shop.getAttribute('href'), null);
   assert.equal(image.getAttribute('src'), '/assets/screens/echo-mini/now-playing-cassette.png');
   api.set('fosi-neo', { navigate: true });
-  assert.equal(stock.getAttribute('href'), '/fosi-neo/install.html#fosi-neo-return-to-stock');
+  assert.equal(stock.getAttribute('href'), '/fosi-dap-neo/install.html#fosi-neo-return-to-stock');
   assert.equal(shop.getAttribute('href'), `https://www.amazon.com/dp/B0HHD6NKCF?${shopTag}`);
   assert.equal(image.getAttribute('src'), '/assets/screens/fosi-neo/now-playing-full.png');
-  assert.deepEqual(navigations, [`${siteOrigin}/fosi-neo/comparison.html#codecs`]);
+  assert.deepEqual(navigations, [`${siteOrigin}/fosi-dap-neo/comparison.html#codecs`]);
 });
 
 test('the changelog keeps the beta link, filtered entries, and product query in sync', () => {
@@ -2690,7 +2706,7 @@ test('warm sessionStorage release cache does not resurrect removed assets from m
 test('scoped routes navigate from docs guide choices and install picker without writing redundant ?player=', () => {
   let guideLinks;
   const docs = bootSite({
-    href: `${siteOrigin}/echo/docs.html`,
+    href: `${siteOrigin}/snowsky-echo/docs.html`,
     buildDom(body) {
       body.setAttribute('data-default-player', 'echo');
       const main = new FakeElement('main', { 'data-player-guide': 'echo' });
@@ -2703,15 +2719,15 @@ test('scoped routes navigate from docs guide choices and install picker without 
     },
   });
   guideLinks[0].click();
-  assert.deepEqual(docs.replacedUrls, ['/echo/docs.html?track=1.0']);
+  assert.deepEqual(docs.replacedUrls, ['/snowsky-echo/docs.html?track=1.0']);
   assert.deepEqual(docs.navigations, []);
   guideLinks[2].click();
-  assert.deepEqual(docs.replacedUrls, ['/echo/docs.html?track=1.0']);
-  assert.deepEqual(docs.navigations, [`${siteOrigin}/fosi-neo/docs.html`]);
+  assert.deepEqual(docs.replacedUrls, ['/snowsky-echo/docs.html?track=1.0']);
+  assert.deepEqual(docs.navigations, [`${siteOrigin}/fosi-dap-neo/docs.html`]);
 
   let pickerLinks;
   const install = bootSite({
-    href: `${siteOrigin}/echo/install.html`,
+    href: `${siteOrigin}/snowsky-echo/install.html`,
     buildDom(body) {
       body.setAttribute('data-default-player', 'echo');
       const picker = new FakeElement('nav', { class: 'player-picker' });
@@ -2728,12 +2744,12 @@ test('scoped routes navigate from docs guide choices and install picker without 
   });
   const evt = pickerLinks[2].click();
   assert.equal(evt.defaultPrevented, true);
-  assert.deepEqual(install.replacedUrls, ['/echo/install.html?track=1.0']);
-  assert.deepEqual(install.navigations, [`${siteOrigin}/echo-mini/install.html#echo-mini-8gb`]);
+  assert.deepEqual(install.replacedUrls, ['/snowsky-echo/install.html?track=1.0']);
+  assert.deepEqual(install.navigations, [`${siteOrigin}/snowsky-echo-mini/install.html#echo-mini-8gb`]);
 });
 
 test('switching player on a scoped comparison route navigates without rewriting the current history entry', () => {
-  const href = `${siteOrigin}/echo/comparison.html?compare=echo&show=stock,podium&weight=audio#codecs`;
+  const href = `${siteOrigin}/snowsky-echo/comparison.html?compare=echo&show=stock,podium&weight=audio#codecs`;
   const { document, window, dispatched, navigations, replacedUrls, env } = bootSite({
     href,
     buildDom(body) {
@@ -2751,7 +2767,7 @@ test('switching player on a scoped comparison route navigates without rewriting 
   assert.deepEqual(replacedUrls, []);
   assert.equal(env.location.href, href);
   assert.equal(dispatched.slice(selectionEvents).some(({ type }) => type === playerChangeEvent), false);
-  assert.deepEqual(navigations, [`${siteOrigin}/fosi-neo/comparison.html?weight=audio#codecs`]);
+  assert.deepEqual(navigations, [`${siteOrigin}/fosi-dap-neo/comparison.html?weight=audio#codecs`]);
 
   // Choosing the route's own player stays on the page and still notifies page scripts.
   window[playerApiName].set('echo', { navigate: true });
@@ -2762,12 +2778,12 @@ test('switching player on a scoped comparison route navigates without rewriting 
 test('modified and non-primary clicks on player links leave the current tab alone', () => {
   let links;
   const { window, navigations, replacedUrls, storage } = bootSite({
-    href: `${siteOrigin}/echo/comparison.html`,
+    href: `${siteOrigin}/snowsky-echo/comparison.html`,
     buildDom(body) {
       body.setAttribute('data-default-player', 'echo');
       const switcher = new FakeElement('nav', { 'data-player-switcher': '' });
-      links = ['echo', 'fosi-neo'].map((id) => {
-        const link = new FakeElement('a', { href: `/${id}/comparison.html`, 'data-player-choice': id });
+      links = [['echo', 'snowsky-echo'], ['fosi-neo', 'fosi-dap-neo']].map(([id, slug]) => {
+        const link = new FakeElement('a', { href: `/${slug}/comparison.html`, 'data-player-choice': id });
         switcher.append(link);
         return link;
       });
@@ -2785,7 +2801,7 @@ test('modified and non-primary clicks on player links leave the current tab alon
   assert.deepEqual([...storage], savedSelection);
   const evt = links[1].click();
   assert.equal(evt.defaultPrevented, true);
-  assert.deepEqual(navigations, [`${siteOrigin}/fosi-neo/comparison.html`]);
+  assert.deepEqual(navigations, [`${siteOrigin}/fosi-dap-neo/comparison.html`]);
 });
 
 test('the MINI card remembers the storage variant and never mixes its setup and shopping panels', () => {
@@ -2943,7 +2959,7 @@ test('a track the player does not offer falls back to its default without replac
 
 test('the header menu offers a track choice only for players with more than one track', () => {
   const { window, document, storage, replacedUrls, dispatched } = bootSite({
-    href: `${siteOrigin}/echo/comparison.html`,
+    href: `${siteOrigin}/snowsky-echo/comparison.html`,
     buildDom(body) {
       body.append(new FakeElement('header', { class: 'header' }));
     },
@@ -2966,7 +2982,7 @@ test('the header menu offers a track choice only for players with more than one 
   assert.equal(document.documentElement.dataset.selectedTrack, '1.1');
   assert.equal(storage.get(trackStorageKey), '1.1');
   assert.deepEqual(choices.map(choice => choice.getAttribute('aria-pressed')), ['false', 'true']);
-  assert.equal(replacedUrls.at(-1), '/echo/comparison.html?track=1.1');
+  assert.equal(replacedUrls.at(-1), '/snowsky-echo/comparison.html?track=1.1');
   assert.deepEqual({ ...dispatched.at(-1).detail }, { player: 'echo', target: 'echo', track: '1.1' });
 
   menu.querySelector('[data-player-choice="echo-mini"]').click();
@@ -2975,19 +2991,19 @@ test('the header menu offers a track choice only for players with more than one 
   menu.querySelector('[data-player-choice="echo"]').click();
   assert.equal(group.hidden, false);
   choices[0].click();
-  assert.equal(replacedUrls.at(-1), '/echo/comparison.html?track=1.0');
+  assert.equal(replacedUrls.at(-1), '/snowsky-echo/comparison.html?track=1.0');
   assert.equal(storage.get(trackStorageKey), '1.0');
 });
 
 test('switching to a player route drops a ?track= that player does not offer', () => {
   const { document, navigations } = bootSite({
-    href: `${siteOrigin}/echo/install.html?track=1.0`,
+    href: `${siteOrigin}/snowsky-echo/install.html?track=1.0`,
     buildDom(body) {
       body.append(new FakeElement('header', { class: 'header' }));
     },
   });
   document.querySelector('[data-player-choice="fosi-neo"]').click();
-  assert.deepEqual(navigations, [`${siteOrigin}/fosi-neo/install.html`]);
+  assert.deepEqual(navigations, [`${siteOrigin}/fosi-dap-neo/install.html`]);
 });
 
 test('the header Help and limits link follows the shown track', () => {
@@ -3018,7 +3034,7 @@ test('the theme gallery learns the player a visitor chose or the route names, no
   }).window[playerApiName];
   assert.equal(boot('/themes.html').chosen(), null);
   assert.equal(boot('/themes.html', new Map([[playerStorageKey, 'fosi-neo']])).chosen(), 'fosi-neo');
-  const routed = boot('/echo-mini/themes.html');
+  const routed = boot('/snowsky-echo-mini/themes.html');
   assert.equal(routed.chosen(), 'echo-mini');
   assert.equal(routed.getTrack(), '1.1');
 });
@@ -3062,7 +3078,7 @@ test('the guide offers an in-page switch to the player\'s other track', () => {
   const choices = new FakeElement('span', { 'data-track-switch-choices': '' });
   slot.append(current, badge, choices);
   const { window, replacedUrls, storage } = bootSite({
-    href: `${siteOrigin}/echo/docs.html`,
+    href: `${siteOrigin}/snowsky-echo/docs.html`,
     buildDom(body) {
       body.append(slot);
       guideWithTracks(body, nodes);
@@ -3077,7 +3093,7 @@ test('the guide offers an in-page switch to the player\'s other track', () => {
   buttons()[0].click();
   assert.equal(api.getTrack(), '1.1');
   assert.equal(storage.get(trackStorageKey), '1.1');
-  assert.equal(replacedUrls.at(-1), '/echo/docs.html?track=1.1');
+  assert.equal(replacedUrls.at(-1), '/snowsky-echo/docs.html?track=1.1');
   assert.equal(current.textContent, `${brandName} 1.1`);
   assert.equal(badge.textContent, 'Coming soon');
   assert.equal(nodes.added.hasAttribute('data-guide-preview'), false);

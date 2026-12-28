@@ -73,7 +73,8 @@
       PLAYER_MAP.set(player.id, player);
       HREF_ATTRS[player.id] = 'playerHref' + toCamelSuffix(player.id);
       const defaultTarget = player.defaultTarget || (player.targets && player.targets[0]) || player.id;
-      const aliases = new Set([player.id, player.slug, ...(player.aliases || []), ...(player.targets || [])].filter(Boolean));
+      const aliases = new Set([player.id, player.slug, ...(player.previousSlugs || []),
+        ...(player.aliases || []), ...(player.targets || [])].filter(Boolean));
       for (const alias of aliases) {
         const key = String(alias).trim().toLowerCase();
         PLAYER_ALIASES[key] = player.id;
@@ -1776,15 +1777,16 @@
     const [, first, second, ...rest] = (location.pathname || '').split('/');
     const routePage = (second ?? first) || 'index.html';
     const playerPage = httpPage && !rest.length && funnelPages.has(routePage);
-    const scopedRoute = playerPage && second !== undefined
-      && [...PLAYER_MAP.values()].some(profile => profile.slug === first);
-    const routeSlug = scopedRoute ? first : null;
+    const routeProfile = playerPage && second !== undefined
+      ? [...PLAYER_MAP.values()].find(profile => profile.slug === first || profile.previousSlugs?.includes(first))
+      : null;
+    const scopedRoute = Boolean(routeProfile);
     const sharedRoute = playerPage && second === undefined;
     // The inline homepage demo previews players in place. The header opens the player's page.
     const canSwitchPage = scopedRoute || (sharedRoute && routePage !== 'index.html');
-    const changesPlayerPage = player => canSwitchPage && routeSlug !== PLAYER_MAP.get(player)?.slug;
+    const changesPlayerPage = player => canSwitchPage && routeProfile?.id !== player;
     const isSharedTour = () => location.pathname === '/players.html' && location.hash === '#tour';
-    const hardwarePlayer = scopedRoute && routePage === 'hardware.html' ? normalizePlayer(routeSlug) : null;
+    const hardwarePlayer = routePage === 'hardware.html' ? routeProfile?.id : null;
     const sharedHardwareSections = new Set(['compatibility', 'ratings', 'spec-device', 'spec-audio',
       'spec-gnarlyr', 'shop', 'sources', 'usb-speed']);
 
@@ -2459,7 +2461,7 @@
       // A permanent path identifies the player. A specific installation or recovery
       // step can still direct a visitor to a different model's instructions.
       if (scopedRoute && !hashGuidePlayer) {
-        const player = normalizePlayer(routeSlug);
+        const player = routeProfile.id;
         const target = [explicitHashTarget, explicitQueryTarget].find(id => normalizePlayer(id) === player);
         return { player, target, persist: true };
       }
@@ -2613,7 +2615,7 @@
       url.pathname = PLAYER_MAP.get(initialSelection.player).routes.hub;
       location.replace(url.href);
     } else if (personalized || ((sharedRoute || scopedRoute) && normalizePlayer(legacyPlayer))
-        || (scopedRoute && normalizePlayer(routeSlug) !== initialSelection.player)) {
+        || (scopedRoute && (first !== routeProfile.slug || routeProfile.id !== initialSelection.player))) {
       const url = playerRouteUrl(PLAYER_MAP.get(initialSelection.player));
       const hashPlayer = normalizePlayer(url.hash.slice(1));
       if (hashPlayer && hashPlayer !== initialSelection.player) url.hash = '';
@@ -2674,7 +2676,7 @@
       tracks: (player = activePlayer) => [...playerTracks(normalizePlayer(player) || player)],
       // The player a visitor chose or a /{player}/ route names; null when only the site default applies.
       chosen: () => (normalizePlayer(readStorage(PLAYER_STORAGE_KEY)) || normalizePlayer(document.body?.dataset.defaultPlayer)
-        || (scopedRoute && normalizePlayer(routeSlug)) ? activePlayer : null),
+        || scopedRoute ? activePlayer : null),
       getTrack: () => activeTrack,
       setTrack: (track, options = {}) => applyTrack(track, options),
     };

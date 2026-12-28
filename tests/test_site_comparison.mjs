@@ -14,7 +14,7 @@ const playersConfig = configContext[`${identity.id}_PLAYERS_CONFIG`];
 const profiles = new Map(playersConfig.players.map(player => [player.id, player]));
 const html = readFileSync(new URL('../site/comparison.html', import.meta.url), 'utf8');
 const pageUrl = html.match(/<link rel="canonical" href="([^"]+)">/)[1];
-const echoUrl = new URL('/echo/comparison.html', pageUrl).href;
+const echoUrl = new URL('/snowsky-echo/comparison.html', pageUrl).href;
 const decode = (text) => text.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&');
 const columns = html.slice(html.indexOf('<thead'), html.indexOf('</thead>'));
 const players = [...columns.matchAll(/data-player="([a-z0-9]+)">([^<]+)</g)].map(([, id, name]) => ({ id, name: decode(name) }));
@@ -463,7 +463,7 @@ test('a different build alongside a model’s stock and community options stays 
 });
 
 test('start fresh or compare all three builds from either picker without switching the site player', async () => {
-  const view = load('/echo-mini/comparison.html?compare=mini#codecs');
+  const view = load('/snowsky-echo-mini/comparison.html?compare=mini#codecs');
   await view.query('#codecs .comparison-builds').dispatch('click');
   assert.deepEqual(view.checked(), [echo, mini, neo]);
   assert.equal(view.location.searchParams.get('compare'), own);
@@ -751,7 +751,7 @@ test('a track install cell offers its download once the track publishes', () => 
   assert.match(install().textContent, /No ECHO Preview download yet/);
   released.add('echo 1.1');
   view.releasesUpdated();
-  assert.deepEqual(install().querySelectorAll('.comparison-sources a').map(a => a.getAttribute('href')), ['/echo/install.html#echo-alpha']);
+  assert.deepEqual(install().querySelectorAll('.comparison-sources a').map(a => a.getAttribute('href')), ['/snowsky-echo/install.html#echo-alpha']);
   assert.match(install().textContent, /download it for USB installation/);
   assert.match(install().querySelector('summary').textContent, /guided Deck install/);
 });
@@ -772,12 +772,12 @@ test('each player has independent ratings, setup instructions, audio modes and o
   assert.equal(neoUsbDac.dataset.score, '4');
   assert.match(neoUsbDac.querySelector('summary').textContent, /UAC2 up to 192 kHz\/32-bit PCM.*hardware EQ/);
   assert.match(neoUsbDac.querySelector('p').textContent, /single CS43198.*Center.*side Vol±/);
-  assert.equal(neoUsbDac.querySelector('a').getAttribute('href'), '/fosi-neo/docs.html#usb-dac-audio');
+  assert.equal(neoUsbDac.querySelector('a').getAttribute('href'), '/fosi-dap-neo/docs.html#usb-dac-audio');
   assert.match(cell(neo, 'restore').textContent, /Stock DP3_V162\.IMG copy/);
   assert.match(cell(neo, 'install').textContent, new RegExp(escapeRegExp(identity.fosi_neo.update_file)));
   assert.equal(cell(neo, 'bluetooth').dataset.score, cell(echo, 'bluetooth').dataset.score);
   assert.match(cell(neo, 'bluetooth').textContent, /SBC output.*Center to reconnect/);
-  assert.equal(cell(neo, 'bluetooth').querySelector('a').getAttribute('href'), '/fosi-neo/docs.html#usb');
+  assert.equal(cell(neo, 'bluetooth').querySelector('a').getAttribute('href'), '/fosi-dap-neo/docs.html#usb');
   assert.match(view.query('.comparison-score-summary').textContent, /^6 of 6 /);
   assert.equal(view.query(dsdFormat(neo)).textContent, view.query(dsdFormat(echo)).textContent);
   assert.match(cell(neo, 'formats').textContent, /DoP64 through the 3.5 mm output/);
@@ -791,9 +791,9 @@ test('each player has independent ratings, setup instructions, audio modes and o
   assert.match(cell(mini, 'install').textContent, /512 MB or 8 GB/);
   assert.equal(cell(mini, 'price').querySelector('summary').textContent, '$65 · 8 GB');
   assert.equal(cell(mini, 'price').querySelector('details').querySelector('a').getAttribute('href'), '/players.html#echo-mini');
-  assert.equal(cell(echo, 'views').querySelector('a').getAttribute('href'), '/echo/themes.html');
+  assert.equal(cell(echo, 'views').querySelector('a').getAttribute('href'), '/snowsky-echo/themes.html');
   assert.equal(cell(mini, 'restore').dataset.score, '3');
-  assert.equal(cell(mini, 'restore').querySelector('a').getAttribute('href'), '/echo-mini/recovery.html#choose-player');
+  assert.equal(cell(mini, 'restore').querySelector('a').getAttribute('href'), '/snowsky-echo-mini/recovery.html#choose-player');
   assert.match(cell(echo, 'usb-dac').textContent, /hardware EQ/);
   assert.equal(cell(echo, 'bluetooth').dataset.score, '2');
   for (const id of [echo, mini, neo]) {
@@ -838,11 +838,14 @@ test('custom combinations keep independent firmware columns and older links reso
   assert.deepEqual(view.visible(), [mini, 'mini', 'echopod', 'recho']);
   assert.equal(view.location.searchParams.has('player'), false);
   await view.copyLink();
-  assert.equal(new URL(view.clipboard.writes.at(-1)).pathname, '/echo-mini/comparison.html');
+  assert.equal(new URL(view.clipboard.writes.at(-1)).pathname, '/snowsky-echo-mini/comparison.html');
   assert.equal(view.value('comparison-players'), 'mini');
 });
 
 test(`the comparison selects the ${ownName} model from player routes and shared URLs`, () => {
+  assert.equal(load('/snowsky-echo/comparison.html?player=fosi-neo').checked()[0], echo);
+  assert.equal(load('/snowsky-echo-mini/comparison.html').checked()[0], mini);
+  assert.equal(load('/fosi-dap-neo/comparison.html').checked()[0], neo);
   assert.equal(load('/echo-mini/comparison.html').checked()[0], mini);
   assert.equal(load('/fosi-neo/comparison.html').checked()[0], neo);
   assert.equal(load('?player=fosi-neo').checked()[0], neo);
@@ -850,7 +853,7 @@ test(`the comparison selects the ${ownName} model from player routes and shared 
 });
 
 test('choosing a model preset on a player route keeps the current address and opens the new player preset', () => {
-  const view = load('/echo/comparison.html?compare=all&weight=audio#codecs');
+  const view = load('/snowsky-echo/comparison.html?compare=all&weight=audio#codecs');
   const address = view.location.href;
   const writes = view.writes.length;
   view.choose('comparison-players', 'neo');
@@ -858,7 +861,7 @@ test('choosing a model preset on a player route keeps the current address and op
   assert.equal(view.writes.length, writes);
   assert.equal(view.playerNavigation.length, 1);
   const next = new URL(view.playerNavigation[0]);
-  assert.equal(next.pathname, '/fosi-neo/comparison.html');
+  assert.equal(next.pathname, '/fosi-dap-neo/comparison.html');
   assert.equal(next.searchParams.has('compare'), false);
   assert.equal(next.searchParams.get('weight'), 'audio');
   assert.equal(next.hash, '#codecs');
@@ -870,7 +873,7 @@ test('a legacy DAP Neo comparison shares the player path with filters and the ac
   view.choose('comparison-priority', 'audio');
   await view.copyLink();
   const url = new URL(view.clipboard.writes[0]);
-  assert.equal(url.pathname, '/fosi-neo/comparison.html');
+  assert.equal(url.pathname, '/fosi-dap-neo/comparison.html');
   assert.equal(url.search, '?track=1.1&compare=neo&weight=audio&differences=1');
   assert.equal(url.hash, '#codecs');
   const shortcut = new URL(view.query('.compare-gnarlyr').href);
@@ -914,7 +917,7 @@ test('shared comparisons override the recipient’s last player even for the def
     await view.copyLink();
     const url = view.clipboard.writes[0];
     const opened = load(url, { stored: 'fosi-neo' });
-    const slug = { neo: 'fosi-neo', mini: 'echo-mini' }[group] || 'echo';
+    const slug = { neo: 'fosi-dap-neo', mini: 'snowsky-echo-mini' }[group] || 'snowsky-echo';
     assert.equal(opened.location.pathname, `/${slug}/comparison.html`);
     assert.equal(opened.location.searchParams.has('player'), false);
     assert.deepEqual(snapshot(opened), snapshot(view));
@@ -922,16 +925,16 @@ test('shared comparisons override the recipient’s last player even for the def
   }
   assert.equal(load('?compare=echo&weight=audio', { stored: 'fosi-neo' }).checked()[0], echo);
   assert.equal(load('?compare=mini', { stored: 'echo' }).checked()[0], mini);
-  const explicit = load('/echo/comparison.html?player=fosi-neo&weight=audio#codecs');
+  const explicit = load('?player=fosi-neo&weight=audio#codecs');
   await explicit.copyLink();
   const reopened = load(explicit.clipboard.writes[0]);
-  assert.equal(reopened.location.pathname, '/fosi-neo/comparison.html');
+  assert.equal(reopened.location.pathname, '/fosi-dap-neo/comparison.html');
   assert.equal(reopened.location.searchParams.has('player'), false);
   assert.equal(reopened.checked()[0], neo);
   assert.deepEqual(snapshot(reopened), snapshot(explicit));
-  const routed = load('/echo/comparison.html?weight=audio#codecs');
+  const routed = load('/snowsky-echo/comparison.html?weight=audio#codecs');
   routed.choose('format-players', 'neo');
-  assert.match(routed.playerNavigation[0], /fosi-neo\/comparison.html\?weight=audio#codecs/);
+  assert.match(routed.playerNavigation[0], /fosi-dap-neo\/comparison.html\?weight=audio#codecs/);
 });
 
 test('extra track columns come from each player’s tracks in the manifest', () => {

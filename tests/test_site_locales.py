@@ -139,9 +139,9 @@ class PublishedLanguageTests(unittest.TestCase):
                 self.assertIn(f'release-badge--{channel}">{tag}{messages[key]["translation"]}</span>', html)
             # The build lists each track's players from players-config.js, by product name, and the
             # translated releases and "What’s new" links while a track has no release.
-            self.assertIn('<a href="/echo/install.html" data-release-cta="echo" data-release-cta-track="1.0" '
+            self.assertIn('<a href="/snowsky-echo/install.html" data-release-cta="echo" data-release-cta-track="1.0" '
                           'data-release-when="available">ECHO</a>', html)
-            for href, name in (("/echo/?track=1.1", "ECHO"), ("/echo-mini/", "ECHO MINI"), ("/fosi-neo/", "DAP Neo")):
+            for href, name in (("/snowsky-echo/?track=1.1", "ECHO"), ("/snowsky-echo-mini/", "ECHO MINI"), ("/fosi-dap-neo/", "DAP Neo")):
                 self.assertRegex(html, rf'<a href="{re.escape(href)}" data-release-cta="[a-z-]+" data-release-cta-track="1.1" '
                                        rf'data-release-when="upcoming">{name}</a>')
             for key in ("home.watch", "home.whats-new"):
@@ -275,12 +275,14 @@ class PublishedLanguageTests(unittest.TestCase):
             "fosi-neo": "fosi-neo",
         }
         self.assertEqual(set(cards), {"echo", "echo-mini", "fosi-neo"})
+        config = publisher.load_players_config(self.files["players-config.js"])
+        guides = {player["id"]: player["routes"]["docs"] for player in config["players"]}
         for model, guide in routes.items():
             with self.subTest(model=model):
                 card = cards[guide]
                 links = {node["attrs"]["href"] for node in doc.nodes if node["tag"] == "a"
                          and card["inside"] <= node["start"] < card["stop"]}
-                expected = {f"/install.html#{model}", f"/recovery.html#{model}", f"/{guide}/docs.html"}
+                expected = {f"/install.html#{model}", f"/recovery.html#{model}", guides[guide]}
                 self.assertTrue(expected <= links)
                 self.assertFalse(any("/releases/download/" in link for link in links))
         for path in ("install.html", "recovery.html"):
@@ -395,17 +397,17 @@ class PublishedLanguageTests(unittest.TestCase):
             with mock.patch.object(sys, "argv", ["site_locales.py", "render", "--output", str(output)]), \
                     mock.patch("site_media.capture", return_value=None), mock.patch("builtins.print"):
                 self.assertEqual(0, locales.main())
-            for slug in ("echo", "echo-mini", "fosi-neo"):
-                self.assertTrue((output / slug / "index.html").is_file(), slug)
-                self.assertIn(f'data-default-player=', (output / slug / "install.html").read_text())
             redirect = (output / "fonts/index.html").read_text()
             self.assertIn('http-equiv="refresh" content="0;url=/fonts.html"', redirect)
             self.assertIn('href="/fonts.html"', redirect)
             sitemap = (output / "sitemap.xml").read_text()
             self.assertNotIn("/fonts/</loc>", sitemap)
-            for slug in ("echo", "echo-mini", "fosi-neo"):
+            for player, slug in (("echo", "snowsky-echo"), ("echo-mini", "snowsky-echo-mini"),
+                                 ("fosi-neo", "fosi-dap-neo")):
+                self.assertTrue((output / slug / "index.html").is_file(), slug)
+                self.assertIn(f'data-default-player="{player}"', (output / slug / "install.html").read_text())
                 self.assertIn(f"{publisher.SITE_ORIGIN}/{slug}/</loc>", sitemap)
-            self.assertIn("/fosi-neo/", (output / "index.html").read_text())
+            self.assertIn("/fosi-dap-neo/", (output / "index.html").read_text())
 
     def test_source_edits_require_translation_updates(self):
         source = {name: (publisher.SITE / name).read_bytes() for name in publisher.PUBLIC_FILES}

@@ -194,7 +194,7 @@ def comparison(config, info, player, targets):
         <a href="/{slug}/docs.html">Read the {escape(player['shortName'])} guide →</a></div>
       {DISCLOSURE if hardware else ""}
     </main>'''
-    return Guide(title, description, "player-" + slug, body, player["id"])
+    return Guide(title, description, "player-" + player["id"], body, player["id"])
 
 
 def accessory(config, key, kind):

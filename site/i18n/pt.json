@@ -1158,9 +1158,9 @@
       "translation": "Comparar todos os recursos →"
     },
     "home.m211": {
-      "source": "<a href=\"/echo/\">ECHO</a>",
-      "source_sha256": "522144fcff8186b92c9226c687c20e6857689669f1c79e8f7e1692a9963bd705",
-      "translation": "<a href=\"/echo/\">ECHO</a>"
+      "source": "<a href=\"/snowsky-echo/\">ECHO</a>",
+      "source_sha256": "f2d474046a46d71c0803e1d439e45d97f784e5c420eb8af5cbee37d2aa5f5527",
+      "translation": "<a href=\"/snowsky-echo/\">ECHO</a>"
     },
     "home.m212": {
       "source": "The full-size album browser.",
@@ -1193,9 +1193,9 @@
       "translation": "Pode manter a bateria perto de 80%"
     },
     "home.m218": {
-      "source": "<a href=\"/echo-mini/\">ECHO MINI</a>",
-      "source_sha256": "0666d342ed993b38ce81f5b58c121f2ef027ec17ea01fae6614792f868cb03db",
-      "translation": "<a href=\"/echo-mini/\">ECHO MINI</a>"
+      "source": "<a href=\"/snowsky-echo-mini/\">ECHO MINI</a>",
+      "source_sha256": "70858f1f881cddc8b9d3241e48f790b50e7b71f94bf0ed72bad015113cbb2fc3",
+      "translation": "<a href=\"/snowsky-echo-mini/\">ECHO MINI</a>"
     },
     "home.m219": {
       "source": "A cassette deck in your pocket.",
@@ -1223,9 +1223,9 @@
       "translation": "Versões para 512 MB e 8 GB"
     },
     "home.m224": {
-      "source": "<a href=\"/fosi-neo/\">DAP Neo</a>",
-      "source_sha256": "92ae8426c65ec7e5d0fb72de7fed40d52e00d151dd9ebc111b5074b8ebada098",
-      "translation": "<a href=\"/fosi-neo/\">DAP Neo</a>"
+      "source": "<a href=\"/fosi-dap-neo/\">DAP Neo</a>",
+      "source_sha256": "f2f58f09da9a817f00b35af4a5b1fd34c528fdb3031e6b5020edad6451b9ff5a",
+      "translation": "<a href=\"/fosi-dap-neo/\">DAP Neo</a>"
     },
     "home.m225": {
       "source": "Made for the scroll wheel.",

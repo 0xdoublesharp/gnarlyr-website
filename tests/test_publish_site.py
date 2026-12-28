@@ -167,23 +167,23 @@ class PlayerRoutePublicationTests(unittest.TestCase):
                 <a href="install.html#return-to-stock">Generic stock return</a>
                 <a href="docs.html?player=echo-mini&amp;x=1#power">Cross-player docs</a>
                 <a href="hardware.html#specs">Same-player specs</a>
-                <a href="/echo-mini/recovery.html#echo-mini-8gb">Explicit route</a>
+                <a href="/snowsky-echo-mini/recovery.html#echo-mini-8gb">Explicit route</a>
                 <a href="themes.html?player=fosi-neo">Shared page</a>
             </body>""",
         }
-        page = publisher.generate_player_pages(files)["fosi-neo/index.html"]
+        page = publisher.generate_player_pages(files)["fosi-dap-neo/index.html"]
         for expected in (
-            b"href='/' class='brand'", b'href="/fosi-neo/"', b'href="/"',
-            b'href="/fosi-neo/install.html#fosi-neo"', b'href="/echo/install.html#echo"',
-            b'href="/fosi-neo/install.html#return-to-stock"', b'href="/echo-mini/docs.html?x=1#power"',
-            b'href="/fosi-neo/hardware.html#specs"', b'href="/echo-mini/recovery.html#echo-mini-8gb"',
+            b"href='/' class='brand'", b'href="/fosi-dap-neo/"', b'href="/"',
+            b'href="/fosi-dap-neo/install.html#fosi-neo"', b'href="/snowsky-echo/install.html#echo"',
+            b'href="/fosi-dap-neo/install.html#return-to-stock"', b'href="/snowsky-echo-mini/docs.html?x=1#power"',
+            b'href="/fosi-dap-neo/hardware.html#specs"', b'href="/snowsky-echo-mini/recovery.html#echo-mini-8gb"',
             # Themes has player routes too; the named player wins.
-            b'href="/fosi-neo/themes.html"',
+            b'href="/fosi-dap-neo/themes.html"',
         ):
             self.assertIn(expected, page)
 
     def test_recovery_checksums_always_open_the_named_hardware(self):
-        routes = {"echo-mini-512": "echo-mini", "echo-mini-8gb": "echo-mini", "fosi-neo": "fosi-neo"}
+        routes = {"echo-mini-512": "snowsky-echo-mini", "echo-mini-8gb": "snowsky-echo-mini", "fosi-neo": "fosi-dap-neo"}
         files = {
             "players-config.js": (publisher.SITE / "players-config.js").read_bytes(),
             "hardware.html": ("<head></head><body>" + "".join(
@@ -191,7 +191,7 @@ class PlayerRoutePublicationTests(unittest.TestCase):
             ) + "</body>").encode(),
         }
         pages = publisher.generate_player_pages(files)
-        for slug in ("echo", "echo-mini", "fosi-neo"):
+        for slug in ("snowsky-echo", "snowsky-echo-mini", "fosi-dap-neo"):
             for target, owner in routes.items():
                 with self.subTest(slug=slug, target=target):
                     self.assertIn(f'href="/{owner}/recovery.html#{target}-verified-images"'.encode(),
@@ -211,25 +211,26 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         coming, pages = publisher.generate_player_pages(files), publisher.generate_player_pages(released)
         expected = {
             # One target: its own step, the step around a nested one (#usb), or its section top.
-            "fosi-neo": ["/fosi-neo/install.html#fosi-neo-update", "/fosi-neo/install.html#fosi-neo-update",
-                             "/fosi-neo/install.html#fosi-neo-return-to-stock", "/fosi-neo/install.html#fosi-neo-setup",
-                             "/fosi-neo/recovery.html#fosi-neo"],
+            "fosi-dap-neo": ["/fosi-dap-neo/install.html#fosi-neo-update", "/fosi-dap-neo/install.html#fosi-neo-update",
+                             "/fosi-dap-neo/install.html#fosi-neo-return-to-stock", "/fosi-dap-neo/install.html#fosi-neo-setup",
+                             "/fosi-dap-neo/recovery.html#fosi-neo"],
             # Both MINI editions have every install step; site.js picks the visitor's. Recovery steps
             # they don't share go to the chooser.
-            "echo-mini": ["/echo-mini/install.html#update", "/echo-mini/install.html#usb",
-                          "/echo-mini/install.html#return-to-stock", "/echo-mini/install.html#setup",
-                          "/echo-mini/recovery.html#choose-player"],
-            "echo": ["/echo/install.html#update", "/echo/install.html#usb", "/echo/install.html#return-to-stock",
-                     "/echo/install.html#setup", "/echo/recovery.html#stock"],
+            "snowsky-echo-mini": ["/snowsky-echo-mini/install.html#update", "/snowsky-echo-mini/install.html#usb",
+                                  "/snowsky-echo-mini/install.html#return-to-stock", "/snowsky-echo-mini/install.html#setup",
+                                  "/snowsky-echo-mini/recovery.html#choose-player"],
+            "snowsky-echo": ["/snowsky-echo/install.html#update", "/snowsky-echo/install.html#usb",
+                             "/snowsky-echo/install.html#return-to-stock", "/snowsky-echo/install.html#setup",
+                             "/snowsky-echo/recovery.html#stock"],
         }
         for slug, links in expected.items():
             page = pages[f"{slug}/docs.html"].decode()
             hrefs = [href for href in re.findall(r'href="([^"]+)"', page) if "install.html" in href or "recovery.html" in href]
-            self.assertEqual(hrefs, [*links, "/fosi-neo/install.html#fosi-neo-return-to-stock",
-                                     "/echo/install.html#update"], slug)
+            self.assertEqual(hrefs, [*links, "/fosi-dap-neo/install.html#fosi-neo-return-to-stock",
+                                     "/snowsky-echo/install.html#update"], slug)
         # Until DAP Neo has a release its steps are hidden, so those links open its "Coming soon".
-        hrefs = re.findall(r'href="([^"]+)"', coming["fosi-neo/docs.html"].decode())
-        self.assertEqual([href for href in hrefs if "install.html" in href][:4], ["/fosi-neo/install.html#fosi-neo"] * 4)
+        hrefs = re.findall(r'href="([^"]+)"', coming["fosi-dap-neo/docs.html"].decode())
+        self.assertEqual([href for href in hrefs if "install.html" in href][:4], ["/fosi-dap-neo/install.html#fosi-neo"] * 4)
 
     def test_without_javascript_echo_steps_stay_hidden_on_other_player_routes(self):
         css = (publisher.SITE / "styles.css").read_text()
@@ -243,9 +244,9 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         files = {name: (publisher.SITE / name).read_bytes() for name in ("players-config.js", "install.html", "deck.html")}
         publisher.add_install_guides(files)
         pages = {"install.html": files["install.html"], **publisher.generate_player_pages(files)}
-        for path, route, echo_active in (("install.html", None, True), ("echo/install.html", "echo", True),
-                                         ("echo-mini/install.html", "echo-mini", False),
-                                         ("fosi-neo/install.html", "fosi-neo", False)):
+        for path, route, echo_active in (("install.html", None, True), ("snowsky-echo/install.html", "echo", True),
+                                         ("snowsky-echo-mini/install.html", "echo-mini", False),
+                                         ("fosi-dap-neo/install.html", "fosi-neo", False)):
             page = pages[path].decode()
             body = re.search(r"<body\b[^>]*>", page)[0]
             found = re.search(r'data-default-player="([^"]*)"', body)
@@ -262,8 +263,8 @@ class PlayerRoutePublicationTests(unittest.TestCase):
                       ":not(.guide-preview-toggle) { display: none; }", css)
         files = {name: (publisher.SITE / name).read_bytes() for name in ("players-config.js", "docs.html")}
         pages = {"docs.html": files["docs.html"], **publisher.generate_player_pages(files)}
-        for path, track in (("docs.html", "1.0"), ("echo/docs.html", "1.0"), ("echo-mini/docs.html", "1.1"),
-                            ("fosi-neo/docs.html", "1.1")):
+        for path, track in (("docs.html", "1.0"), ("snowsky-echo/docs.html", "1.0"), ("snowsky-echo-mini/docs.html", "1.1"),
+                            ("fosi-dap-neo/docs.html", "1.1")):
             page = pages[path].decode()
             row = re.search(r'<div[^>]* data-guide-setting="STR_STEREO_WIDTH"[^>]*>', page)[0]
             self.assertEqual("data-guide-preview" in row, track == "1.0", path)
@@ -381,20 +382,21 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
         stable = config["targets"]["echo"]["releases"]["1.0"]["tag"] + " Stable"
         releases = config["releasesUrl"].rstrip("/")
         rows = dict(re.findall(r'<div data-release-track="([^"]+)">(.*?)</div>', pages["index.html"], re.S))
-        self.assertEqual(self.shown_links(rows["1.0"]), [("/echo/install.html", "ECHO")])
+        self.assertEqual(self.shown_links(rows["1.0"]), [("/snowsky-echo/install.html", "ECHO")])
         # Nothing is published on 1.1 yet, so its players link to their hubs and the row offers
         # the releases page and what's new instead of an empty download page.
         self.assertEqual(self.shown_links(rows["1.1"]), [
-            ("/echo/?track=1.1", "ECHO"),
-            ("/echo-mini/", "ECHO MINI"),
-            ("/fosi-neo/", "DAP Neo"),
+            ("/snowsky-echo/?track=1.1", "ECHO"),
+            ("/snowsky-echo-mini/", "ECHO MINI"),
+            ("/fosi-dap-neo/", "DAP Neo"),
             (releases, "Watch releases ↗"),
             ("#new", "What’s new →"),
         ])
-        self.assertIn('<a href="/echo/install.html#echo-alpha" data-release-cta="echo" data-release-cta-track="1.1" '
+        self.assertIn('<a href="/snowsky-echo/install.html#echo-alpha" data-release-cta="echo" data-release-cta-track="1.1" '
                       'data-release-when="available" hidden>ECHO</a>', rows["1.1"])
         players = pages["players.html"]
-        for target, hub in (("echo-mini-512", "echo-mini"), ("echo-mini-8gb", "echo-mini"), ("fosi-neo", "fosi-neo")):
+        for target, hub in (("echo-mini-512", "snowsky-echo-mini"), ("echo-mini-8gb", "snowsky-echo-mini"),
+                            ("fosi-neo", "fosi-dap-neo")):
             card = re.findall(rf'<a [^>]*data-release-cta="{target}"[^>]*>[^<]+</a>', players)
             self.assertEqual([text for text in card if " hidden" not in text.split(">")[0]], [
                 f'<a class="button" href="{releases}" data-release-cta="{target}" '
@@ -468,7 +470,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
         self.assertEqual(re.findall(r'<span class="release-badge[^>]*>([^<]*)</span>', row), ["v1.1.0-alpha.1 Preview"])
         # The real download link returns for the player with a build; the others keep their hub links.
         self.assertEqual(self.shown_links(row), [
-            ("/echo/?track=1.1", "ECHO"), ("/echo-mini/", "ECHO MINI"), ("/fosi-neo/install.html", "DAP Neo")])
+            ("/snowsky-echo/?track=1.1", "ECHO"), ("/snowsky-echo-mini/", "ECHO MINI"), ("/fosi-dap-neo/install.html", "DAP Neo")])
         self.assertIn('<a class="button" href="install.html#fosi-neo" data-cta="install" data-release-cta="fosi-neo" '
                       'data-release-when="available">Install on DAP Neo →</a>', pages["players.html"])
 
@@ -568,7 +570,7 @@ class SearchPublicationTests(unittest.TestCase):
                 return run(command, **kwargs)
             root = Path(command[command.index("--site") + 1])
             self.assertIn(f"pagefind@{publisher.PAGEFIND_VERSION}", command)
-            guides = {f"{slug}/hardware.html" for slug in ("echo", "echo-mini", "fosi-neo")}
+            guides = {f"{slug}/hardware.html" for slug in ("snowsky-echo", "snowsky-echo-mini", "fosi-dap-neo")}
             self.assertEqual({str(path.relative_to(root)) for path in root.rglob("*.html")},
                              {name for name in publisher.PUBLIC_FILES if name.endswith(".html")}
                              | set(publisher.site_discovery.GUIDE_PATHS) | guides)
@@ -587,14 +589,19 @@ class SearchPublicationTests(unittest.TestCase):
             publisher.main()
             files = publisher.build_site(search=True)
         self.assertEqual(required - set(json.loads(out.getvalue())["files"]), set())
-        aliases = {f"fosi-dap-neo/{page}" for page in publisher.PLAYER_FUNNEL_PAGES}
-        redirects = {*publisher.REDIRECTS, "fonts/index.html", *aliases}
-        for name in aliases:
-            path = "/" + name.replace("fosi-dap-neo/", "fosi-neo/").removesuffix("index.html")
-            self.assertIn(f'<link rel="canonical" href="{publisher.SITE_ORIGIN}{path}">'.encode(), files[name])
-            self.assertIn(f'location.replace("{path}" + location.search + location.hash)'.encode(), files[name])
-            self.assertIn(b'content="noindex"', files[name])
-        self.assertNotIn(b'/fosi-dap-neo/', files["sitemap.xml"])
+        redirects = {*publisher.REDIRECTS, "fonts/index.html"}
+        for old, slug in (("echo", "snowsky-echo"), ("echo-mini", "snowsky-echo-mini"), ("fosi-neo", "fosi-dap-neo")):
+            self.assertNotIn(f"{publisher.SITE_ORIGIN}/{old}/".encode(), files["sitemap.xml"])
+            for page in publisher.PLAYER_FUNNEL_PAGES:
+                name = f"{old}/{page}"
+                redirects.add(name)
+                path = f"/{slug}/{page.removesuffix('index.html')}"
+                with self.subTest(redirect=name):
+                    self.assertIn(f"{slug}/{page}", files)
+                    self.assertIn(f'<link rel="canonical" href="{publisher.SITE_ORIGIN}{path}">'.encode(), files[name])
+                    self.assertIn(f'location.replace("{path}" + location.search + location.hash)'.encode(), files[name])
+                    self.assertIn(f'<a href="{path}">'.encode(), files[name])
+                    self.assertIn(b'content="noindex"', files[name])
         for name, page in files.items():
             if name.endswith(".html") and name not in redirects:
                 with self.subTest(page=name):

@@ -20,7 +20,9 @@
     language: navigator.language,
     referrer,
   };
-  const routePath = page.url.replace(/^\/(?:echo|echo-mini|fosi-neo)(?=\/)/, '');
+  // The publisher allowlists player paths above. Classify interactions by page
+  // name while retaining the complete player path in each event.
+  const routePath = page.url.slice(page.url.lastIndexOf('/'));
 
   function trackingEnabled() {
     return navigator.doNotTrack !== '1' && navigator.doNotTrack !== 'yes' &&
@@ -177,7 +179,7 @@
   }
 
   function themeInteraction(element) {
-    if (page.url !== '/themes.html') return {};
+    if (routePath !== '/themes.html') return {};
     const fields = themeFields(element.closest('[data-theme-id]')?.dataset);
     const gallery = element.closest('#catalog-themes') || element.closest('#theme-preview');
     const placement = gallery ? 'gallery' : element.closest('.theme-showcase-block') ? 'example' : 'creator-profile';
@@ -296,7 +298,7 @@
   function trackClick(event) {
     const { target } = event;
     const link = target?.closest?.('a[href]');
-    const isThemesPage = page.url === '/themes.html';
+    const isThemesPage = routePath === '/themes.html';
     const middleClick = isThemesPage && event.button === 1 && link?.closest('[data-theme-id]');
     if (event.button !== 0 && !middleClick) return;
     const themeAction = isThemesPage && target?.closest?.('[data-theme-action]');
@@ -321,7 +323,7 @@
     }
   }
   document.addEventListener('click', trackClick, { capture: true, passive: true });
-  if (page.url === '/themes.html') document.addEventListener('auxclick', trackClick, { capture: true, passive: true });
+  if (routePath === '/themes.html') document.addEventListener('auxclick', trackClick, { capture: true, passive: true });
 
   if (routePath === '/comparison.html') {
     document.addEventListener('change', ({ target }) => {
@@ -355,7 +357,7 @@
     });
   }
 
-  if (page.url === '/themes.html') {
+  if (routePath === '/themes.html') {
     const previewControls = new Map([
       ['theme-preview-screen', ['screen', ['home', 'list', 'now_playing', 'settings', 'splash']]],
       ['theme-preview-orientation', ['orientation', ['landscape', 'portrait']]],

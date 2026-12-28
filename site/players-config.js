@@ -88,13 +88,14 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
     {
       "id": "echo",
       "pitch": "Browse by cover and make mixtapes with Gnarlyr 1.0. Gnarlyr 1.1 adds MixCDs, Books, WavPack, Sleeve, and animated themes.",
-      "slug": "echo",
+      "slug": "snowsky-echo",
+      "previousSlugs": ["echo"],
       "hardwareSummary": "Follow the signal through two DACs and an external amplifier. The 4 GB and 8 GB players use the same firmware.",
       "name": "Snowsky ECHO",
       "shortName": "ECHO",
       "galleryName": "ECHO",
       "subtitle": "Full-size player · 4 GB or 8 GB eMMC",
-      "aliases": ["echo", "gnrecho"],
+      "aliases": ["echo", "snowsky-echo", "gnrecho"],
       "defaultTarget": "echo",
       "targets": ["echo"],
       "screen": {
@@ -133,12 +134,12 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "tracks": ["1.0", "1.1"],
       "defaultTrack": "1.0",
       "routes": {
-        "hub": "/echo/",
+        "hub": "/snowsky-echo/",
         "install": "install.html#echo",
-        "docs": "/echo/docs.html",
-        "hardware": "/echo/hardware.html",
+        "docs": "/snowsky-echo/docs.html",
+        "hardware": "/snowsky-echo/hardware.html",
         "recovery": "recovery.html#echo",
-        "themes": "/echo/themes.html#gallery"
+        "themes": "/snowsky-echo/themes.html#gallery"
       },
       "media": {
         "hero": "assets/screens/now-playing-cassette.png",
@@ -156,13 +157,14 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
     {
       "id": "echo-mini",
       "pitch": "Flip a virtual cassette and browse album art on either ECHO MINI. Choose the 512 MB or 8 GB build to match your player.",
-      "slug": "echo-mini",
+      "slug": "snowsky-echo-mini",
+      "previousSlugs": ["echo-mini"],
       "hardwareSummary": "Compare the two storage editions, identify the right firmware, and see how each handles charging during USB audio.",
       "name": "Snowsky ECHO MINI",
       "shortName": "ECHO MINI",
       "galleryName": "ECHO MINI",
       "subtitle": "512 MB SD NAND & 8 GB eMMC models",
-      "aliases": ["echo-mini", "mini", "echo-mini-512", "echo-mini-8gb", "gnrm512", "gnrm8gb"],
+      "aliases": ["echo-mini", "snowsky-echo-mini", "mini", "echo-mini-512", "echo-mini-8gb", "gnrm512", "gnrm8gb"],
       "defaultTarget": "echo-mini-512",
       "targets": ["echo-mini-512", "echo-mini-8gb"],
       "screen": {
@@ -201,12 +203,12 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "tracks": ["1.1"],
       "defaultTrack": "1.1",
       "routes": {
-        "hub": "/echo-mini/",
+        "hub": "/snowsky-echo-mini/",
         "install": "install.html#echo-mini-512",
-        "docs": "/echo-mini/docs.html",
-        "hardware": "/echo-mini/hardware.html",
+        "docs": "/snowsky-echo-mini/docs.html",
+        "hardware": "/snowsky-echo-mini/hardware.html",
         "recovery": "recovery.html#echo-mini-512",
-        "themes": "/echo-mini/themes.html#gallery"
+        "themes": "/snowsky-echo-mini/themes.html#gallery"
       },
       "media": {
         "hero": "assets/screens/echo-mini/now-playing-cassette.png",
@@ -224,8 +226,8 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
     {
       "id": "fosi-neo",
       "pitch": "Spin through your library with the wheel, read a book, and burn a MixCD with Gnarlyr 1.1.",
-      "slug": "fosi-neo",
-      "previousSlugs": ["fosi-dap-neo"],
+      "slug": "fosi-dap-neo",
+      "previousSlugs": ["fosi-neo"],
       "hardwareSummary": "Explore the click wheel, portrait display, stereo DAC, and internal flash. Check measured transfer speeds against Fosi firmware.",
       "name": "Fosi Audio DAP Neo",
       "shortName": "DAP Neo",
@@ -270,12 +272,12 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "tracks": ["1.1"],
       "defaultTrack": "1.1",
       "routes": {
-        "hub": "/fosi-neo/",
+        "hub": "/fosi-dap-neo/",
         "install": "install.html#fosi-neo",
-        "docs": "/fosi-neo/docs.html",
-        "hardware": "/fosi-neo/hardware.html",
+        "docs": "/fosi-dap-neo/docs.html",
+        "hardware": "/fosi-dap-neo/hardware.html",
         "recovery": "recovery.html#fosi-neo",
-        "themes": "/fosi-neo/themes.html#gallery"
+        "themes": "/fosi-dap-neo/themes.html#gallery"
       },
       "media": {
         "hero": "assets/screens/fosi-neo/now-playing-full.png",

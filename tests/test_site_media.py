@@ -155,7 +155,7 @@ class PublicationMediaTests(unittest.TestCase):
         for page, before, after in [
             ("players.html", b'property="og:title" content="', b'property="og:title" content="ECHO '),
             ("es/index.html", b'name="twitter:description"', b'name="other"'),
-            ("echo/index.html", b"/player-echo-", b"/player-echo-mini-"),
+            ("snowsky-echo/index.html", b"/player-echo-", b"/player-echo-mini-"),
             ("docs.html", b'property="og:image:width" content="1200"', b'property="og:image:width" content="800"'),
         ]:
             with self.subTest(page=page), self.assertRaisesRegex(ValueError, page):

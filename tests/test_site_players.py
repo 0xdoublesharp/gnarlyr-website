@@ -23,6 +23,7 @@ from site_guide import CONFIG as GUIDE_CONFIG
 
 BRAND = publish_site.IDENTITY["name"]
 ORIGIN = publish_site.SITE_ORIGIN
+PLAYER_SLUGS = {"echo": "snowsky-echo", "echo-mini": "snowsky-echo-mini", "fosi-neo": "fosi-dap-neo"}
 
 
 _BUILT = {}
@@ -308,7 +309,7 @@ class FosiDapNeoSiteTests(unittest.TestCase):
         directory = re.search(r'<nav\b[^>]*aria-label="Player hardware guides"[^>]*>(.*?)</nav>', hardware, re.S)
         self.assertIsNotNone(directory)
         self.assertCountEqual(re.findall(r'href="([^"]+)"', directory[1]),
-                              ["/echo/hardware.html", "/echo-mini/hardware.html", "/fosi-neo/hardware.html"])
+                              ["/snowsky-echo/hardware.html", "/snowsky-echo-mini/hardware.html", "/fosi-dap-neo/hardware.html"])
         players_html = self.pages["players.html"]
         for card_id in ("echo", "echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             self.assertIn(f'id="{card_id}"', players_html)
@@ -819,9 +820,9 @@ class PlayerPathTests(unittest.TestCase):
                 self.assertEqual(re.findall(r'href="/[^/]+/themes.html\?theme=([a-z0-9-]+)"', main),
                                  [theme["id"] for theme, _ in themes[:site_hub.THEMES_SHOWN]])
 
-        mini = self.files["echo-mini/index.html"].decode()
+        mini = self.files["snowsky-echo-mini/index.html"].decode()
         # Without JavaScript a generic fragment would open ECHO's steps; the MINI's go to its build choice.
-        steps = re.findall(r'href="/echo-mini/(?:install|recovery)\.html([^"]*)"', mini.split('id="install"', 1)[1].split("</main>", 1)[0])
+        steps = re.findall(r'href="/snowsky-echo-mini/(?:install|recovery)\.html([^"]*)"', mini.split('id="install"', 1)[1].split("</main>", 1)[0])
         self.assertTrue(steps)
         self.assertEqual(set(steps), {"#choose-player"})
         neo = next(player for player in config["players"] if player["id"] == "fosi-neo")
@@ -829,11 +830,11 @@ class PlayerPathTests(unittest.TestCase):
         page = self.files[f"{neo['slug']}/index.html"].decode()
         self.assertEqual("Install from stock firmware or update" in page.split('id="install"', 1)[1].split("</section>", 1)[0],
                          state == "alpha")
-        echo = self.files["echo/index.html"].decode()
+        echo = self.files["snowsky-echo/index.html"].decode()
         stable_tag = config["targets"]["echo"]["releases"]["1.0"]["tag"]
         self.assertIn(f'href="/changelog.html#firmware-{stable_tag[1:].replace(".", "-")}"', echo)
         self.assertIn('data-guide-track="1.1" hidden', echo)
-        self.assertIn('href="/echo/install.html?track=1.1#echo-alpha"', echo)
+        self.assertIn('href="/snowsky-echo/install.html?track=1.1#echo-alpha"', echo)
 
     def test_each_target_gets_an_install_guide_laid_out_like_echos(self):
         config = publish_site.load_players_config(self.files["players-config.js"])
@@ -909,7 +910,7 @@ class PlayerPathTests(unittest.TestCase):
         import site_install
         count = site_install.builtin_theme_count()
         self.assertEqual(count, 7)
-        for prefix in ("", "echo/", "echo-mini/", "fosi-neo/"):
+        for prefix in ["", *(slug + "/" for slug in PLAYER_SLUGS.values())]:
             page = self.files[prefix + "install.html"].decode()
             self.assertIn(f"<span data-builtin-theme-count>{count}</span> built-in themes", page)
             self.assertNotIn("Companion app", page)
@@ -948,7 +949,7 @@ class PlayerPathTests(unittest.TestCase):
         names = {target_id: {target["primaryAsset"], target["stockInstallFile"], target["volumeLabel"], *target["updateFiles"]}
                  for target_id, target in config["targets"].items()}
         names["echo"] |= {publish_site.IDENTITY["update_file"]}
-        for prefix in ("", "echo/", "echo-mini/", "fosi-neo/"):
+        for prefix in ["", *(slug + "/" for slug in PLAYER_SLUGS.values())]:
             install = self.files[prefix + "install.html"].decode()
             for target_id in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
                 with self.subTest(page=prefix, target=target_id):
@@ -957,12 +958,12 @@ class PlayerPathTests(unittest.TestCase):
                     others = set().union(*(found for key, found in names.items() if key != target_id)) - names[target_id]
                     codes = {code.removeprefix("._") for code in re.findall(r"<code\b[^>]*>([^<]*)</code>", guide)}
                     self.assertEqual(codes & others, set())
-                    for echo_only in ("Podium", "from-custom-firmware", "/echo/", "YOUR_ECHO"):
+                    for echo_only in ("Podium", "from-custom-firmware", "/snowsky-echo/", "YOUR_ECHO"):
                         self.assertNotIn(echo_only, guide)
 
     def test_homepage_sends_each_player_to_its_hub_and_offers_only_the_8gb_mini_listing(self):
         home = self.files["index.html"].decode()
-        self.assertRegex(home, r'<div class="actions hero-next"><a class="text-link" href="/echo/" data-player-route="hub"')
+        self.assertRegex(home, r'<div class="actions hero-next"><a class="text-link" href="/snowsky-echo/" data-player-route="hub"')
         config = publish_site.load_players_config(self.files["players-config.js"])
         for player in config["players"]:
             self.assertEqual(player["routes"]["hub"], f"/{player['slug']}/")
@@ -997,10 +998,10 @@ class PlayerPathTests(unittest.TestCase):
                 for target in player["targets"]:
                     address = route + (f"#{target}" if key == "echo-mini" else "")
                     self.assertIn(f'href="{address}"', self.files["players.html"].decode())
-        mini = self.files["echo-mini/hardware.html"].decode()
+        mini = self.files["snowsky-echo-mini/hardware.html"].decode()
         for property_name in ("SD NAND", "eMMC", "GPIO2.1", "USB audio", "58 ms"):
             self.assertIn(property_name, mini)
-        neo = self.files["fosi-neo/hardware.html"].decode()
+        neo = self.files["fosi-dap-neo/hardware.html"].decode()
         self.assertIn("196,672", neo)
         self.assertIn("196,608", neo)
         for path, data in self.files.items():
@@ -1040,8 +1041,9 @@ class PlayerPathTests(unittest.TestCase):
             self.assertEqual(rows["Bluetooth output"], ["SBC", "SBC", "SBC", "SBC"])
 
     def test_player_paths_are_generated_for_all_three_players(self):
-        for slug in ("echo", "echo-mini", "fosi-neo"):
-            for page in ("index.html", "firmware.html", "install.html", "comparison.html", "docs.html", "hardware.html", "recovery.html"):
+        for slug in PLAYER_SLUGS.values():
+            for page in ("index.html", "firmware.html", "install.html", "comparison.html",
+                         "docs.html", "hardware.html", "recovery.html", "themes.html"):
                 path = f"{slug}/{page}"
                 with self.subTest(path=path):
                     self.assertIn(path, self.files)
@@ -1050,26 +1052,26 @@ class PlayerPathTests(unittest.TestCase):
                     self.assertIn("</body>", html)
 
     def test_player_routes_show_their_own_guide_without_javascript(self):
-        docs = self.files["fosi-neo/docs.html"].decode()
+        docs = self.files["fosi-dap-neo/docs.html"].decode()
         self.assertIn('data-player-guide="fosi-neo"', docs)
         self.assertNotIn('data-player-guide="echo"', docs)
         self.assertIn('data-guide-model="echo-mini fosi-neo">\n  <h3>Bluetooth controls</h3>', docs)
         self.assertIn('data-guide-model="fosi-neo">Center</span> to reconnect', docs)
-        for slug, player, guide in (("echo", "echo", "echo"), ("echo-mini", "echo-mini", "echo-mini-512"),
-                                    ("fosi-neo", "fosi-neo", "fosi-neo")):
+        for player, slug in PLAYER_SLUGS.items():
+            guide = "echo-mini-512" if player == "echo-mini" else player
             with self.subTest(slug=slug):
                 self.assertIn(f'data-player-guide="{player}"', self.files[f"{slug}/docs.html"].decode())
                 for page in ("install.html", "recovery.html"):
                     html = self.files[f"{slug}/{page}"].decode()
                     active = re.findall(r'<section\b[^>]*\bmodel-guide\b[^>]*>', html)
                     self.assertEqual([guide], [re.search(r'\bid="([^"]+)"', tag)[1] for tag in active if "is-active" in tag], page)
-        neo = self.files["fosi-neo/install.html"].decode()
+        neo = self.files["fosi-dap-neo/install.html"].decode()
         self.assertRegex(neo, r'<section class="[^"]*\bis-active\b[^"]*" id="fosi-neo"')
-        self.assertIn('class="deck-panel is-active"', self.files["fosi-neo/recovery.html"].decode())
+        self.assertIn('class="deck-panel is-active"', self.files["fosi-dap-neo/recovery.html"].decode())
 
     def test_player_routes_unhide_only_their_own_scoped_content(self):
         attributes = ("data-player-view", "data-player-panel", "data-player-only", "data-guide-model")
-        for slug, player in (("echo", "echo"), ("echo-mini", "echo-mini"), ("fosi-neo", "fosi-neo")):
+        for player, slug in PLAYER_SLUGS.items():
             for page in ("index.html", "docs.html", "hardware.html", "install.html", "recovery.html",
                          "firmware.html", "comparison.html"):
                 html = self.files[f"{slug}/{page}"].decode()
@@ -1088,14 +1090,15 @@ class PlayerPathTests(unittest.TestCase):
                     self.assertGreater(scoped, 0, (slug, page))
 
     def test_unscoped_guide_figures_follow_the_default_guide_model(self):
-        for slug, shown in (("echo", True), ("echo-mini", False), ("fosi-neo", False)):
+        for player, slug in PLAYER_SLUGS.items():
+            shown = player == "echo"
             docs = self.files[f"{slug}/docs.html"].decode()
             home = re.search(r'<figure(?P<attrs>[^>]*)>\s*<a class="screen-image" href="/assets/screens/home\.png', docs)
             self.assertIsNotNone(home, slug)
             self.assertEqual(not shown, "hidden" in home["attrs"], slug)
 
     def test_player_paths_have_static_og_and_twitter_tags(self):
-        for slug, player_id in (("echo", "echo"), ("echo-mini", "echo-mini"), ("fosi-neo", "fosi-neo")):
+        for player_id, slug in PLAYER_SLUGS.items():
             html = self.files[f"{slug}/index.html"].decode()
             with self.subTest(slug=slug):
                 self.assertIn('og:title', html)
@@ -1109,7 +1112,7 @@ class PlayerPathTests(unittest.TestCase):
                 self.assertIn(f'data-default-player="{player_id}"', html)
 
     def test_player_paths_use_root_relative_assets(self):
-        for slug in ("echo", "echo-mini", "fosi-neo"):
+        for slug in PLAYER_SLUGS.values():
             html = self.files[f"{slug}/install.html"].decode()
             with self.subTest(slug=slug):
                 self.assertRegex(html, r'href="/styles\.css')
@@ -1118,7 +1121,7 @@ class PlayerPathTests(unittest.TestCase):
                 self.assertNotRegex(html, r'(?:href|src)="(?!https?:|//|#|/|\?)[a-z]')
 
     def test_player_paths_preserve_funnel_links_and_serve_shared_pages_from_root(self):
-        for slug, player in (("echo", "echo"), ("echo-mini", "echo-mini"), ("fosi-neo", "fosi-neo")):
+        for slug in PLAYER_SLUGS.values():
             with self.subTest(slug=slug):
                 page = self.files[f"{slug}/firmware.html"].decode()
                 self.assertRegex(page, r'<a class="brand" href="/">|<a class="brand" href="/" ')
@@ -1179,13 +1182,14 @@ class PlayerPathTests(unittest.TestCase):
         from struct import unpack_from
 
         images = set()
-        for slug, name in (("echo", "Snowsky ECHO"), ("echo-mini", "Snowsky ECHO MINI"),
-                           ("fosi-neo", "Fosi Audio DAP Neo")):
+        for player, name in (("echo", "Snowsky ECHO"), ("echo-mini", "Snowsky ECHO MINI"),
+                             ("fosi-neo", "Fosi Audio DAP Neo")):
+            slug = PLAYER_SLUGS[player]
             for page in ("index.html", "install.html", "comparison.html"):
                 with self.subTest(slug=slug, page=page):
                     html = self.files[f"{slug}/{page}"].decode()
                     result = re.search(r'property="og:image" content="' + re.escape(ORIGIN) + r'/(assets/social/player-'
-                                       + slug + r'-[0-9a-f]{12}\.png)"', html)
+                                       + player + r'-[0-9a-f]{12}\.png)"', html)
                     self.assertIsNotNone(result)
                     path = result.group(1)
                     self.assertIn(f'name="twitter:image" content="{ORIGIN}/{path}"', html)
@@ -1199,7 +1203,7 @@ class PlayerPathTests(unittest.TestCase):
 
     def test_player_paths_appear_in_sitemap(self):
         sitemap = self.files["sitemap.xml"].decode()
-        for slug in ("echo", "echo-mini", "fosi-neo"):
+        for player, slug in PLAYER_SLUGS.items():
             for filename in publish_site.PLAYER_FUNNEL_PAGES:
                 page = filename.removesuffix("index.html")
                 with self.subTest(slug=slug, page=page):
@@ -1217,9 +1221,9 @@ class PlayerPathTests(unittest.TestCase):
                     heading, = re.findall(r'<h1\b[^>]*>(.*?)</h1>', html, re.S)
                     self.assertIn(trail[1]["name"], unescape(heading))
                     if page == "firmware.html":
-                        for other in ("echo", "echo-mini", "fosi-neo"):
-                            self.assertIn(f'href="/{other}/firmware.html" data-player-choice="{other}"', html)
-                        self.assertIn(f'data-player-choice="{slug}" aria-current="page"', html)
+                        for other, other_slug in PLAYER_SLUGS.items():
+                            self.assertIn(f'href="/{other_slug}/firmware.html" data-player-choice="{other}"', html)
+                        self.assertIn(f'data-player-choice="{player}" aria-current="page"', html)
 
     def test_echo_mini_8gb_stock_install_is_unverified(self):
         config = load_players_config(

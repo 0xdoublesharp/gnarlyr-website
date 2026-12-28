@@ -442,10 +442,11 @@ def _rewrite_head(player, page_name, files, scenes):
         description = f"{player_name}. {player['pitch']}"
     elif page_name == "hardware.html" and player.get("hardwareSummary"):
         description = f"{player_name}. {player['hardwareSummary']}"
-    player_image = _find_social_image(files, f"player-{slug}")
+    card = f"player-{player['id']}"
+    player_image = _find_social_image(files, card)
     social_image = player_image or _find_social_image(files, "home")
     og_image_url = f"{SITE_ORIGIN}/{social_image}" if social_image else f"{SITE_ORIGIN}/assets/social/home.png"
-    scene = scenes.get(f"player-{slug}", "firmware")
+    scene = scenes.get(card, "firmware")
     og_image_alt = f"{brand} {scene} on {player_name}." if player_image else f"{brand} Now Playing."
 
     trail = [(brand, SITE_ORIGIN + "/"), (player_name, f"{SITE_ORIGIN}/{slug}/")]

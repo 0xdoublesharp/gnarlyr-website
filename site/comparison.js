@@ -63,9 +63,9 @@
   // ECHO and DAP Neo have five charging options. The MINI choices depend on storage.
   const dacWithCharging = 'five looks · saved charging choice · DoP64 · software EQ · hardware EQ';
   const devices = {
-    echo: { heading: 'ECHO', slug: 'echo', preset: 'echo' },
+    echo: { heading: 'ECHO', slug: 'snowsky-echo', preset: 'echo' },
     'echo-mini': {
-      heading: 'ECHO MINI', slug: 'echo-mini', preset: 'mini',
+      heading: 'ECHO MINI', slug: 'snowsky-echo-mini', preset: 'mini',
       codecs: {
         ...alphaCodecs,
         dsd: 'Mono or stereo DSD64 also converts to 88.2 kHz PCM.',
@@ -86,7 +86,7 @@
       },
     },
     'fosi-neo': {
-      heading: 'DAP Neo', slug: 'fosi-neo', preset: 'neo',
+      heading: 'DAP Neo', slug: 'fosi-dap-neo', preset: 'neo',
       codecs: {
         ...alphaCodecs,
         bluetooth: playerApi?.getProfile('fosi-neo')?.hardware?.bluetooth || 'SBC',
@@ -608,8 +608,8 @@
   try { stored = selectDevice(localStorage.getItem('gnarlyr.player')); } catch { /* Storage is optional. */ }
   const fromQuery = selectDevice(query.get('player'));
   const current = selectDevice(playerApi?.get?.());
-  // Older shared links encoded only the preset.
-  device = fromQuery || routed || deviceForPreset(query.get('compare')) || current || stored || 'echo';
+  // A player path takes precedence over older links' query or preset, as in site.js.
+  device = routed || fromQuery || deviceForPreset(query.get('compare')) || current || stored || 'echo';
   if (current && current !== device) playerApi.set(device, { notify: false });
   readAddress();
   const funnelPreset = !query.has('compare') && !query.has('show') && (routed || fromQuery || stored);
