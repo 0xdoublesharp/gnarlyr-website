@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" prefix="og: https://ogp.me/ns#">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0d0c19"><meta name="description" content="Back up your music, find recovery steps for your player, and learn how to restore the original firmware."><meta property="og:title" content="Player recovery | Gnarlyr"><meta property="og:description" content="Back up your music, find recovery steps for your player, and learn how to restore the original firmware."><meta property="og:type" content="website"><meta property="og:url" content="https://gnarlyr.com/recovery.html"><link rel="canonical" href="https://gnarlyr.com/recovery.html"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="styles.css"><script src="players-config.js" defer></script><script src="site.js" defer></script><title>Player recovery | Gnarlyr</title>
-<script src="analytics.js" defer data-website-id="7776169d-25f5-4420-bed8-810b4fbacdc7" data-domain="gnarlyr.com" data-paths="/,/index.html,/firmware.html,/docs.html,/hardware.html,/companion.html,/install.html,/build.html,/recovery.html,/languages.html,/fonts.html,/themes.html,/comparison.html,/studio.html,/brand.html,/players.html,/changelog.html"></script>
+<script src="analytics.js" defer data-website-id="7776169d-25f5-4420-bed8-810b4fbacdc7" data-domain="gnarlyr.com" data-paths="/,/index.html,/firmware.html,/docs.html,/hardware.html,/deck.html,/install.html,/build.html,/recovery.html,/languages.html,/fonts.html,/themes.html,/comparison.html,/studio.html,/brand.html,/players.html,/changelog.html"></script>
 <meta property="og:site_name" content="Gnarlyr">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://gnarlyr.com/assets/social/recovery-dd45843e63ee.png">
@@ -9,12 +9,12 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Recover a player running Gnarlyr. The firmware recovery screen in Gnarlyr Companion.">
+<meta property="og:image:alt" content="Recover a player running Gnarlyr. The firmware recovery screen in Gnarlyr Companion 1.0.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Player recovery | Gnarlyr">
 <meta name="twitter:description" content="Back up your music, find recovery steps for your player, and learn how to restore the original firmware.">
 <meta name="twitter:image" content="https://gnarlyr.com/assets/social/recovery-dd45843e63ee.png">
-<meta name="twitter:image:alt" content="Recover a player running Gnarlyr. The firmware recovery screen in Gnarlyr Companion.">
+<meta name="twitter:image:alt" content="Recover a player running Gnarlyr. The firmware recovery screen in Gnarlyr Companion 1.0.">
 </head>
 <body>
   <svg class="icon-definitions" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -44,7 +44,7 @@
 <section class="doc-section" id="prepare" aria-labelledby="prepare-title">
   <p class="eyebrow">Snowsky ECHO · macOS, Linux, and Windows</p>
   <h2 id="prepare-title">Recover a Snowsky ECHO</h2>
-  <p class="intro">Use this when an ECHO won’t start or mount as a drive. If it still boots, <a href="install.html#echo">copy firmware over USB instead</a>. Prefer an app? <a href="companion.html#recovery">Companion</a> guides recovery. Pick your OS once; every command updates.</p>
+  <p class="intro">Use this when an ECHO won’t start or mount as a drive. If it still boots, <a href="install.html#echo">copy firmware over USB instead</a>. Prefer an app? <a href="deck.html#deck-setup">Gnarlyr Deck</a> guides recovery. For the full-size ECHO, you can also use <a href="deck.html#recovery">Companion 1.0</a>. Pick your OS once; every command updates.</p>
   <h3>Before you start</h3>
   <p>Your ECHO keeps a main copy of its firmware in Slot 1 and a backup in Slot 2. This guide backs up both slots, then writes and verifies Slot 2 before touching Slot 1.</p>
   <ul class="detail-list">
@@ -741,7 +741,7 @@ rkdeveloptool rd</span></code></pre>
   <ul class="detail-list">
     <li id="echo-mini-512-stock-return"><strong>Return to stock firmware.</strong> Use <code>MINIV510.IMG</code> for V5.1.0, <code>MINIV500.IMG</code> for V5.0.0, or <code>MINIV400.IMG</code> for V4.0.0. Check the extracted file’s SHA-256 against the table below before copying. In Connect to computer mode, remove <code>GNRM512.IMG</code> and any older update images from <code>GNR MINI512</code>. Copy just the verified image to the top of that drive and eject both drives.</li>
     <li><strong>Use only the 512 MB recovery steps.</strong> The full-size ECHO’s MaskROM commands write to different sectors.</li>
-    <li><strong>Won’t start?</strong> Contact FiiO support and say you have the 512 MB model. The <a href="companion.html#companion-1-1-alpha">preview of Gnarlyr Deck 1.1</a> adds guided recovery with the 512 MB FiiO images below.</li>
+    <li><strong>Won’t start?</strong> Contact FiiO support and say you have the 512 MB model. The <a href="deck.html#deck-setup">preview of Gnarlyr Deck 1.1</a> adds guided recovery with the 512 MB FiiO images below.</li>
   </ul>
   <h3 id="echo-mini-512-verified-images">ECHO MINI (512 MB) firmware images</h3>
   <div class="recovery-table" role="region" aria-labelledby="echo-mini-512-verified-images" tabindex="0">
@@ -768,7 +768,7 @@ rkdeveloptool rd</span></code></pre>
   <p class="intro">Choose the <code>HIFIEC</code> file from FiiO’s archive and check its SHA-256 against the table below. The 512 MB image can be the same size. Never use full-size ECHO sector numbers on a MINI.</p>
   <ul class="detail-list">
     <li id="echo-mini-8gb-stock-return"><strong>Return to stock firmware.</strong> Back up your files, because this can erase internal storage. Then follow <a href="https://github.com/BasilSkyWalk/echopod/blob/v0.15.0/docs/device-recovery.md">EchoPod’s Rockusb recovery guide ↗</a>. FiiO support can also help.</li>
-    <li><strong>Won’t start?</strong> Contact FiiO support and say you have the 8 GB model. The <a href="companion.html#companion-1-1-alpha">preview of Gnarlyr Deck 1.1</a> adds guided recovery with the 8 GB FiiO images below.</li>
+    <li><strong>Won’t start?</strong> Contact FiiO support and say you have the 8 GB model. The <a href="deck.html#deck-setup">preview of Gnarlyr Deck 1.1</a> adds guided recovery with the 8 GB FiiO images below.</li>
   </ul>
   <h3 id="echo-mini-8gb-verified-images">ECHO MINI (8 GB) firmware images</h3>
   <div class="recovery-table" role="region" aria-labelledby="echo-mini-8gb-verified-images" tabindex="0">
@@ -793,7 +793,7 @@ rkdeveloptool rd</span></code></pre>
 <section class="doc-section wrap model-guide" id="fosi-neo" aria-labelledby="fosi-neo-title" tabindex="-1">
   <h2 id="fosi-neo-title">Recover or restore a Fosi Audio DAP Neo</h2>
     <p class="callout"><strong>Do not run <code>rkdeveloptool-rknanod</code> write (<code>wl</code>) or full-size ECHO sector (<code>81920</code>) commands on a DAP Neo.</strong> The steps below only read and back up the player. If a DAP Neo won’t start or show its drive, contact <a href="https://support.fosiaudio.com/products/dapneo">Fosi Audio support ↗</a>. <code>Power + Side Vol+</code> with USB connected enters loader mode, which only Fosi Audio support tools use.</p>
-  <p>The <a href="companion.html#companion-1-1-alpha">preview of Gnarlyr Deck 1.1</a> adds guided recovery for the DAP Neo with a matching Gnarlyr image or one of the <a href="#fosi-neo-verified-images">verified Fosi images</a>. The manual commands below are for inspection and backup only.</p>
+  <p>The <a href="deck.html#deck-setup">preview of Gnarlyr Deck 1.1</a> adds guided recovery for the DAP Neo with a matching Gnarlyr image or one of the <a href="#fosi-neo-verified-images">verified Fosi images</a>. The manual commands below are for inspection and backup only.</p>
   <h3 id="fosi-neo-maskrom">MaskROM entry, inspection, and flash layout</h3>
   <ol class="sequence">
     <li><strong>Enter MaskROM.</strong> Power off the DAP Neo completely and unplug USB. Hold <strong>Vol+ + Vol− + Center (OK)</strong> while plugging a direct USB data cable into your computer (no hub). The screen stays black and the player enumerates as <code>2207:262d</code> (<code>Maskrom</code>, RKnanoD <code>C262</code>).</li>

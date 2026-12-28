@@ -90,7 +90,7 @@ COMPARISONS = {
         "https://support.fosiaudio.com/products/dapneo"),
     "vs-podium.html": Comparison(
         "echo", "Podium", "podium", "up-next", "Rearrange tracks without stopping playback.",
-        f"Turn the queue into a two-sided mix, revisit favorite albums in Listening Recap, and prepare your library with {BRAND} Companion.",
+        f"Turn the queue into a two-sided mix, revisit favorite albums in Listening Recap, and prepare your library with {BRAND} Deck.",
         "Podium also offers extensive customization. Explore its online controls and theme options before switching. If your current setup already fits, keep it. Save a copy of your music and settings before changing firmware.",
         "https://podium-echo.online/"),
     "vs-echopod.html": Comparison(
@@ -100,7 +100,7 @@ COMPARISONS = {
         "https://github.com/BasilSkyWalk/echopod"),
     "vs-rockbox.html": Comparison(
         "echo", "Rockbox", "y1rock,f20", "parametric-eq", "Adjust the frequency, gain, and width of a filter.",
-        "Explore a library by artwork, shape the sound for different headphones, or make a tape with two sides. Use Companion to organize music on your computer.",
+        "Explore a library by artwork, shape the sound for different headphones, or make a tape with two sides. Use Gnarlyr Deck to organize music on your computer.",
         "This comparison uses Rockbox on the Innioasis Y1 and Surfans F20. The Y1 port supports community themes. Choose by hardware, controls, and supported ports. These Rockbox builds do not install on the ECHO.",
         "https://github.com/AkikoKumagara/rockbox-y1"),
 }
@@ -230,7 +230,7 @@ def buying(config, players, targets):
         <div class="guide-split">
           <section><h2>Taking a big library offline?</h2>
           <p>Check the size of your music folder first. Leave room for artwork and new albums, then check the player’s <a href="hardware.html">card limits</a>. Try one album before copying everything.</p>
-          <p>Use <a href="companion.html">Companion</a> to prepare tags and covers on your computer. Keep a separate copy of the originals.</p></section>
+          <p>Use <a href="deck.html#deck-library">Gnarlyr Deck</a> to prepare tags and covers on your computer. Keep a separate copy of the originals.</p></section>
           <section id="accessories"><h2>What else do you need?</h2>
           <p>Use the headphones you already have. A 3.5 mm plug fits all three players. For a case, match the exact model. Choose a USB data cable for transferring music.</p>
           <p>Optional Amazon searches</p>

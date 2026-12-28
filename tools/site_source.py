@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+REDIRECTS = ("studio/index.html", "companion.html")
 LOCAL = ROOT / ".local/firmware"
 FIRMWARE = Path(os.environ.get("SITE_SOURCE_ROOT", LOCAL if LOCAL.exists() else ROOT.parent / "gnarlyr")).resolve()
 if not (FIRMWARE / "tools/firmware.py").is_file():

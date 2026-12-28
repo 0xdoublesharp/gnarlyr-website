@@ -213,14 +213,14 @@ function offerDownloads(link, theme, container) {
 }
 
 // The opened theme gets the bright button. Cards keep the same actions as quiet shortcuts.
-// Companion installs the edition that suits the connected player.
+// Deck installs the edition that suits the connected player.
 function appendPackActions(parent, theme, detail = false) {
   const primary = detail ? 'button' : 'theme-card-shortcut';
   const secondary = detail ? 'button language-secondary' : 'theme-card-shortcut';
   const editions = packEditions(theme);
-  const install = append(parent, 'a', detail ? 'Install in Companion' : 'Install', {
+  const install = append(parent, 'a', detail ? 'Install in Deck' : 'Install', {
     class: primary, href: 'gnarlyr://theme?' + new URLSearchParams({ id: theme.id }),
-    'aria-label': `Install ${theme.name} in Companion`, 'data-theme-action': 'companion',
+    'aria-label': `Install ${theme.name} in Gnarlyr Deck`, 'data-theme-action': 'companion',
   });
   offerDownloads(install, theme, detail ? parent : parent.parentElement);
   if (theme.motionUrl || editions.some(({ track }) => editionTrack() && track !== editionTrack())) {
@@ -483,7 +483,7 @@ function renderCard(theme, themes, creator, screens, listed) {
   if (example && theme.manifestUrl) {
     loadManifest().then((entry) => {
       if (!entry) return;
-      const palette = append(append(example, 'div', '', { class: 'download-actions' }), 'a', 'Open palette in Companion', {
+      const palette = append(append(example, 'div', '', { class: 'download-actions' }), 'a', 'Open palette in Deck', {
         class: 'text-link', href: themeDeepLink(entry.manifest), 'data-theme-action': 'companion',
       });
       Object.assign(palette.dataset, themeDataset(theme));

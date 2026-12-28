@@ -336,7 +336,7 @@ h3 { margin-bottom: 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.0
 }
 .hero-caption-main { display: inline-flex; align-items: center; gap: 8px; }
 
-/* Interactive Deck Component (Hero, Themes, Hardware, Companion) */
+/* Interactive Deck Component (Hero, Themes, Hardware, Desktop app) */
 .deck { min-width: 0; }
 .deck-stage { position: relative; display: grid; }
 .deck-panel { grid-area: 1 / 1; visibility: hidden; opacity: 0; pointer-events: none; z-index: 0; }
@@ -2025,7 +2025,7 @@ footer nav a:is(:hover, [aria-current="page"]) { background: none; color: var(--
 .features-page .detail-list > li::before { content: ""; position: absolute; left: 1px; top: .7em; width: 6px; height: 6px; background: var(--mint); border-radius: 50%; }
 .features-page #improvements .feature-icon { color: var(--pink); border-color: rgba(244, 150, 214, 0.32); background: rgba(244, 150, 214, 0.09); }
 
-/* Desktop Companion Window Chrome */
+/* Desktop app screenshots */
 .desktop-figure { min-width: 0; margin: 24px 0; }
 .desktop-shot {
   display: block;
@@ -2063,6 +2063,12 @@ footer nav a:is(:hover, [aria-current="page"]) { background: none; color: var(--
 .companion-features { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
 .companion-features h3 { margin-top: 0; }
 .companion-page .doc-section > p { max-width: 72ch; }
+@media (min-width: 1001px) {
+  .companion-page .contents { max-height: calc(100vh - 112px); overflow-y: auto; }
+}
+.companion-page .contents details { margin-top: 12px; border-top: 1px solid var(--line); }
+.companion-page .contents summary { padding: 12px 0; font-size: 14px; }
+.companion-page .contents details ol { margin: 0 0 12px; }
 
 /* Retailers & Transfer Chart */
 .retailer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -2476,8 +2482,12 @@ html:is([lang="ja"], [lang="zh"]) .home h2 { line-height: 1.35; letter-spacing: 
 }
 
 @media (max-width: 480px) {
-  .header nav { position: relative; }
+  .header nav { position: relative; gap: 4px 2px; font-size: 12px; }
+  .header nav > a, .docs-menu > summary { padding-inline: 4px; justify-content: center; }
+  .header nav > a, .header nav > .docs-menu { flex: auto; }
+  .header nav .nav-cta { padding-inline: 7px; }
   .docs-menu { position: static; }
+  .docs-menu > summary { width: 100%; gap: 6px; padding-inline-end: 6px; }
   .docs-menu-links { inset-inline: 0; min-width: 0; width: auto; }
   .header:has(> .player-funnel) { column-gap: 6px; }
   .header:has(> .player-funnel) > :is(.brand, .site-search) { min-width: 0; }

@@ -66,8 +66,8 @@ export function companionFallback(link, container, addDownloads) {
       cancel();
       if (!link.isConnected || document.hidden || !link.getClientRects().length) return;
       const get = document.createElement('a');
-      get.href = new URL('../companion.html#get', import.meta.url).href;
-      get.textContent = 'Get Companion';
+      get.href = new URL('../deck.html#get', import.meta.url).href;
+      get.textContent = 'Get the desktop app';
       help.replaceChildren('Didn’t open? ', get, ' or ');
       addDownloads(help);
     }, 1400);

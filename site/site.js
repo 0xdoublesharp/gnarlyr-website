@@ -2623,7 +2623,7 @@
       const lines = code.querySelectorAll('.cmd, .cmd-ps');
       return lines.length ? Array.from(lines, (line) => line.textContent).join('\n') : code.textContent;
     }
-    // Companion downloads: the visitor's own system comes first, as the main button.
+    // Desktop downloads: the visitor's own system comes first, as the main button.
     const systemDownloads = [...document.querySelectorAll('[data-companion-os]')];
     if (systemDownloads.length) {
       const visitorOs = /Android|iPhone|iPad/.test(navigator.userAgent) ? null

@@ -34,7 +34,7 @@ class LocalizedPublicationTests(unittest.TestCase):
                     '<meta property="og:locale" content="en_US">'
                     '<link rel="stylesheet" href="styles.css"></head><body>'
                     '<!-- site-header --><h1 data-i18n="home.heading">Your music.</h1><!-- site-footer --></body></html>')
-            for name in (*publisher.PUBLIC_FILES, publisher.STUDIO_REDIRECT):
+            for name in (*publisher.PUBLIC_FILES, *publisher.REDIRECTS):
                 (site / name).parent.mkdir(parents=True, exist_ok=True)
                 (site / name).write_text(page if name.endswith(".html") else "asset")
             (site / publisher.SITE_CHROME).write_text(
@@ -115,7 +115,7 @@ class PublishedLanguageTests(unittest.TestCase):
     def setUpClass(cls):
         cls.files = publisher.public_files()
         cls.config = locales.configuration(publisher.SITE)
-        cls.pages = {path: locales.Document(data.decode()) for path, data in cls.files.items() if path.endswith(".html") and path != publisher.STUDIO_REDIRECT}
+        cls.pages = {path: locales.Document(data.decode()) for path, data in cls.files.items() if path.endswith(".html") and path not in publisher.REDIRECTS}
 
     def test_only_complete_language_pages_are_published(self):
         self.assertEqual({locale["code"] for locale in self.config["locales"]}, {"en", "es", "de", "ja", "fr", "pt", "zh"})
@@ -173,8 +173,23 @@ class PublishedLanguageTests(unittest.TestCase):
         self.assertEqual(len(set(urls)), len(urls))
         self.assertIn(f"{self.config['origin']}/ja/", urls)
         self.assertIn(f"{self.config['origin']}/brand.html", urls)
+        self.assertIn(f"{self.config['origin']}/deck.html", urls)
+        self.assertNotIn(f"{self.config['origin']}/companion.html", urls)
         self.assertNotIn(f"{self.config['origin']}/index.html", urls)
         self.assertFalse(any(url.endswith("/docs.html") and "/es/" in url for url in urls))
+
+    def test_companion_bookmarks_reach_deck_without_an_extra_page_view(self):
+        redirect = self.files["companion.html"].decode()
+        self.assertIn('name="robots" content="noindex"', redirect)
+        self.assertIn("location.replace('/deck.html' + location.search + location.hash)", redirect)
+        self.assertNotIn("analytics.js", redirect)
+        deck = self.pages["deck.html"]
+        ids = {node["attrs"].get("id") for node in deck.nodes}
+        self.assertTrue({"get", "upgrade", "desktop-windows", "desktop-mac", "desktop-linux",
+                         "companion-1-1-alpha", "music-fonts", "themes", "languages"} <= ids)
+        for path, doc in self.pages.items():
+            with self.subTest(path=path):
+                self.assertNotIn("companion.html", doc.source)
 
     def test_the_header_groups_guides_and_the_footer_reaches_every_section(self):
         config = publisher.load_players_config(self.files["players-config.js"])
@@ -191,11 +206,9 @@ class PublishedLanguageTests(unittest.TestCase):
                     for node in doc.nodes if node["parent"] is nav
                 ]
                 desktop = next(node for node in doc.nodes if node["parent"] is nav
-                               and node["attrs"].get("href") == "/companion.html")
-                self.assertTrue(doc.source[desktop["inside"]:desktop["stop"]].strip())
-                if path == "index.html":
-                    self.assertIn(">Desktop app</a>", doc.source[nav["inside"]:nav["stop"]])
-                self.assertEqual(top_items, ["/firmware.html", "details", "/themes.html", "/companion.html",
+                               and node["attrs"].get("href") == "/deck.html")
+                self.assertEqual(doc.source[desktop["inside"]:desktop["stop"]], "Gnarlyr Deck")
+                self.assertEqual(top_items, ["/firmware.html", "details", "/themes.html", "/deck.html",
                                              "/install.html"])
                 link = next(node for node in doc.nodes if node["parent"] is nav
                             and node["attrs"].get("href") == "/themes.html")
@@ -242,7 +255,7 @@ class PublishedLanguageTests(unittest.TestCase):
             return [(event[0], event[1], [item for item in event[2] if item[0] != "aria-label" and not item[0].startswith("data-menu-")])
                     if event[0] == "start" else event for event in locales.Structure(text).signature]
 
-        pages = [path for path in published if path.endswith(".html") and path != publisher.STUDIO_REDIRECT]
+        pages = [path for path in published if path.endswith(".html") and path not in publisher.REDIRECTS]
         english = chrome("index.html")
         for path in pages:
             with self.subTest(path=path):
@@ -411,7 +424,7 @@ class PublishedLanguageTests(unittest.TestCase):
         fonts = self.pages["fonts.html"]
         steps = next(node for node in fonts.nodes if node["attrs"].get("class") == "steps")
         self.assertEqual(len([node for node in fonts.nodes if node["parent"] is steps and node["tag"] == "li"]), 3)
-        self.assertIn('href="/companion.html#music-fonts"', fonts.source)
+        self.assertIn('href="/deck.html#music-fonts"', fonts.source)
         self.assertIn(f"/{publisher.IDENTITY['data_directory']}/fonts/", fonts.source)
         config = publisher.load_players_config(self.files["players-config.js"])
         filename = publisher.IDENTITY["id"] + ".FNT"

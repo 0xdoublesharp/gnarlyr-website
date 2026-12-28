@@ -1,7 +1,7 @@
 import { readPalette } from './gtheme-codec.js';
 
 const siteRoot = new URL('../', import.meta.url);
-// The same public feed used by Companion's Theme Store.
+// The same public feed used by Gnarlyr Deck’s Theme Gallery.
 const repository = 'https://raw.githubusercontent.com/0xdoublesharp/gnarlyr-website/main/';
 const firmware = 'https://raw.githubusercontent.com/0xdoublesharp/gnarlyr/main/';
 const repositoryCatalog = new URL('site/themes-catalog.json', repository);

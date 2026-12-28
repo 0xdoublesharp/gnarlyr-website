@@ -1,6 +1,6 @@
 # Gnarlyr website deployment
 
-Manual publication and DoublePaaS runtime reference for `gnarlyr.com`. Firmware and Gnarlyr Companion publish separately on [GitHub Releases](https://github.com/0xdoublesharp/gnarlyr/releases) ([downloads.md](https://github.com/0xdoublesharp/gnarlyr/blob/main/docs/downloads.md)). The site build captures each display from the selected firmware checkout and regenerates the tour and social cards.
+Manual publication and DoublePaaS runtime reference for `gnarlyr.com`. Firmware and Gnarlyr Deck publish separately on [GitHub Releases](https://github.com/0xdoublesharp/gnarlyr/releases) ([downloads.md](https://github.com/0xdoublesharp/gnarlyr/blob/main/docs/downloads.md)). The site build captures each display from the selected firmware checkout and regenerates the tour and social cards.
 
 ## Production
 
@@ -50,7 +50,8 @@ Keep host `nginx.conf` aligned with `site/deploy/nginx.conf`. Runtime changes go
 
 ## Verify and recover
 
-- **HTTP 200 & byte parity:** Verify HTTP 200 on `/`, `/firmware.html`, `/docs.html`, `/hardware.html`, `/recovery.html`, `/install.html`, `/build.html`, `/languages.html`, `/fonts.html`, `/fonts/` (redirects to `/fonts.html`), `/companion.html`, `/comparison.html`, `/comparison.js`, `/themes.html`, `/styles.css`, `/site.js`, `/analytics.js`, `/favicon.svg`, `/robots.txt`, `/sitemap.xml`, `/language-catalog.js`, `/language-packs.js`, `/pagefind/pagefind-entry.json`, `/healthz`, and `/es/`, `/de/`, `/ja/`, `/fr/`, `/pt/`, `/zh/`. Compare origin bytes against a fresh `--preview` from the same inputs (strip only Cloudflare's injected beacon when comparing edge HTML).
+- **HTTP 200 & byte parity:** Verify HTTP 200 on `/`, `/firmware.html`, `/docs.html`, `/hardware.html`, `/recovery.html`, `/install.html`, `/build.html`, `/languages.html`, `/fonts.html`, `/fonts/` (redirects to `/fonts.html`), `/deck.html`, `/companion.html`, `/comparison.html`, `/comparison.js`, `/themes.html`, `/styles.css`, `/site.js`, `/analytics.js`, `/favicon.svg`, `/robots.txt`, `/sitemap.xml`, `/language-catalog.js`, `/language-packs.js`, `/pagefind/pagefind-entry.json`, `/healthz`, and `/es/`, `/de/`, `/ja/`, `/fr/`, `/pt/`, `/zh/`. Compare origin bytes against a fresh `--preview` from the same inputs (strip only Cloudflare's injected beacon when comparing edge HTML).
+- Check that `/companion.html#get` forwards to `/deck.html#get` and preserves the query string.
 - **HTTP 404:** Verify 404 for `/README.md`, `/deploy/compose.yaml`, `/i18n/locales.json`, `/i18n/es.json`, `/es/docs.html`, `/ru/`, and an unknown path.
 - **Origin TLS:** Check directly with `curl --resolve "gnarlyr.com:443:${ORIGIN_IP}" https://gnarlyr.com/`.
 - **Rollback & backups:** Acquire `frontend/.publish.lock` via the owner helper and atomically repoint `frontend/current` to a previous verified `releases/CONTENT_SHA256` directory (never edit existing releases). `/srv/hosted-data` is backed up every six hours via platform Restic.

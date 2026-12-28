@@ -24,7 +24,7 @@
   const minimumPlayers = 2;
   const weights = [...prioritySelect.options].map(option => option.value);
   const alphaSpecs = {
-    transfers: ['optional auto rescan', 'Prepare one library and its covers in Companion, or let the player scan both drives. Turn off Auto rescan to choose when it checks for changes.', 'docs.html#combined-library', 'Combined library'],
+    transfers: ['optional auto rescan', 'Prepare one library and its covers in Deck, or let the player scan both drives. Turn off Auto rescan to choose when it checks for changes.', 'docs.html#combined-library', 'Combined library'],
     browse: ['genres by album or artist', 'Browse a genre by album or artist. Search ignores accents and letter case. Save a filter or open a Smart List. Radio uses the clock to play stations from your own music, even offline.', 'docs.html#smart-lists', 'Library and Smart Lists'],
     playlists: ['74/80 min MixCDs · M3U8 export',
       'Make a two-sided tape or a MixCD with up to 99 tracks. Two-second pauses count toward disc time. Export a plain mix as M3U8 when its songs are on one drive. End a playlist name in .radio.m3u or .radio.m3u8 to play it on a schedule.',

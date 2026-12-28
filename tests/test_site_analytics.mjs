@@ -16,7 +16,7 @@ const languageBuilderEvent = `${brand}:language-builder`;
 const studioEvent = `${brand}:studio`;
 const docsTitle = `${identity.name} Docs`;
 const websiteId = '7776169d-25f5-4420-bed8-810b4fbacdc7';
-const pages = ['index', 'firmware', 'docs', 'hardware', 'companion', 'install', 'build', 'recovery', 'languages', 'fonts', 'themes', 'comparison', 'studio', 'brand', 'players', 'changelog'];
+const pages = ['index', 'firmware', 'docs', 'hardware', 'deck', 'install', 'build', 'recovery', 'languages', 'fonts', 'themes', 'comparison', 'studio', 'brand', 'players', 'changelog'];
 const paths = ['/', ...pages.map((page) => `/${page}.html`)];
 
 function visit(overrides = {}) {
@@ -631,8 +631,8 @@ test('the language builder reports downloaded packs and verified official import
   fields.get('language-name').value = '한국어';
   fields.get('translation-text').value = 'STR_CHIP_VOL = 음량';
   fields.get('language-builder').emit('submit', { preventDefault() {} });
-  const stableFontHelp = /needs .*extra\.font.*USB.*Companion.*python3 tools\/echo_sync\.py/;
-  const extraFontHelp = new RegExp(`needs music fonts.*Companion.*${domain}/fonts.*${identity.id}\\.FNT`);
+  const stableFontHelp = /needs .*extra\.font.*USB.*Gnarlyr Deck.*python3 tools\/echo_sync\.py/;
+  const extraFontHelp = new RegExp(`needs music fonts.*Gnarlyr Deck.*${domain}/fonts.*${identity.id}\\.FNT`);
   assert.match(fields.get('pack-summary').textContent, extraFontHelp);
   assert.equal(fields.get('download-pack').disabled, false);
   const korean = environment.LanguagePacks.buildPack('ko', '한국어', 'STR_CHIP_VOL = 음량');

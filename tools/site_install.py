@@ -1,6 +1,6 @@
 """Install guides for the players without a hand-written guide in install.html.
 
-Each target gets the layout of ECHO's guide: Companion, a firmware card per release track, the
+Each target gets the layout of ECHO's guide: desktop app, a firmware card per release track, the
 player's buy box, then first install, music, updates, return to stock and troubleshooting. File
 names, drive names and routes come from players-config.js and firmware/identity.json. FACTS holds
 the steps each player's own docs give (firmware/docs/device-install.md, device-recovery.md and the
@@ -109,7 +109,7 @@ FACTS = {
 
 
 def desktop_name(offered):
-    return f"{BRAND} Deck" if offered >= (1, 1) else "Companion"
+    return f"{BRAND} Deck" if offered >= (1, 1) else "Companion 1.0"
 
 
 def companion_systems(offered):
@@ -155,30 +155,33 @@ def companion_offered(companion_html):
         version = (int(major), int(minor), int(patch), suffix)
         releases.setdefault(version, set()).add(asset)
     if sum(not version[3] for version in releases) != 1 or len(releases) > 2:
-        raise ValueError("companion.html: expected one Companion release plus an optional preview")
+        raise ValueError("deck.html: expected one stable desktop release plus an optional preview")
     for version, assets in releases.items():
         if version[:2] >= (1, 1):
             required = {f"{BRAND.lower()}-desktop-{name}" for name in
                         ("macos-universal.dmg", "windows-x64.exe", "linux-x86_64.AppImage")}
             if missing := required - assets:
-                raise ValueError(f"companion.html: missing Companion installers: {', '.join(sorted(missing))}")
+                raise ValueError(f"deck.html: missing Deck installers: {', '.join(sorted(missing))}")
     return max(releases)[:2]
 
 
+DECK_SHOT = '<img src="assets/companion/settings-preview.png" width="1440" height="900" loading="lazy" decoding="async" alt="">'
+
+
 def companion_card(config, target_id, player, facts, offered):
-    """The guide's main call to action: Companion installs the firmware from stock, updates it, and
+    """The desktop app installs the firmware from stock, updates it, and
     manages music, themes and language packs. Copying the file over USB follows as the other way."""
     target = config["targets"][target_id]
     track = facts["companion"]
     if track not in player["tracks"]:
-        raise ValueError(f"{target['shortName']}: Companion support names track {track}, which the player lacks")
+        raise ValueError(f"{target['shortName']}: Desktop app support names track {track}, which the player lacks")
     short = escape(target["shortName"])
     if offered >= tuple(map(int, track.split("."))):
         app = desktop_name(offered)
         # The download shows with the player's release on that track.
         shown = (f'data-release-cta="{_attr(target_id)}" data-release-cta-track="{_attr(track)}" '
                  'data-release-when="available"')
-        get = (f'<a class="button companion-install-button" href="companion.html#get" {shown}>Download {app} →</a>'
+        get = (f'<a class="button companion-install-button" href="deck.html#get" {shown}>Download {app} →</a>'
                f'<span class="companion-install-systems" {shown}>{companion_systems(offered)}</span>')
         eyebrow, title = "Start here", f"Install with {app}"
         copy = (f"<p>For a first install, remove the microSD card before connecting your {short}. "
@@ -186,8 +189,8 @@ def companion_card(config, target_id, player, facts, offered):
                 f"<p>{app} downloads the firmware and verifies the copy. On macOS it also remounts the drive, "
                 "checks it again, and ejects it. On Windows and Linux, eject every drive yourself when prompted.</p>")
     else:
-        # companion.html still offers a Companion that doesn't know this player, so it gets no download button.
-        get = '<a class="button language-secondary" href="companion.html#companion-1-1-alpha">Explore Gnarlyr Deck →</a>'
+        # deck.html still offers a Companion that doesn't know this player, so it gets no download button.
+        get = '<a class="button language-secondary" href="deck.html#companion-1-1-alpha">Explore Gnarlyr Deck →</a>'
         eyebrow, title = "On your computer", f"{BRAND} Deck for {short}"
         copy = f"<p>{short} support arrives with {BRAND} Deck {escape(track)}. See the manual USB steps below.</p>"
     return f'''<article class="download-card download-card--featured companion-install-card">
@@ -199,7 +202,7 @@ def companion_card(config, target_id, player, facts, offered):
         {get}
       </div>
     </div>
-    <a class="companion-install-shot" href="companion.html" tabindex="-1" aria-hidden="true"><img src="assets/companion/library-dark.png" width="1280" height="900" loading="lazy" decoding="async" alt=""></a>
+    <a class="companion-install-shot" href="deck.html" tabindex="-1" aria-hidden="true">{DECK_SHOT}</a>
     <p class="companion-install-other"><a class="text-link" href="#{_attr(target_id)}-manual-download" data-cta="manual">Copy the file over USB ↓</a> <a class="text-link" href="#{_attr(target_id)}-get-player" data-cta="shop">{need(player)} ↓</a></p>
   </article>'''
 
@@ -350,14 +353,16 @@ def builtin_theme_count():
 
 def fill(source, config, companion_html, preview_companion=None):
     """Replace install.html's marker with a guide for each target that has no hand-written one.
-    preview_companion: a (major, minor) Companion the local alpha preview treats as released."""
+    preview_companion: a (major, minor) desktop version the local alpha preview treats as released."""
     offered = max(companion_offered(companion_html), preview_companion or (0, 0))
     if source.count(MARKER) != 1:
         raise ValueError(f"install.html needs one {MARKER}")
     source = re.sub(r'<span data-builtin-theme-count>\d+</span>',
                     f'<span data-builtin-theme-count>{builtin_theme_count()}</span>', source)
     # The full-size ECHO card is hand-written. Use the same app name as the generated cards.
-    source = source.replace('<span data-desktop-name>Companion</span>', desktop_name(offered))
+    source = re.sub(r'<span data-desktop-name>[^<]+</span>', desktop_name(offered), source)
+    if offered >= (1, 1):
+        source = re.sub(r'<img data-desktop-shot [^>]+>', DECK_SHOT, source)
     source = re.sub(r'<span class="companion-install-systems">[^<]+</span>',
                     f'<span class="companion-install-systems">{companion_systems(offered)}</span>', source)
     written = [target_id for target_id in config["targets"] if f'id="{target_id}"' in source]
@@ -373,7 +378,7 @@ def page(site):
         return source
     config_source = (site / "players-config.js").read_bytes()
     return fill(source, parse_players_config(config_source, f"{IDENTITY['short_name'].upper()}_PLAYERS_CONFIG"),
-                (site / "companion.html").read_text())
+                (site / "deck.html").read_text())
 
 
 _REFERENCES = re.compile(r'(\s(?:id|for|aria-labelledby|aria-describedby|aria-controls|data-copy)=")([^"]*)(")')

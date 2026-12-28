@@ -68,9 +68,9 @@
       "translation": "対応プレーヤー"
     },
     "home.m006": {
-      "source": "Desktop app",
-      "source_sha256": "7102842054a4a55bb11a84e9ca549c31daf4d932f05ed075ca8ca569ef09f0ab",
-      "translation": "デスクトップアプリ"
+      "source": "Gnarlyr Deck",
+      "source_sha256": "5e42205c80d8be9947119acba1d51cc3adf7e38f28898953f87465f0148787e8",
+      "translation": "Gnarlyr Deck"
     },
     "home.m007": {
       "source": "Install",
@@ -333,9 +333,9 @@
       "translation": "Amazonアソシエイトとして、適格販売により収入を得ています。"
     },
     "home.m089": {
-      "source": "Gnarlyr<br>Companion",
-      "source_sha256": "0e50710eff9749b9b8083de88ba36542768a5dc888424dc57ea5925e25b8e004",
-      "translation": "Gnarlyr<br>Companion"
+      "source": "Gnarlyr Deck",
+      "source_sha256": "5e42205c80d8be9947119acba1d51cc3adf7e38f28898953f87465f0148787e8",
+      "translation": "Gnarlyr Deck"
     },
     "home.m091": {
       "source": "Browse albums on your computer and review what to copy.",
@@ -358,19 +358,19 @@
       "translation": "プレーヤーの設定、言語パック、ファームウェアを確認。"
     },
     "home.m095": {
-      "source": "Explore the app →",
-      "source_sha256": "eda3f2b03bd0dcb0ebf563ac9e72c30c8c769d672c45ba200addd4ddff958760",
-      "translation": "アプリを見る →"
+      "source": "Install or upgrade →",
+      "source_sha256": "f8082436ecebaba0f9e5d8cd25236676a12fd48df851b37d5e8615fba8b87615",
+      "translation": "インストールと更新 →"
     },
     "home.a021": {
-      "source": "Explore the Gnarlyr desktop companion",
-      "source_sha256": "c8994f309df133725825b6b003f739d8b5fadae95ce75457f8d0a3d9cafaece9",
-      "translation": "Gnarlyrのデスクトップ版Companionを見る"
+      "source": "Explore Sound in Gnarlyr Deck",
+      "source_sha256": "c6009b94b6f2efebc7deafeb246bce14e873204ed9edc1ceeba9ae6060bf5486",
+      "translation": "Gnarlyr Deck の「サウンド」を見る"
     },
     "home.a022": {
-      "source": "Gnarlyr Companion browsing a sample album library",
-      "source_sha256": "f229062ce74cd006e3d5c7676083f84d8b4a487a69c2a1d39dc719e858f44d02",
-      "translation": "サンプルのアルバムライブラリを表示するGnarlyr Companion"
+      "source": "Gnarlyr Deck equalizer with a six-filter curve and A/B comparison",
+      "source_sha256": "27f2a49b1744c12fb1b88402057cf94e5d356b09ec79dc8341a211f8a93e25b1",
+      "translation": "6つのフィルターとA/B比較を備えた Gnarlyr Deck のイコライザー"
     },
     "home.m098": {
       "source": "Install Gnarlyr",
@@ -413,9 +413,9 @@
       "translation": "ハードウェア"
     },
     "home.m109": {
-      "source": "Desktop app",
-      "source_sha256": "7102842054a4a55bb11a84e9ca549c31daf4d932f05ed075ca8ca569ef09f0ab",
-      "translation": "デスクトップアプリ"
+      "source": "Gnarlyr Deck",
+      "source_sha256": "5e42205c80d8be9947119acba1d51cc3adf7e38f28898953f87465f0148787e8",
+      "translation": "Gnarlyr Deck"
     },
     "home.m110": {
       "source": "Install &amp; update",
@@ -643,74 +643,74 @@
       "translation": "縦向き"
     },
     "home.a046": {
-      "source": "Explore Gnarlyr Companion in light mode",
-      "source_sha256": "0dff78f5285b067961f663f0bfe235fe86f409e8dc488ba309acbebc01d66211",
-      "translation": "ライトモードのGnarlyr Companionを見る"
+      "source": "Explore Playlists in Gnarlyr Deck",
+      "source_sha256": "127069bf2ff2f9018610340908ace5c0053fb286d88f0bd8fdfaf3724352599c",
+      "translation": "Gnarlyr Deck の「プレイリスト」を見る"
     },
     "home.a047": {
-      "source": "Gnarlyr Companion browsing the same album library in light mode",
-      "source_sha256": "9c6b403d909fb37357f26ed6b83d0f8b274e9662b7a50a8fd6bf166edb6b4bdb",
-      "translation": "同じアルバムライブラリをライトモードで表示するGnarlyr Companion"
+      "source": "A playlist in Gnarlyr Deck with tempo and key for each song",
+      "source_sha256": "d96f41df318726d1e3ebd6f92c2039cf427739b692160809bedbc82ccecf3e5e",
+      "translation": "曲ごとにテンポとキーを表示する Gnarlyr Deck のプレイリスト"
     },
     "home.a048": {
-      "source": "Explore the Gnarlyr Companion mixtape editor",
-      "source_sha256": "ba9d9f5a0d5cdf9f5442ec0e92e70bd59dc5f44ab725296cb38ac94d3d04b3db",
-      "translation": "Gnarlyr Companionのミックステープ編集画面を見る"
+      "source": "Explore Smart mix in Gnarlyr Deck",
+      "source_sha256": "dad8a37dbbe924a7cfee4ccd0b5f857460176ce4f5b618c54890e10d95edc3e2",
+      "translation": "Gnarlyr Deck の「スマートミックス」を見る"
     },
     "home.a049": {
-      "source": "Gnarlyr Companion editing a two-sided C90 cassette mixtape",
-      "source_sha256": "a5a7775fee5a2e72d66cfb7293072f50201fbb64e2e263c74d23428721f2a90d",
-      "translation": "両面C90カセットのミックステープを編集するGnarlyr Companion"
+      "source": "Gnarlyr Deck filling an hour with a smart mix",
+      "source_sha256": "d87ee278a8ab8e02514a1bf5641cdac9916a1023fb820829acd765529e98739b",
+      "translation": "Gnarlyr Deck で1時間のスマートミックスを作成"
     },
     "home.a050": {
-      "source": "Explore the Gnarlyr Companion theme previewer",
-      "source_sha256": "d532194bb4bc66c7b3c3c3e9f22668ef6b000f1026d79f1349f65b7c6669e26d",
-      "translation": "Gnarlyr Companionのテーマプレビューを見る"
+      "source": "Explore Settings in Gnarlyr Deck",
+      "source_sha256": "6c9f721581cca5cf5335cd5b99b4cd18441db64c974bbe861abf642f431b6d12",
+      "translation": "Gnarlyr Deck の「設定」を見る"
     },
     "home.a051": {
-      "source": "Gnarlyr Companion previewing the Pocket Scope theme pack",
-      "source_sha256": "ff0ede9f91b5fe148ce0912834a29f690cf0a7a3fd3cbea318d2e01f2c8b9af4",
-      "translation": "Pocket ScopeテーマパックをプレビューするGnarlyr Companion"
+      "source": "Display settings and a live player preview in Gnarlyr Deck",
+      "source_sha256": "2276311c12dde5c4fa24f6b50bab7753ba11c81a06255cccaa21415607f4dacb",
+      "translation": "Gnarlyr Deck の画面設定とプレーヤーのプレビュー"
     },
     "home.a052": {
-      "source": "Explore the Gnarlyr Companion copy review",
-      "source_sha256": "27177ac12f4185d43d1d9218b5ca967725718d9cc0b4ed70765885ab9985f4dd",
-      "translation": "Gnarlyr Companionのコピー確認画面を見る"
+      "source": "Explore Buttons in Gnarlyr Deck",
+      "source_sha256": "198482e88520f89fce33c6ef977088675a4c1c26f76cc5c54808a308bf98de22",
+      "translation": "Gnarlyr Deck の「ボタン」を見る"
     },
     "home.a053": {
-      "source": "Gnarlyr Companion reviewing selected albums before copying",
-      "source_sha256": "c5e3a6b1dbcd22213bc309fed95f44ab33d69fbdc643adc15af09badb1669a9d",
-      "translation": "コピー前に選択したアルバムを確認するGnarlyr Companion"
+      "source": "Button and wheel assignments in Gnarlyr Deck",
+      "source_sha256": "915dc21d280dd92894c4325eba5593e45cfa0443a040f772ffbc8e30328e9c96",
+      "translation": "Gnarlyr Deck のボタンとホイールの割り当て"
     },
     "home.a054": {
-      "source": "Companion views",
-      "source_sha256": "d3078c1948972f6ae11f635a101838e1d701a682bcac2723586c13a77f6b3bc2",
-      "translation": "Companionの画面"
+      "source": "Gnarlyr Deck views",
+      "source_sha256": "29e94d37d407a7fbe4270e06182fa4a78826b62816e023a273ed737d7971ad02",
+      "translation": "Gnarlyr Deck の画面"
     },
     "home.m137": {
-      "source": "Dark",
-      "source_sha256": "60acc53f13a5d1bf115878c4a785e9a43e8286c4139a8402a6ac7d23966f9153",
-      "translation": "ダーク"
+      "source": "Sound",
+      "source_sha256": "46124e023603420f8670526e3eb9a603935e8916cb8e0428ea84bbe42d85d297",
+      "translation": "サウンド"
     },
     "home.m138": {
-      "source": "Light",
-      "source_sha256": "dbcd5e7bb7a0f538810de44c3efbd813037ee3fa358747bb71fa58e157af45f7",
-      "translation": "ライト"
+      "source": "Playlists",
+      "source_sha256": "dcd0a4d2c65a4996c011445dc3bbc49e5c712f2d20e009f4c98fca3aaec915f4",
+      "translation": "プレイリスト"
     },
     "home.m139": {
-      "source": "Mixtapes",
-      "source_sha256": "a163510b2bd9f4ad6661cfe0cf3463ed3fe0ca65c41f31a0964449475aeb0679",
-      "translation": "ミックステープ"
+      "source": "Smart mix",
+      "source_sha256": "dbedc152feacce4f01daed251d0bb6bbe0d3632dbedfff4ab8c3a722bbbba40b",
+      "translation": "スマートミックス"
     },
     "home.m140": {
-      "source": "Themes",
-      "source_sha256": "43ae3265b99f2f34e9079ca3e2241ca8729718d749b3eaa2a616628dc2d2f751",
-      "translation": "テーマ"
+      "source": "Settings",
+      "source_sha256": "74a883a037bc227f91891ab654a753d3a99f31ab06ae5b5d2b6e594a692b41f8",
+      "translation": "設定"
     },
     "home.m141": {
-      "source": "Copy review",
-      "source_sha256": "aac6266599223b28fdf7004832ecf926275e8e878890d4d81e2138311a457d5d",
-      "translation": "コピー確認"
+      "source": "Buttons",
+      "source_sha256": "d452583a74d0e772db89d8f783831098869148222427750bedecc4a1b50380b5",
+      "translation": "ボタン"
     },
     "home.m142": {
       "source": "Comparison",
@@ -733,14 +733,14 @@
       "translation": "Venmo ↗"
     },
     "home.m146": {
-      "source": "Download Companion →",
-      "source_sha256": "bba7ce52aaee257f1b0d6b354e81b4f14dbc45aced1fcf9fc093a9381ac745db",
-      "translation": "Companionをダウンロード →"
+      "source": "Explore Deck →",
+      "source_sha256": "8f4a924a7c8ecc07edbf424c821c952d33b6fd0ba17347f8131dab422f44e917",
+      "translation": "Deck を見る →"
     },
     "home.m147": {
-      "source": "Download Companion →",
-      "source_sha256": "bba7ce52aaee257f1b0d6b354e81b4f14dbc45aced1fcf9fc093a9381ac745db",
-      "translation": "Companionをダウンロード →"
+      "source": "Desktop downloads →",
+      "source_sha256": "3e89f46eea70679aa71a2b41abbc839f63c96f5683195f6b369e4f8f2c43f4d6",
+      "translation": "デスクトップアプリをダウンロード →"
     },
     "home.a055": {
       "source": "Gnarlyr Home screen in the Vice 86 theme",
@@ -1286,6 +1286,11 @@
       "source": "Project",
       "source_sha256": "985959785319747668373cc6dee294b11db782b03cdd90a2851fbdc0637c6b7b",
       "translation": "プロジェクト"
+    },
+    "home.deck-preview": {
+      "source": "Desktop app · Coming in 1.1",
+      "source_sha256": "aedee3a4b06df4b790f05f0f36988d21ec979b59888801c834002ddcecdf18aa",
+      "translation": "デスクトップアプリ · バージョン1.1で登場"
     }
   }
 }

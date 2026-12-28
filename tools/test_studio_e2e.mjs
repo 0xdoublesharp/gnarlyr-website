@@ -152,10 +152,13 @@ export async function galleryNavigation(page, url) {
 	await page.locator("#gallery-theme-pocket-scope .theme-cover-open").click();
 	assert.equal(new URL(page.url()).searchParams.get("theme"), "pocket-scope");
 	const install = dialog.locator('[data-theme-action="companion"]');
+	assert.equal(await install.getAttribute("aria-label"), "Install Pocket Scope in Gnarlyr Deck");
 	await install.evaluate(link => link.addEventListener("click", e => e.preventDefault(), { once: true }));
 	await install.click();
 	const help = dialog.locator(".companion-fallback");
-	await help.getByText("Get Companion").waitFor();
+	const desktop = help.getByRole("link", { name: "Get the desktop app" });
+	await desktop.waitFor();
+	assert.equal(await desktop.getAttribute("href"), url + "/deck.html#get");
 	assert.match(await help.locator("a[download]").first().getAttribute("href"), /pocket-scope-[\d.]+\.gtheme$/);
 	await page.goBack();
 	await dialog.waitFor({ state: "hidden" });

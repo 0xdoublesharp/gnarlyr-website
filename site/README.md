@@ -13,11 +13,15 @@ The header and footer live once in `site/partials.html`. Pages keep `<!-- site-h
 - Sync the browser language catalog with `python3 -B "${SITE_SOURCE_ROOT:-../gnarlyr}/firmware/tools/lang_pack.py" --export-catalogue site/language-catalog.js`. Append `--check` to verify it.
 - Deploy to DoublePaaS: follow [../docs/deployment.md](../docs/deployment.md).
 
+## Desktop app
+
+Gnarlyr Deck is the name from 1.1. Use `deck.html` for new links. Keep `companion.html` as a redirect for existing links, including bookmarks to specific sections. Preserve the Companion name on 1.0 downloads, historic releases and upgrade instructions.
+
 ## Release downloads
 
 Check the published firmware and desktop app assets against their respective `SHA256SUMS` before editing the download cards. Keep the stable cards when adding a preview. Update firmware pins in `players-config.js`, the language packs, and the matching changelog entries together.
 
-For Gnarlyr Deck 1.1, link the Windows x64 installer, universal Mac DMG and Linux x86_64 AppImage from the same release. The universal DMG supports both Apple Silicon and Intel. Keep the separate arm64 DMG available for the Companion updater on Apple Silicon. Check the Windows, macOS and Linux instructions under `#desktop-install` against the packaged app before publishing. The install guides read the versions offered on `companion.html`.
+For Gnarlyr Deck 1.1, link the Windows x64 installer, universal Mac DMG and Linux x86_64 AppImage from the same release. The universal DMG supports both Apple Silicon and Intel. Keep the separate arm64 DMG available for the Companion updater on Apple Silicon. Check the Windows, macOS and Linux instructions under `#desktop-install` against the packaged app before publishing. The install guides read the versions offered on `deck.html`.
 
 Music fonts use the separate `fonts-v1` release. The fonts page shows a download only when GitHub lists the matching file. Verify the raw Core, regional and Complete packs, compressed Core, and `cjk.tbl` against the public release before announcing their availability.
 

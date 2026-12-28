@@ -343,9 +343,9 @@
 
   function extraFontHelp(info) {
     if (info === globalThis.LANGUAGE_STABLE_CATALOGUE) {
-      return "This pack needs the player's extra.font file. With the player connected over USB, use Gnarlyr Companion or run python3 tools/echo_sync.py from the firmware folder.";
+      return "This pack needs the player's extra.font file. With the player connected over USB, use Gnarlyr Deck or Companion 1.0, or run python3 tools/echo_sync.py from the firmware folder.";
     }
-    return "This pack needs music fonts. Use Gnarlyr Companion or follow the steps at gnarlyr.com/fonts to install GNARLYR.FNT.";
+    return "This pack needs music fonts. Use Gnarlyr Deck or follow the steps at gnarlyr.com/fonts to install GNARLYR.FNT.";
   }
 
   function packSummary(pack) {

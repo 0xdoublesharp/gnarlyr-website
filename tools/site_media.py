@@ -12,6 +12,7 @@ import site_discovery
 import site_guide
 import site_screenshots as shots
 import site_social
+from site_source import REDIRECTS
 
 
 def capture(players):
@@ -141,7 +142,7 @@ def check_previews(files, players):
     """Validate the actual output including localized homepages and player routes."""
     names = {p["slug"]: p["name"] for p in players}
     for page, data in files.items():
-        if not page.endswith(".html") or page == "studio/index.html":
+        if not page.endswith(".html") or page in REDIRECTS:
             continue
         for path in re.findall(rb'(?:src|href)="/?(assets/screens/[^"?]+)', data):
             if path.decode() not in files:

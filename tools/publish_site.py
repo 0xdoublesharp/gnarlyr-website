@@ -18,7 +18,7 @@ import subprocess
 import tempfile
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from site_source import IDENTITY, FIRMWARE, has_release, parse_players_config, stock_install_state
+from site_source import IDENTITY, FIRMWARE, REDIRECTS, has_release, parse_players_config, stock_install_state
 import site_discovery
 import site_features
 import site_hub
@@ -38,7 +38,7 @@ SEARCH_TRIGGER = b'<pagefind-modal-trigger class="site-search"></pagefind-modal-
 SEARCH_MODAL = (b'<pagefind-config bundle-path="/pagefind/"></pagefind-config>\n'
                 b'<pagefind-modal></pagefind-modal>\n')
 PUBLIC_FILES = (
-    "index.html", "companion.html", "firmware.html", "docs.html", "hardware.html", "recovery.html", "install.html", "build.html",
+    "index.html", "deck.html", "firmware.html", "docs.html", "hardware.html", "recovery.html", "install.html", "build.html",
     "players.html", "player-tour.css", "player-tour.js",
     "styles.css", "players-config.js", "site.js", "analytics.js", "favicon.svg", "robots.txt", "sitemap.xml",
     "themes.html", "languages.html", "fonts.html", "language-catalog.js", "language-catalog-stable.js", "language-packs.js",
@@ -48,7 +48,6 @@ PUBLIC_FILES = (
     "studio/player-font.js", "studio/player-renderer.js", "studio/gallery-filters.js", "studio/gallery.js", "studio/gtheme-codec.js",
     "studio/palette.js", "studio/png.js", "studio/studio.css", "studio/studio.js", "studio/theme-link.js",
 )
-STUDIO_REDIRECT = "studio/index.html"
 PROJECT_DOMAIN = IDENTITY["name"].lower() + ".com"
 SITE_ORIGIN = f"https://{PROJECT_DOMAIN}"
 GALLERY_PACK_ORIGIN = f"https://{PROJECT_DOMAIN}/"
@@ -142,7 +141,7 @@ def add_site_chrome(files):
 def check_site_chrome(files):
     """Every published page carries the shared header and footer exactly once."""
     for name, data in files.items():
-        if not name.endswith(".html") or name == STUDIO_REDIRECT:
+        if not name.endswith(".html") or name in REDIRECTS:
             continue
         page = data.decode()
         if "<!-- site-" in page or len(re.findall(r'<header class="header wrap"[\s>]', page)) != 1 \
@@ -369,7 +368,7 @@ def add_search(files):
         root = Path(folder)
         # The guides are currently in English. Every homepage searches the same corpus.
         for name, page in files.items():
-            if name.endswith(".html") and "/" not in name:
+            if name.endswith(".html") and "/" not in name and name not in REDIRECTS:
                 (root / name).write_bytes(page)
         env = dict(os.environ, TMPDIR=folder)
         env.setdefault("npm_config_cache", str(SCRATCH / "tools/pagefind-npm"))
@@ -391,7 +390,7 @@ def add_search(files):
         raise SystemExit("Pagefind did not produce a complete search bundle")
     files.update(bundle)
     for name, page in files.items():
-        if name.endswith(".html") and name != STUDIO_REDIRECT:
+        if name.endswith(".html") and name not in REDIRECTS:
             files[name] = (page.replace(b"</head>", SEARCH_HEAD + b"</head>", 1)
                            .replace(b"<nav aria-label=", SEARCH_TRIGGER + b"<nav aria-label=", 1)
                            .replace(b"</body>", SEARCH_MODAL + b"</body>", 1))
@@ -1211,7 +1210,7 @@ def add_install_guides(files, preview_companion=None):
     if site_install.MARKER not in source:
         return
     files["install.html"] = site_install.fill(source, load_players_config(files["players-config.js"]),
-                                              files["companion.html"].decode(), preview_companion).encode()
+                                              files["deck.html"].decode(), preview_companion).encode()
 
 
 def add_discovery_pages(files):
@@ -1410,10 +1409,11 @@ def public_files(*, search=False, alpha_preview=False, captures=None):
         for name, data in files.items():
             if name.endswith(".html") and b"data-player-screen" in data:
                 files[name] = site_media.player_screens(data.decode(), players, captures).encode()
-    redirect = SITE / STUDIO_REDIRECT
-    if redirect.is_symlink() or not redirect.is_file():
-        raise SystemExit(f"Expected a regular Studio redirect file: {redirect}")
-    files[STUDIO_REDIRECT] = redirect.read_bytes()
+    for name in REDIRECTS:
+        redirect = SITE / name
+        if redirect.is_symlink() or not redirect.is_file():
+            raise SystemExit(f"Expected a regular redirect file: {redirect}")
+        files[name] = redirect.read_bytes()
     if alpha_preview:
         preview_alpha(files)
     # After translation, so localized pages get the same labels and track lists.

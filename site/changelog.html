@@ -11,15 +11,15 @@
   <link rel="stylesheet" href="styles.css">
   <script src="players-config.js" defer></script>
   <script src="site.js" defer></script>
-  <script src="analytics.js" defer data-website-id="7776169d-25f5-4420-bed8-810b4fbacdc7" data-domain="gnarlyr.com" data-paths="/,/index.html,/firmware.html,/docs.html,/hardware.html,/companion.html,/install.html,/build.html,/recovery.html,/languages.html,/fonts.html,/themes.html,/comparison.html,/studio.html,/brand.html,/players.html,/changelog.html"></script>
+  <script src="analytics.js" defer data-website-id="7776169d-25f5-4420-bed8-810b4fbacdc7" data-domain="gnarlyr.com" data-paths="/,/index.html,/firmware.html,/docs.html,/hardware.html,/deck.html,/install.html,/build.html,/recovery.html,/languages.html,/fonts.html,/themes.html,/comparison.html,/studio.html,/brand.html,/players.html,/changelog.html"></script>
   <meta property="og:title" content="Gnarlyr changelog">
   <meta property="og:description" content="Release notes for Gnarlyr firmware, Gnarlyr Deck, and Gnarlyr Companion.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://gnarlyr.com/changelog.html">
 <meta property="og:site_name" content="Gnarlyr">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://gnarlyr.com/assets/social/changelog-1e1e9e62defe.png">
-<meta property="og:image:secure_url" content="https://gnarlyr.com/assets/social/changelog-1e1e9e62defe.png">
+<meta property="og:image" content="https://gnarlyr.com/assets/social/changelog-31fac583b582.png">
+<meta property="og:image:secure_url" content="https://gnarlyr.com/assets/social/changelog-31fac583b582.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -27,7 +27,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Gnarlyr changelog">
 <meta name="twitter:description" content="Release notes for Gnarlyr firmware, Gnarlyr Deck, and Gnarlyr Companion.">
-<meta name="twitter:image" content="https://gnarlyr.com/assets/social/changelog-1e1e9e62defe.png">
+<meta name="twitter:image" content="https://gnarlyr.com/assets/social/changelog-31fac583b582.png">
 <meta name="twitter:image:alt" content="Gnarlyr changelog. Now Playing with the spectrum visualizer in Gnarlyr.">
 </head>
 <body class="changelog-page">
@@ -39,7 +39,7 @@
       <p>What’s new in Gnarlyr firmware and the desktop app.</p>
       <div class="actions">
         <a class="button" href="install.html#choose-player" data-player-route="install">Install &amp; update →</a>
-        <a class="button language-secondary" href="companion.html#get">Download Companion →</a>
+        <a class="button language-secondary" href="deck.html#get">Desktop downloads →</a>
         <a class="text-link" href="https://github.com/0xdoublesharp/gnarlyr/releases">All GitHub Releases ↗</a>
       </div>
       <div class="changelog-controls">
@@ -109,7 +109,7 @@
             <li><strong>Lyrics and formats.</strong> Reads synced lyrics embedded in ID3v2, FLAC, Ogg Vorbis, Opus, MP4, and APEv2 tags when a song has no timed <code>.lrc</code> file. Splits APE and WavPack albums with a CUE sheet. Plays Quite OK Audio (<code>.qoa</code>), fragmented M4B books, and HE-AAC v1 and v2 in M4A and M4B, including SBR and Parametric Stereo. Lossless WavPack goes up to 24-bit and 192 kHz depending on compression and channel count. Hybrid tops out at 96 kHz, or 48 kHz for Very High stereo. The library rescans once after the update. microSD cards with GPT or several partitions also mount.</li>
             <li><strong>Titles in more languages.</strong> Emoji, common symbols, Greek, fullwidth letters, and Central European, Baltic, and Turkish letters show without a font file. A <a href="fonts.html">music font</a> adds Chinese, Japanese, and Korean, plus Georgian, Armenian, Ethiopic, Lao, and South and Southeast Asian scripts. The player also tells you when only your lyrics need one.</li>
             <li><strong>Menus in more languages.</strong> Arabic and Hebrew packs read right to left, with mirrored menus. Polish covers every menu. USB DAC details no longer lose characters in other languages. <a href="languages.html">Get a language pack →</a></li>
-            <li><strong>Themes and library.</strong> Refreshed built-in themes, and theme packs with start and stop animations. Prepare the library in Companion with <code>cjk.tbl</code> to include Chinese titles in the A–Z index by Pinyin. Numbered files sort in order, Recap keeps the names of deleted songs, and Home can offer Shuffle all songs. Large folders open with fewer card reads.</li>
+            <li><strong>Themes and library.</strong> Refreshed built-in themes, and theme packs with start and stop animations. Prepare the library in Gnarlyr Deck with <code>cjk.tbl</code> to include Chinese titles in the A–Z index by Pinyin. Numbered files sort in order, Recap keeps the names of deleted songs, and Home can offer Shuffle all songs. Large folders open with fewer card reads.</li>
             <li><strong>Safer saves and updates.</strong> The player keeps two copies of your favorite albums and your book and podcast positions, so a reset during a save can’t empty them. Charging saves your listening position first. After three failed trial starts, the next start with at least 20% battery or USB power restores the backup. To keep a working update, <a href="install.html#update">confirm it over USB</a>. A turning figure shows when it’s installing, backing up, or restoring settings.</li>
             <li><strong>Bluetooth.</strong> Holding Play, or Center on DAP Neo, to forget a device always forgets the one you picked, even if another connects while you hold. If the change can’t be saved, the player says so and tries again.</li>
           </ul>
@@ -121,7 +121,7 @@
             <span class="changelog-channel">Upcoming</span>
           </div>
           <h2 id="companion-1-1-0-alpha-title">Gnarlyr Deck 1.1.0-alpha</h2>
-          <p class="intro">Companion is now Gnarlyr Deck. <a href="companion.html#upgrade">Upgrade on Windows, macOS, or Linux</a> and keep your library and settings. For Gnarlyr 1.1 on ECHO, ECHO MINI (512 MB and 8 GB), and Fosi Audio DAP Neo.</p>
+          <p class="intro">Companion is now Gnarlyr Deck. <a href="deck.html#upgrade">Upgrade on Windows, macOS, or Linux</a> and keep your library and settings. For Gnarlyr 1.1 on ECHO, ECHO MINI (512 MB and 8 GB), and Fosi Audio DAP Neo.</p>
           <ul class="detail-list">
             <li><strong>Home.</strong> Deck detects your player on Windows, macOS, and Linux. See what to do next, give the player a nickname, and check its free space. Open <strong>Player health</strong> to see the installed firmware, pending updates, trial status, battery history, and whether the microSD card was removed safely.</li>
             <li><strong>First install.</strong> Guided setup and updates cover ECHO, both ECHO MINI editions, and DAP Neo. Remove the microSD card before connecting for a first install. The wizard checks that the image matches your model. Put the card back once Gnarlyr starts.</li>
@@ -204,7 +204,7 @@
           </ul>
           <div class="download-meta">
             <a class="text-link" href="https://github.com/0xdoublesharp/gnarlyr/releases/tag/desktop-v1.0.2">GitHub release &amp; checksums ↗</a>
-            <a class="text-link" href="companion.html#get">Download Companion 1.0.2 →</a>
+            <a class="text-link" href="deck.html#get">Download Companion 1.0.2 →</a>
           </div>
         </section>
 
@@ -273,7 +273,7 @@
           <p>Install <code>extra.font</code> from <strong>Your ECHO</strong> without a library scan. Builds Thai glyphs and exports 222×222 covers for <a href="#firmware-1-0-0-rc-3">Firmware RC3</a>.</p>
           <div class="download-meta">
             <a class="text-link" href="https://github.com/0xdoublesharp/gnarlyr/releases/tag/desktop-v1.0.0-rc.3">View RC3 on GitHub ↗</a>
-            <a class="text-link" href="companion.html#get">Current Companion downloads →</a>
+            <a class="text-link" href="deck.html#get">Current Companion downloads →</a>
           </div>
         </section>
 

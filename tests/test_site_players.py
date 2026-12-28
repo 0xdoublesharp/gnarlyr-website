@@ -61,7 +61,7 @@ class InstallGuideTests(unittest.TestCase):
         cls.recovery = (SITE / "recovery.html").read_text()
         cls.install = site_install.page(SITE)
         cls.preview = site_install.fill((SITE / "install.html").read_text(), cls.config,
-                                        (SITE / "companion.html").read_text(), publish_site.PREVIEW_COMPANION)
+                                        (SITE / "deck.html").read_text(), publish_site.PREVIEW_COMPANION)
 
     def test_companion_setup_instructions_require_model_support(self):
         for key in self.config["targets"]:
@@ -70,14 +70,16 @@ class InstallGuideTests(unittest.TestCase):
                 preview = install_guide(self.preview, key).split("</article>", 1)[0]
                 if key != "echo":
                     self.assertIn("See the manual USB steps below.", stable)
-                    self.assertNotIn("Companion downloads", stable)
+                    self.assertNotIn("Companion", stable)
                     self.assertNotIn("First install and every update", stable)
                     self.assertNotIn("companion-install-button", stable)
-                    self.assertIn("companion.html#companion-1-1-alpha", stable)
+                    self.assertIn("deck.html#companion-1-1-alpha", stable)
                 for card in (stable, preview) if key == "echo" else (preview,):
                     self.assertIn("remove the microSD card before connecting", card)
                     self.assertIn("On Windows and Linux, eject every drive", card)
-                    name = "Gnarlyr Deck" if card == preview else "Companion"
+                    name = "Gnarlyr Deck" if card == preview else "Companion 1.0"
+                    shot = "settings-preview" if card == preview else "library-dark"
+                    self.assertIn(f'assets/companion/{shot}.png', card)
                     self.assertIn(f"Install with {name}", card)
                     self.assertIn(f"Download {name} →", card)
                     systems = "Apple Silicon and Intel" if card == preview else "Apple Silicon"
@@ -85,16 +87,16 @@ class InstallGuideTests(unittest.TestCase):
 
     def test_preview_downloads_require_the_universal_mac_installer_and_keep_stable_available(self):
         import site_install
-        companion = (SITE / "companion.html").read_text()
+        companion = (SITE / "deck.html").read_text()
         preview = re.sub(r"desktop-v1\.0\.\d+/", "desktop-v1.1.0-alpha.1/", companion)
         with self.assertRaisesRegex(ValueError, "macos-universal"):
             site_install.companion_offered(companion + preview)
         preview = preview.replace("macos-arm64.dmg", "macos-universal.dmg")
         self.assertEqual(site_install.companion_offered(companion + preview), (1, 1))
-        with self.assertRaisesRegex(ValueError, "one Companion release"):
+        with self.assertRaisesRegex(ValueError, "one stable desktop release"):
             site_install.companion_offered(preview)
         for missing in ("windows-x64.exe", "linux-x86_64.AppImage"):
-            with self.assertRaisesRegex(ValueError, "missing Companion installers"):
+            with self.assertRaisesRegex(ValueError, "missing Deck installers"):
                 site_install.companion_offered(companion + preview.replace(missing, ""))
 
     def test_trial_confirmation_requires_internal_storage_and_clean_eject(self):
@@ -834,8 +836,8 @@ class PlayerPathTests(unittest.TestCase):
                 self.assertIn('<h3 class="manual-install-title">Copy the file over USB</h3>', get)
                 self.assertEqual(get.count("data-player-release-box="), len(player["tracks"]))
                 self.assertNotIn("Recommended", guide)
-                # companion.html offers Companion 1.0, which doesn't know these players: no download button.
-                self.assertNotIn('href="/companion.html#get"', get)
+                # deck.html offers Companion 1.0, which doesn't know these players: no download button.
+                self.assertNotIn('href="/deck.html#get"', get)
                 self.assertIn("support arrives with Gnarlyr Deck 1.1. See the manual USB steps below.</p>", get)
                 shop = re.search(r'<a [^>]*data-shop-for="([^"]+)" href="([^"]+)"[^>]*aria-describedby="([^"]+)"', get)
                 self.assertEqual(shop.group(1, 2), (player["shop"]["target"], player["shop"]["url"]))
@@ -891,14 +893,14 @@ class PlayerPathTests(unittest.TestCase):
             self.assertNotIn("Companion app", page)
         source = (SITE / "install.html").read_text().replace("data-builtin-theme-count>7", "data-builtin-theme-count>1")
         html = site_install.fill(source, publish_site.load_players_config(self.files["players-config.js"]),
-                                 self.files["companion.html"].decode())
+                                 self.files["deck.html"].decode())
         self.assertIn(f"data-builtin-theme-count>{count}</span>", html)
 
     def test_companion_button_waits_for_a_companion_that_knows_the_player(self):
         import site_install
         source = (SITE / "install.html").read_text()
         config = publish_site.load_players_config((SITE / "players-config.js").read_bytes())
-        companion = (SITE / "companion.html").read_text()
+        companion = (SITE / "deck.html").read_text()
         current = site_install.companion_offered(companion)
         self.assertLess(current, (1, 1))
         later = companion.replace("desktop-v{}.{}.".format(*current), "desktop-v1.1.").replace(
@@ -910,9 +912,9 @@ class PlayerPathTests(unittest.TestCase):
                 self.assertNotIn("support arrives with Gnarlyr Deck", get)
                 self.assertIn("<h3>Install with Gnarlyr Deck</h3>", get)
                 # Then the button shows with the player's own 1.1 release.
-                self.assertRegex(get, rf'<a class="button companion-install-button" href="companion.html#get" data-release-cta="{target_id}" '
+                self.assertRegex(get, rf'<a class="button companion-install-button" href="deck.html#get" data-release-cta="{target_id}" '
                                       r'data-release-cta-track="1\.1" data-release-when="available">')
-        with self.assertRaisesRegex(ValueError, "one Companion release"):
+        with self.assertRaisesRegex(ValueError, "one stable desktop release"):
             site_install.fill(source, config, later + companion)
         preview = site_install.fill(source, config, companion, publish_site.PREVIEW_COMPANION)
         for target_id in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
@@ -1064,11 +1066,11 @@ class PlayerPathTests(unittest.TestCase):
                 self.assertRegex(page, r'<a class="brand" href="/">|<a class="brand" href="/" ')
                 for href in (f"/{slug}/install.html", f"/{slug}/comparison.html",
                              f"/{slug}/docs.html", f"/{slug}/hardware.html", f"/{slug}/themes.html",
-                             "/players.html", "/changelog.html", "/companion.html"):
+                             "/players.html", "/changelog.html", "/deck.html"):
                     self.assertTrue(f'href="{href}"' in page, href)
                 install = self.files[f"{slug}/install.html"].decode()
                 self.assertIn(f'href="/{slug}/hardware.html#shop"', install)
-                self.assertIn('href="/companion.html#get"', install)
+                self.assertIn('href="/deck.html#get"', install)
 
     def test_player_route_metadata_and_analytics_are_specific_to_each_page(self):
         class HeadMetadata(HTMLParser):
@@ -1161,7 +1163,7 @@ class PlayerPathTests(unittest.TestCase):
 
     def test_companion_downloads_list_windows_first(self):
         # Most Companion downloads are for Windows, then macOS, then Linux.
-        html = (SITE / "companion.html").read_text()
+        html = (SITE / "deck.html").read_text()
         card = re.search(r'id="get".*?</article>', html, re.S)[0]
         self.assertIn("<h3>Windows, macOS (Apple Silicon), and Linux</h3>", card)
         platforms = re.findall(r'<a class="(button[^"]*)" href="[^"]*-desktop-([a-z0-9_-]+)\.(?:exe|dmg|zip|AppImage)"', card)

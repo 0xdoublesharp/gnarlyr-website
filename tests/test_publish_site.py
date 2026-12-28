@@ -93,7 +93,7 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         self.assertIn("GPT", page)
 
     def test_desktop_install_and_upgrade_guides_match_the_two_app_generations(self):
-        page = (publisher.SITE / "companion.html").read_text()
+        page = (publisher.SITE / "deck.html").read_text()
         setup = page.split('id="desktop-install"', 1)[1].split("</section>", 1)[0]
         for phrase in ('id="upgrade"', "Gnarlyr Deck", "Gnarlyr Companion</strong> data folder", "Nightly",
                        "Check for updates", "Settings → Updates → Check now", "Download update"):
@@ -113,14 +113,14 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         for command in ("Get-FileHash", "shasum -a 256", "sha256sum"):
             self.assertIn(command, checks)
         self.assertNotIn('/download/desktop-v1.1', page)
-        self.assertIn('href="companion.html#upgrade"', (publisher.SITE / "changelog.html").read_text())
+        self.assertIn('href="deck.html#upgrade"', (publisher.SITE / "changelog.html").read_text())
 
     def test_companion_preview_and_release_notes_describe_the_same_workflows(self):
         def items(page, section):
             text = (publisher.SITE / page).read_text().split(f'id="{section}"', 1)[1].split("</section>", 1)[0]
             return re.findall(r"<li>(.*?)</li>", text, re.S)
 
-        guide = items("companion.html", "companion-1-1-alpha")
+        guide = items("deck.html", "companion-1-1-alpha")
         self.assertEqual(guide, items("changelog.html", "companion-1-1-0-alpha"))
         workflows = " ".join(guide)
         for phrase in ("Player health", "Confirm this version", "Remove the microSD card", "My Themes",
@@ -199,7 +199,7 @@ class PlayerRoutePublicationTests(unittest.TestCase):
 
     def test_generic_step_links_open_each_players_own_steps(self):
         files = {name: (publisher.SITE / name).read_bytes()
-                 for name in ("players-config.js", "install.html", "recovery.html", "companion.html")}
+                 for name in ("players-config.js", "install.html", "recovery.html", "deck.html")}
         publisher.add_install_guides(files)
         files["docs.html"] = b"""<head></head><body>
             <a href="install.html#update">Update</a> <a href="install.html#usb">USB</a>
@@ -240,7 +240,7 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         self.assertIn('body:is(:not([data-default-player]), [data-default-player="echo"]) '
                       '#echo.model-guide:not(.is-active) :target', rule)
         # The selectors key on the route the build marks on <body> and the guide it activates.
-        files = {name: (publisher.SITE / name).read_bytes() for name in ("players-config.js", "install.html", "companion.html")}
+        files = {name: (publisher.SITE / name).read_bytes() for name in ("players-config.js", "install.html", "deck.html")}
         publisher.add_install_guides(files)
         pages = {"install.html": files["install.html"], **publisher.generate_player_pages(files)}
         for path, route, echo_active in (("install.html", None, True), ("echo/install.html", "echo", True),
@@ -365,7 +365,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
         files["players-config.js"] = (publisher.SITE / "players-config.js").read_bytes() if config is None else \
             f"globalThis.{publisher.PLAYERS_CONFIG_GLOBAL} = {json.dumps(config)};\n".encode()
         if "install.html" in files:
-            files["companion.html"] = (publisher.SITE / "companion.html").read_bytes()
+            files["deck.html"] = (publisher.SITE / "deck.html").read_bytes()
             publisher.add_install_guides(files)
         publisher.bind_release_labels(files)
         return {name: files[name].decode() for name in pages}
@@ -494,7 +494,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
             self.bind(config, pages=("index.html", "install.html"))
 
     def test_local_alpha_preview_labels_the_staged_builds_without_live_links(self):
-        files = {name: (publisher.SITE / name).read_bytes() for name in (*self.PAGES, "players-config.js", "site.js", "companion.html")}
+        files = {name: (publisher.SITE / name).read_bytes() for name in (*self.PAGES, "players-config.js", "site.js", "deck.html")}
         publisher.add_install_guides(files)
         publisher.preview_alpha(files)
         publisher.bind_release_labels(files)
@@ -519,7 +519,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
                 # Only the releases page keeps a link.
                 self.assertEqual(re.findall(r'href="([^"]+)"', card), [config["releasesUrl"].rstrip("/")])
                 self.assertIn("<p data-local-preview>Local preview only. Alpha downloads are disabled.</p>", card)
-                # No Companion button while companion.html offers a Companion that doesn't know the player.
+                # No Companion button while deck.html offers a Companion that doesn't know the player.
                 self.assertNotRegex(install, rf'<a [^>]*companion-install-button[^>]*data-release-cta="{target}"')
                 # The preview shows the complete guide.
                 steps = re.findall(rf'<(?:section|li|div|dl)[^>]* data-release-cta="{target}"[^>]*>', install)
@@ -584,12 +584,13 @@ class SearchPublicationTests(unittest.TestCase):
             files = publisher.public_files(search=True)
         self.assertEqual(required - set(json.loads(out.getvalue())["files"]), set())
         for name, page in files.items():
-            if name.endswith(".html") and name != publisher.STUDIO_REDIRECT:
+            if name.endswith(".html") and name not in publisher.REDIRECTS:
                 with self.subTest(page=name):
                     self.assertIn(b'<pagefind-modal-trigger class="site-search">', page)
                     self.assertIn(b'<pagefind-modal></pagefind-modal>', page)
                     self.assertIn(b'src="/pagefind/pagefind-component-ui.js?v=', page)
-        self.assertNotIn(b"pagefind", files[publisher.STUDIO_REDIRECT])
+        for name in publisher.REDIRECTS:
+            self.assertNotIn(b"pagefind", files[name])
 
 
 class StalledToolTests(unittest.TestCase):
@@ -638,7 +639,7 @@ class StylesheetPublicationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="site-style-test-", dir=scratch) as folder:
             site = Path(folder)
             source = b'<link rel="stylesheet" href="styles.css"><!-- site-header --><p>Guide</p><!-- site-footer -->'
-            for name in (*publisher.PUBLIC_FILES, publisher.STUDIO_REDIRECT):
+            for name in (*publisher.PUBLIC_FILES, *publisher.REDIRECTS):
                 (site / name).parent.mkdir(parents=True, exist_ok=True)
                 (site / name).write_bytes(source if name.endswith(".html") else b"asset")
             (site / publisher.SITE_CHROME).write_text('<header class="header wrap"></header><footer class="wrap"></footer>')
@@ -650,7 +651,7 @@ class StylesheetPublicationTests(unittest.TestCase):
             for files in (first, second):
                 version = hashlib.sha256(files["styles.css"]).hexdigest()[:12].encode()
                 for name in publisher.PUBLIC_FILES:
-                    if name.endswith(".html") and name != publisher.STUDIO_REDIRECT:
+                    if name.endswith(".html") and name not in publisher.REDIRECTS:
                         self.assertIn(b'href="styles.css?v=' + version + b'"', files[name])
                         self.assertEqual((site / name).read_bytes(), source)
             self.assertNotEqual(first["docs.html"], second["docs.html"])
@@ -665,7 +666,7 @@ class StylesheetPublicationTests(unittest.TestCase):
             site = Path(folder)
             source = (b'<!-- site-header --><img src="assets/screen.png"><a href="assets/screen.png">Full size</a>'
                       b'<a href="docs.html">Docs</a><!-- site-footer -->')
-            for name in (*publisher.PUBLIC_FILES, publisher.STUDIO_REDIRECT):
+            for name in (*publisher.PUBLIC_FILES, *publisher.REDIRECTS):
                 (site / name).parent.mkdir(parents=True, exist_ok=True)
                 (site / name).write_bytes(source if name.endswith(".html") else b"asset")
             (site / publisher.SITE_CHROME).write_text('<header class="header wrap"></header><footer class="wrap"></footer>')
@@ -687,25 +688,25 @@ class StylesheetPublicationTests(unittest.TestCase):
             self.assertEqual((site / "docs.html").read_bytes(), source)
 
 
-    def test_companion_page_and_its_images_are_public(self):
+    def test_deck_page_and_its_images_are_public(self):
         scratch = Path("/Volumes/Scratch/SnowskyEcho/tmp")
         with tempfile.TemporaryDirectory(prefix="site-companion-test-", dir=scratch) as folder:
             site = Path(folder)
-            for name in (*publisher.PUBLIC_FILES, publisher.STUDIO_REDIRECT):
+            for name in (*publisher.PUBLIC_FILES, *publisher.REDIRECTS):
                 (site / name).parent.mkdir(parents=True, exist_ok=True)
                 (site / name).write_bytes(b"public file<!-- site-header --><!-- site-footer -->")
             (site / publisher.SITE_CHROME).write_text('<header class="header wrap"></header><footer class="wrap"></footer>')
             (site / "themes-catalog.json").write_text('{"themes":[]}')
             (site / "README.md").write_bytes(b"private deployment notes")
-            for name in ("assets/companion/library-dark.png", "assets/social/companion-123456789abc.png"):
+            for name in ("assets/companion/sound.png", "assets/social/deck-123456789abc.png"):
                 path = site / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"public image")
             with mock.patch.object(publisher, "SITE", site):
                 files = publisher.public_files()
-            self.assertIn("companion.html", files)
-            self.assertIn("assets/companion/library-dark.png", files)
-            self.assertIn("assets/social/companion-123456789abc.png", files)
+            self.assertIn("deck.html", files)
+            self.assertIn("assets/companion/sound.png", files)
+            self.assertIn("assets/social/deck-123456789abc.png", files)
             self.assertNotIn("README.md", files)
 
 
