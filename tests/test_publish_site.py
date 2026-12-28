@@ -568,8 +568,12 @@ class SearchPublicationTests(unittest.TestCase):
                 return run(command, **kwargs)
             root = Path(command[command.index("--site") + 1])
             self.assertIn(f"pagefind@{publisher.PAGEFIND_VERSION}", command)
-            self.assertEqual({path.name for path in root.iterdir()},
-                             {name for name in publisher.PUBLIC_FILES if name.endswith(".html")} | set(publisher.site_discovery.GUIDE_PATHS))
+            guides = {f"{slug}/hardware.html" for slug in ("echo", "echo-mini", "fosi-dap-neo")}
+            self.assertEqual({str(path.relative_to(root)) for path in root.rglob("*.html")},
+                             {name for name in publisher.PUBLIC_FILES if name.endswith(".html")}
+                             | set(publisher.site_discovery.GUIDE_PATHS) | guides)
+            for path in guides:
+                self.assertIn(b'<section data-pagefind-ignore class="doc-section wrap" id="compatibility"', (root / path).read_bytes())
             self.assertIn(b"<main", (root / "docs.html").read_bytes())
             for name in required:
                 target = root / name
@@ -581,15 +585,17 @@ class SearchPublicationTests(unittest.TestCase):
               mock.patch("site_media.capture", return_value=None),
               mock.patch.object(publisher.subprocess, "run", side_effect=index), redirect_stdout(out)):
             publisher.main()
-            files = publisher.public_files(search=True)
+            files = publisher.build_site(search=True)
         self.assertEqual(required - set(json.loads(out.getvalue())["files"]), set())
+        # build_site also creates a directory redirect for the player's short fonts URL.
+        redirects = {*publisher.REDIRECTS, "fonts/index.html"}
         for name, page in files.items():
-            if name.endswith(".html") and name not in publisher.REDIRECTS:
+            if name.endswith(".html") and name not in redirects:
                 with self.subTest(page=name):
                     self.assertIn(b'<pagefind-modal-trigger class="site-search">', page)
                     self.assertIn(b'<pagefind-modal></pagefind-modal>', page)
                     self.assertIn(b'src="/pagefind/pagefind-component-ui.js?v=', page)
-        for name in publisher.REDIRECTS:
+        for name in redirects:
             self.assertNotIn(b"pagefind", files[name])
 
 

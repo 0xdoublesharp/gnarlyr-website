@@ -31,6 +31,8 @@
  * ----
  * `routes.hub` is the player's page at /<slug>/, which tools/site_hub.py builds from
  * index.html: its releases, guides, features, buy box and themes.
+ * `routes.hardware` is the canonical reference for the board. Editions share
+ * the same guide, with an anchor per target where their hardware differs.
  *
  * RETAILERS
  * ---------
@@ -86,6 +88,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "id": "echo",
       "pitch": "Browse by cover and make mixtapes with Gnarlyr 1.0. Gnarlyr 1.1 adds MixCDs, Books, WavPack, Sleeve, and animated themes.",
       "slug": "echo",
+      "hardwareSummary": "Follow the signal through two DACs and an external amplifier. The 4 GB and 8 GB players use the same firmware.",
       "name": "Snowsky ECHO",
       "shortName": "ECHO",
       "galleryName": "ECHO",
@@ -132,7 +135,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
         "hub": "/echo/",
         "install": "install.html#echo",
         "docs": "docs.html?player=echo",
-        "hardware": "hardware.html?player=echo#specs",
+        "hardware": "/echo/hardware.html",
         "recovery": "recovery.html#echo",
         "themes": "themes.html?player=echo#gallery"
       },
@@ -153,6 +156,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "id": "echo-mini",
       "pitch": "Flip a virtual cassette and browse album art on either ECHO MINI. Choose the 512 MB or 8 GB build to match your player.",
       "slug": "echo-mini",
+      "hardwareSummary": "Compare the two storage editions, identify the right firmware, and see how each handles charging during USB audio.",
       "name": "Snowsky ECHO MINI",
       "shortName": "ECHO MINI",
       "galleryName": "ECHO MINI",
@@ -199,7 +203,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
         "hub": "/echo-mini/",
         "install": "install.html#echo-mini-512",
         "docs": "docs.html?player=echo-mini",
-        "hardware": "hardware.html?player=echo-mini#compatibility",
+        "hardware": "/echo-mini/hardware.html",
         "recovery": "recovery.html#echo-mini-512",
         "themes": "themes.html?player=echo-mini#gallery"
       },
@@ -220,6 +224,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "id": "fosi-neo",
       "pitch": "Spin through your library with the wheel, read a book, and burn a MixCD with Gnarlyr 1.1.",
       "slug": "fosi-dap-neo",
+      "hardwareSummary": "Explore the click wheel, portrait display, stereo DAC, and internal flash. Check measured transfer speeds against Fosi firmware.",
       "name": "Fosi Audio DAP Neo",
       "shortName": "DAP Neo",
       "galleryName": "Fosi Audio DAP Neo",
@@ -266,7 +271,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
         "hub": "/fosi-dap-neo/",
         "install": "install.html#fosi-neo",
         "docs": "docs.html?player=fosi-neo",
-        "hardware": "hardware.html?player=fosi-neo#fosi-neo-hardware",
+        "hardware": "/fosi-dap-neo/hardware.html",
         "recovery": "recovery.html#fosi-neo",
         "themes": "themes.html?player=fosi-neo#gallery"
       },

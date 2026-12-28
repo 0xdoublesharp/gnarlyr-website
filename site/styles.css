@@ -766,6 +766,55 @@ footer nav a:is(:hover, [aria-current="page"]) { background: none; color: var(--
 .recovery-table .data-table td:last-child { min-width: 12rem; padding-right: 0; }
 .recovery-table td:last-child code { user-select: all; }
 
+.hardware-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px 56px;
+  padding-block: 44px 36px;
+}
+.hardware-intro .page-intro { padding: 0; }
+.hardware-intro .page-title { text-wrap: balance; }
+.hardware-intro .doc-breadcrumb a { padding: 0; }
+.hardware-intro > img {
+  justify-self: center;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 258px;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgba(0, 0, 0, .3);
+}
+.hardware-facts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding-top: 24px;
+  gap: 22px;
+  border-top: 1px solid var(--line);
+}
+.hardware-facts dt { color: var(--mint); font: 600 12px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .1em; }
+.hardware-facts dd { margin: 6px 0 0; font-size: 16px; font-weight: 600; }
+.hardware-more { padding-bottom: 48px; }
+[data-hardware-profile] > .text-link { display: inline-block; margin-bottom: 20px; }
+.hardware-intro + .doc-layout .contents { max-height: calc(100vh - 112px); overflow-y: auto; }
+@media (max-width: 1000px) {
+  .hardware-intro { gap: 24px; }
+  .hardware-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hardware-intro + .doc-layout .contents { max-height: none; overflow: visible; }
+}
+@media (max-width: 700px) {
+  .hardware-intro { grid-template-columns: minmax(0, 1fr); padding-block: 24px 30px; }
+  .hardware-intro > img { max-height: 180px; }
+  .hardware-facts { gap: 18px 12px; }
+  .hardware-facts dd { font-size: 14px; }
+  :is(.hardware-intro + .doc-layout, #board-notes) .data-table { overflow-wrap: anywhere; }
+  .mini-editions :is(th, td) { padding-right: 6px; }
+  .mini-editions tbody th { width: 26%; }
+  #usb-speed .transfer-chart { display: block; overflow-x: auto; }
+  #usb-speed .transfer-chart :is(th, td) { min-width: 6em; overflow-wrap: normal; }
+}
 #compatibility > .intro, #compatibility > .hardware-link { max-width: none; }
 .spec-links { flex-wrap: wrap; gap: 0 20px; margin-top: 12px; }
 .spec-links a { color: var(--mint); padding-inline: 0; }

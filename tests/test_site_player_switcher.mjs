@@ -214,6 +214,7 @@ function bootSite({
 
   const url = new URL(href);
   const replacedUrls = [];
+  const redirects = [];
   const dispatched = [];
   const navigations = [];
   const docListeners = new Map();
@@ -265,6 +266,7 @@ function bootSite({
     get hash() { return url.hash; },
     get pathname() { return url.pathname; },
     assign(next) { navigations.push(new URL(next, url).href); },
+    replace(next) { redirects.push(new URL(next, url).href); },
   };
 
   const history = {
@@ -313,7 +315,7 @@ function bootSite({
     url.hash = hash;
     for (const listener of winListeners.get('hashchange') || []) listener();
   }
-  return { env, window, document, storage, session, replacedUrls, dispatched, navigations, changeHash };
+  return { env, window, document, storage, session, replacedUrls, redirects, dispatched, navigations, changeHash };
 }
 
 test('music fonts link only to published files and disappear again if an asset is removed', async () => {
@@ -365,7 +367,7 @@ test('player switcher resolves ?player= aliases, updates panels/cards/links, and
   let cta;
 
   const { window, replacedUrls, dispatched } = bootSite({
-    href: `${siteOrigin}/hardware.html?player=mini`,
+    href: `${siteOrigin}/firmware.html?player=mini`,
     storage,
     buildDom(body) {
       const switcher = new FakeElement('div', { 'data-player-switcher': '' });
@@ -405,8 +407,60 @@ test('player switcher resolves ?player= aliases, updates panels/cards/links, and
   assert.equal(btns[1].getAttribute('aria-pressed'), 'false');
   assert.equal(cards[2].classList.contains('is-selected'), true);
   assert.equal(cta.getAttribute('href'), 'install.html#fosi-neo');
-  assert.equal(replacedUrls.at(-1), '/hardware.html?player=fosi-neo');
+  assert.equal(replacedUrls.at(-1), '/firmware.html?player=fosi-neo');
   assert.equal(dispatched.at(-1).detail.player, 'fosi-neo');
+});
+
+test('legacy hardware bookmarks lead directly to each board, preserving the section and supported track', () => {
+  for (const [path, destination, player] of [
+    ['/hardware.html?player=echo#specs', '/echo/hardware.html#specs', 'echo'],
+    ['/hardware.html?player=mini#compatibility', '/echo-mini/hardware.html#compatibility', 'echo-mini'],
+    ['/hardware.html?player=gnrm8gb', '/echo-mini/hardware.html#echo-mini-8gb', 'echo-mini'],
+    ['/hardware.html?player=neo&track=1.0#fosi-neo-hardware', '/fosi-dap-neo/hardware.html#fosi-neo-hardware', 'fosi-neo'],
+    ['/hardware.html?ref=docs&player=fosi-neo&track=1.1#shop', '/fosi-dap-neo/hardware.html?ref=docs&track=1.1#shop', 'fosi-neo'],
+    ['/echo/hardware.html?player=neo#chips', '/echo/hardware.html#chips', 'echo'],
+  ]) {
+    const { redirects, window, navigations } = bootSite({ href: siteOrigin + path, buildDom() {} });
+    assert.deepEqual(redirects, [siteOrigin + destination], path);
+    assert.deepEqual(navigations, [], path);
+    assert.equal(window[playerApiName].get(), player, path);
+  }
+});
+
+test('the hardware overview stays available and the player menu keeps only shared sections across boards', () => {
+  for (const [path, destination] of [
+    ['/hardware.html', '/fosi-dap-neo/hardware.html'],
+    ['/hardware.html?player=unknown#shop', '/fosi-dap-neo/hardware.html#shop'],
+    ['/echo/hardware.html#chips', '/fosi-dap-neo/hardware.html'],
+    ['/echo-mini/hardware.html#echo-mini-8gb', '/fosi-dap-neo/hardware.html'],
+    ['/echo/hardware.html?track=1.0#usb-speed', '/fosi-dap-neo/hardware.html#usb-speed'],
+    ['/echo-mini/hardware.html#spec-device', '/fosi-dap-neo/hardware.html#spec-device'],
+  ]) {
+    const { document, navigations, redirects, replacedUrls } = bootSite({
+      href: siteOrigin + path,
+      buildDom(body) { body.append(new FakeElement('header', { class: 'header' })); },
+    });
+    assert.deepEqual(redirects, [], path);
+    assert.deepEqual(navigations, [], path);
+    document.querySelector('[data-player-choice="fosi-neo"]').click();
+    assert.deepEqual(navigations, [siteOrigin + destination], path);
+    assert.deepEqual(replacedUrls, [], path);
+  }
+});
+
+test('a direct MINI hardware bookmark overrides storage and follows both edition links', () => {
+  const { window, storage, changeHash, redirects } = bootSite({
+    href: siteOrigin + '/echo-mini/hardware.html#echo-mini-8gb',
+    storage: new Map([[playerStorageKey, 'fosi-neo'], [targetStorageKey, 'echo-mini-512']]),
+    buildDom() {},
+  });
+  assert.deepEqual(redirects, []);
+  assert.equal(window[playerApiName].get(), 'echo-mini');
+  assert.equal(window[playerApiName].getTarget(), 'echo-mini-8gb');
+  changeHash('#echo-mini-512');
+  assert.equal(storage.get(targetStorageKey), 'echo-mini-512');
+  changeHash('#echo-mini-8gb');
+  assert.equal(storage.get(targetStorageKey), 'echo-mini-8gb');
 });
 
 test('install model guides restore remembered player and switch cleanly', () => {

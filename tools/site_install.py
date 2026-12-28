@@ -223,7 +223,7 @@ def buy_box(config, target_id, player):
     </div>
     <div class="retailer-links">
       <a class="button language-secondary" data-shop-for="{_attr(offer["target"])}" rel="sponsored nofollow" aria-describedby="{key}-affiliate-disclosure">{escape(offer["label"])} <span aria-hidden="true">↗</span></a>
-      <a class="text-link" href="hardware.html?player={_attr(player["id"])}#shop">Hardware and retailer options →</a>
+      <a class="text-link" href="{_attr(player["routes"]["hardware"])}#shop">Hardware and retailer options →</a>
     </div>
     <p class="affiliate-disclosure" id="{key}-affiliate-disclosure">As an Amazon Associate I earn from qualifying purchases.</p>
   </aside>'''

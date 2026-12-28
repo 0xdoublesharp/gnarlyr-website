@@ -1777,6 +1777,10 @@
     const isFunnelPage = page => !page || page === 'players.html' || funnelPages.has(page);
     const scopedRoute = !routeRest.length && isFunnelPage(routePage)
       && [...PLAYER_MAP.values()].some(profile => profile.slug === routeSlug);
+    const hardwareOverview = location.pathname === '/hardware.html';
+    const hardwarePlayer = scopedRoute && routePage === 'hardware.html' ? normalizePlayer(routeSlug) : null;
+    const sharedHardwareSections = new Set(['compatibility', 'ratings', 'spec-device', 'spec-audio',
+      'spec-gnarlyr', 'shop', 'sources', 'usb-speed']);
 
     let funnelTrigger;
     let funnelBadge;
@@ -1888,15 +1892,22 @@
       }
     }
 
-    function navigatePlayerRoute(profile) {
-      if (!scopedRoute || !profile || routeSlug === profile.slug) return;
+    function playerRouteUrl(profile) {
       const url = new URL(location.href);
-      url.pathname = `/${profile.slug}/${routePage === 'index.html' ? '' : routePage}`;
+      const page = hardwareOverview ? 'hardware.html' : routePage;
+      url.pathname = `/${profile.slug}/${page === 'index.html' ? '' : page}`;
       url.searchParams.delete('player');
       if (!normalizeTrack(url.searchParams.get('track'), profile.id)) url.searchParams.delete('track');
+      return url;
+    }
+
+    function navigatePlayerRoute(profile) {
+      const url = playerRouteUrl(profile);
       // The comparison's player selection belongs to the old model; the new route applies its own preset.
       if (routePage === 'comparison.html') for (const key of ['compare', 'show']) url.searchParams.delete(key);
-      if (modelGuides.length) url.hash = activeTarget;
+      if (hardwareOverview || hardwarePlayer) {
+        if (!sharedHardwareSections.has(url.hash.slice(1))) url.hash = '';
+      } else if (modelGuides.length) url.hash = activeTarget;
       else if (normalizePlayer(url.hash.slice(1))) url.hash = '';
       location.assign(url.href);
     }
@@ -2393,7 +2404,7 @@
       // A cross-route switch leaves this page: navigate before page scripts react, so listeners
       // cannot rewrite this history entry (e.g. ?compare=) and Back returns to the original view.
       const routeProfile = options.navigate ? PLAYER_MAP.get(activePlayer) : null;
-      if (routeProfile && scopedRoute && routeSlug !== routeProfile.slug) {
+      if (routeProfile && (scopedRoute || hardwareOverview) && routeSlug !== routeProfile.slug) {
         navigatePlayerRoute(routeProfile);
         return activePlayer;
       }
@@ -2420,6 +2431,20 @@
       const storedPlayer = normalizePlayer(readStorage(PLAYER_STORAGE_KEY));
       const storedTarget = normalizeTarget(readStorage(TARGET_STORAGE_KEY));
       const pageDefault = normalizePlayer(playerGuide?.dataset.playerGuide) || DEFAULT_PLAYER;
+
+      // A hardware guide describes a fixed board. Only the MINI storage edition varies on that page.
+      // Old ?player= bookmarks should land on the same guide as its permanent link.
+      if (hardwarePlayer || (hardwareOverview && fromQuery)) {
+        const player = hardwarePlayer || fromQuery;
+        const target = [explicitHashTarget, explicitQueryTarget].find(id => normalizePlayer(id) === player);
+        if (fromQuery) {
+          const url = playerRouteUrl(PLAYER_MAP.get(player));
+          if (fromHash && fromHash !== player) url.hash = '';
+          if (target && target !== player && (!url.hash || fromHash)) url.hash = target;
+          location.replace(url.href);
+        }
+        return { player, target, persist: true };
+      }
 
       // On pages with .model-guide sections (install.html, recovery.html), an explicit
       // #<model-guide> anchor (or #<model-guide>-<step>) wins so the displayed guide, switcher,
@@ -2500,7 +2525,7 @@
             event.preventDefault();
           }
           const isHome = document.body?.classList.contains('home');
-          const changesRoute = scopedRoute && routeSlug !== PLAYER_MAP.get(choice)?.slug;
+          const changesRoute = (scopedRoute || hardwareOverview) && routeSlug !== PLAYER_MAP.get(choice)?.slug;
           const closesDropdown = isDropdown && playerFunnel.open;
           if (closesDropdown) playerFunnel.open = false;
           applyPlayer(choice, {
@@ -2567,6 +2592,12 @@
       fromHash: initialSelection.fromHash,
       notify: false,
     });
+    if (hardwarePlayer) {
+      window.addEventListener('hashchange', () => {
+        const target = normalizeExplicitTarget(location.hash.slice(1));
+        if (normalizePlayer(target) === hardwarePlayer) applyPlayer(hardwarePlayer, { target });
+      });
+    }
 
     const needsReleases = hasReleaseSlots || playerFunnel || releaseCtas.length || fontLinks.length || document.querySelector('#download-packs');
     const cachedReleases = needsReleases ? readSessionCache(RELEASES_CACHE_KEY) : null;

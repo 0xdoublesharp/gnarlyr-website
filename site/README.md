@@ -13,6 +13,14 @@ The header and footer live once in `site/partials.html`. Pages keep `<!-- site-h
 - Sync the browser language catalog with `python3 -B "${SITE_SOURCE_ROOT:-../gnarlyr}/firmware/tools/lang_pack.py" --export-catalogue site/language-catalog.js`. Append `--check` to verify it.
 - Deploy to DoublePaaS: follow [../docs/deployment.md](../docs/deployment.md).
 
+## Hardware references
+
+Use `/hardware.html` for the comparison and `/<player-slug>/hardware.html` for a specific board. The published paths are `/echo/hardware.html`, `/echo-mini/hardware.html`, and `/fosi-dap-neo/hardware.html`. Link to `#echo-mini-512` or `#echo-mini-8gb` for edition-specific details. The MINI editions share their display, audio hardware, and controls.
+
+Keep specs, the hardware summary, and permanent links in `players-config.js`. Write board notes once in the matching `data-hardware-profile` block in `hardware.html`. The builder uses those sections in both the expandable overview and each standalone article. Add the short navigation labels to `tools/site_hardware.py`. The sitemap and Pagefind include the standalone pages. Shared tables and articles are indexed on the overview.
+
+Use paths for distinct player content and fragments for sections. Old hardware links with `?player=` still work. Keep query parameters for temporary choices such as firmware tracks and comparison filters.
+
 ## Desktop app
 
 Gnarlyr Deck is the name from 1.1. Use `deck.html` for new links. Keep `companion.html` as a redirect for existing links, including bookmarks to specific sections. Preserve the Companion name on 1.0 downloads, historic releases and upgrade instructions.

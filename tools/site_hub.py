@@ -99,6 +99,7 @@ def tasks(config, player):
         update = "install.html#choose-player" if several else f"install.html{query}#update"
         links = (("Read the player guide", f"docs.html{query}"),
                  ("Learn the controls", f"docs.html{query}#basics"),
+                 ("Explore the hardware", player["routes"]["hardware"]),
                  (f"Install {BRAND}", _install_href(config, player, track_id)),
                  (f"Update {BRAND}", update),
                  ("Recover the player", recovery))

@@ -295,13 +295,19 @@ class FosiDapNeoSiteTests(unittest.TestCase):
         self.assertIn(".text-link[hidden], [data-release-checksum][hidden], .release-preview-card[hidden] { display: none; }", styles)
 
     def test_all_primary_pages_expose_three_player_selection(self):
-        for name in ("index.html", "hardware.html", "firmware.html"):
+        for name in ("index.html", "firmware.html"):
             with self.subTest(page=name):
                 html = self.pages[name]
                 self.assertIn("data-player-switcher", html)
                 self.assertIn('data-player-choice="echo"', html)
                 self.assertIn('data-player-choice="echo-mini"', html)
                 self.assertIn('data-player-choice="fosi-neo"', html)
+        # The hardware overview offers ordinary links even without JavaScript.
+        hardware = built_site()["hardware.html"].decode()
+        directory = re.search(r'<nav\b[^>]*aria-label="Player hardware guides"[^>]*>(.*?)</nav>', hardware, re.S)
+        self.assertIsNotNone(directory)
+        self.assertCountEqual(re.findall(r'href="([^"]+)"', directory[1]),
+                              ["/echo/hardware.html", "/echo-mini/hardware.html", "/fosi-dap-neo/hardware.html"])
         players_html = self.pages["players.html"]
         for card_id in ("echo", "echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             self.assertIn(f'id="{card_id}"', players_html)
@@ -948,6 +954,42 @@ class PlayerPathTests(unittest.TestCase):
         self.assertEqual(mini[1], next(p for p in config["players"] if p["id"] == "echo-mini")["shop"]["url"])
         self.assertIn('aria-describedby="affiliate-disclosure"', mini[0])
         self.assertNotIn("echo-mini-512", re.findall(r'data-shop-for="([^"]+)"', home))
+
+    def test_hardware_guides_have_their_own_board_notes_and_direct_links(self):
+        config = publish_site.load_players_config(self.files["players-config.js"])
+        overview = self.files["hardware.html"].decode()
+        board_ids = {"echo": {"specs", "chips", "usb", "memory", "device-tests"},
+                     "echo-mini": {"echo-mini-hardware", "echo-mini-512", "echo-mini-8gb"},
+                     "fosi-neo": {"fosi-neo-hardware"}}
+        for player in config["players"]:
+            key, slug = player["id"], player["slug"]
+            route = f"/{slug}/hardware.html"
+            with self.subTest(player=key):
+                self.assertEqual(player["routes"]["hardware"], route)
+                self.assertIn(f'href="{route}"', overview)
+                self.assertIn(f'href="{route}"', self.files[f"{slug}/index.html"].decode())
+                self.assertIn(f'<loc>{ORIGIN}{route}</loc>', self.files["sitemap.xml"].decode())
+                page = self.files[route[1:]].decode()
+                self.assertIn(f'<h1 class="page-title">{player["name"]} hardware</h1>', page)
+                self.assertIn('href="/hardware.html">All hardware', page)
+                self.assertIn(player["hardwareSummary"], page)
+                ids = set(re.findall(r'\sid="([^"]+)"', page))
+                for board, anchors in board_ids.items():
+                    self.assertEqual(ids & anchors, anchors if board == key else set())
+                for anchor in re.findall(r'href="#([^"]+)"', page):
+                    self.assertIn(anchor, ids)
+                for target in player["targets"]:
+                    address = route + (f"#{target}" if key == "echo-mini" else "")
+                    self.assertIn(f'href="{address}"', self.files["players.html"].decode())
+        mini = self.files["echo-mini/hardware.html"].decode()
+        for property_name in ("SD NAND", "eMMC", "GPIO2.1", "USB audio", "58 ms"):
+            self.assertIn(property_name, mini)
+        neo = self.files["fosi-dap-neo/hardware.html"].decode()
+        self.assertIn("196,672", neo)
+        self.assertIn("196,608", neo)
+        for path, data in self.files.items():
+            if path.endswith(".html"):
+                self.assertNotIn(b"hardware.html?player=", data, path)
 
     def test_hardware_table_compares_each_install_target_without_javascript(self):
         config = publish_site.load_players_config(self.files["players-config.js"])

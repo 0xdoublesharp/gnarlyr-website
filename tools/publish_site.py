@@ -21,6 +21,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from site_source import IDENTITY, FIRMWARE, REDIRECTS, has_release, parse_players_config, stock_install_state
 import site_discovery
 import site_features
+import site_hardware
 import site_hub
 import site_install
 from site_guide import track_state
@@ -366,10 +367,13 @@ def add_search(files):
     scratch_tmp.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="site-search-", dir=scratch_tmp) as folder:
         root = Path(folder)
-        # The guides are currently in English. Every homepage searches the same corpus.
+        # The hardware articles are distinct. Other player variants repeat the main guides.
         for name, page in files.items():
-            if name.endswith(".html") and "/" not in name and name not in REDIRECTS:
-                (root / name).write_bytes(page)
+            if (name.endswith(".html") and name not in REDIRECTS
+                    and ("/" not in name or name.endswith("/hardware.html"))):
+                target = root / name
+                target.parent.mkdir(exist_ok=True)
+                target.write_bytes(page)
         env = dict(os.environ, TMPDIR=folder)
         env.setdefault("npm_config_cache", str(SCRATCH / "tools/pagefind-npm"))
         try:
@@ -436,6 +440,8 @@ def _rewrite_head(player, page_name, files, scenes):
     )
     if page_name == "index.html" and player.get("pitch"):
         description = f"{player_name}. {player['pitch']}"
+    elif page_name == "hardware.html" and player.get("hardwareSummary"):
+        description = f"{player_name}. {player['hardwareSummary']}"
     player_image = _find_social_image(files, f"player-{slug}")
     social_image = player_image or _find_social_image(files, "home")
     og_image_url = f"{SITE_ORIGIN}/{social_image}" if social_image else f"{SITE_ORIGIN}/assets/social/home.png"
@@ -1223,7 +1229,9 @@ def add_discovery_pages(files):
     if hardware.count(b"<!-- hardware-comparison -->") != 1:
         raise ValueError("hardware.html needs one hardware comparison")
     table = site_discovery.hardware_comparison(config)
-    files["hardware.html"] = hardware.replace(b"<!-- hardware-comparison -->", table.encode())
+    hardware = hardware.replace(b"<!-- hardware-comparison -->", table.encode())
+    hardware = hardware.replace(b"<!-- mini-editions -->", site_hardware.mini_editions(config).encode())
+    files["hardware.html"] = hardware.replace(b"<!-- hardware-directory -->", site_hardware.directory(config).encode())
     template = source.replace('<script src="comparison.js" defer></script>', '').replace(' aria-current="page"', '')
     players = {player["id"]: player for player in config["players"]}
     for path, guide in site_discovery.guides(config):
@@ -1289,6 +1297,8 @@ def generate_player_pages(files):
             new_head_tags = _rewrite_head(player, page_name, files, scenes)
             source = _replace_metadata(source, new_head_tags)
             source = _rewrite_player_links(source, slug, player_names, player_routes, step_links)
+            if page_name == "hardware.html":
+                source = site_hardware.player_page(source, player, config)
             source = re.sub(
                 r"<body\b[^>]*>",
                 lambda match: re.sub(r'\sdata-default-player="[^"]*"', "", match[0][:-1])
@@ -1352,7 +1362,7 @@ def tour_version():
     return "v" + IDENTITY["version"] + ("-" + label if label else "")
 
 
-def public_files(*, search=False, alpha_preview=False, captures=None):
+def public_files(*, alpha_preview=False, captures=None):
     catalog_path = SITE / "themes-catalog.json"
     if catalog_path.is_symlink():
         raise SystemExit(f"Refusing symlink: {catalog_path}")
@@ -1419,10 +1429,6 @@ def public_files(*, search=False, alpha_preview=False, captures=None):
     # After translation, so localized pages get the same labels and track lists.
     bind_release_labels(files)
     files["site.js"] = site_script(files["site.js"], files["players-config.js"])
-    if search:
-        if not SCRATCH.parent.is_mount():
-            raise SystemExit("Mount /Volumes/Scratch before building website search")
-        add_search(files)
     version_studio_modules(files)
     version_links(files, [name for name in files if name.endswith(".html")])
     if sum(map(len, files.values())) > 64 * 1024 * 1024:
@@ -1522,8 +1528,13 @@ def build_site(*, search=False, alpha_preview=False, tour_output=None):
 
     players = load_players_config((SITE / "players-config.js").read_bytes())["players"]
     captures = site_media.capture(players)
-    files = public_files(search=search, alpha_preview=alpha_preview, captures=captures)
+    files = public_files(alpha_preview=alpha_preview, captures=captures)
     add_player_paths(files)
+    if search:
+        if not SCRATCH.parent.is_mount():
+            raise SystemExit("Mount /Volumes/Scratch before building website search")
+        add_search(files)
+        version_links(files, [name for name in files if name.endswith(".html")])
     site_media.check_previews(files, players)
     # The player's short URL resolves through the static server's directory index.
     files["fonts/index.html"] = (
