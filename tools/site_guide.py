@@ -190,7 +190,7 @@ def check_screens(errors, nodes, model, default_model, profile, site, files):
     for case in screen_recipes(SCREEN_CONFIG, model)["screens"]:
         size = tuple(case.get("size", profile["screen"]))
         recipes[str(folder / case["file"])] = size
-        if case.get("animation_frames"):
+        if case.get("animation_interval_ms"):
             recipes[str(folder / (case["name"] + ".gif"))] = size
     expected_panel = tuple(profile["screen"])
     images = [node for node in nodes if node["tag"] == "img"

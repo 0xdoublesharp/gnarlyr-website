@@ -115,7 +115,7 @@ class ScreenshotConfigTests(unittest.TestCase):
         self.assertEqual(sizes, {(240, 320)})
 
     def test_player_screens_inherit_routes_and_use_native_dimensions(self):
-        home = {"name": "home", "file": "home.png", "expected_title": "Home", "animation_frames": 10}
+        home = {"name": "home", "file": "home.png", "expected_title": "Home", "animation_interval_ms": 100}
         portrait = {"name": "home-portrait", "file": "home-portrait.png", "expected_title": "Home",
                     "size": [222, 480], "keys": ["up", "play"]}
         players = {"echo-mini": {"preset": "mini-512-dev", "size": [320, 170],
@@ -123,7 +123,7 @@ class ScreenshotConfigTests(unittest.TestCase):
         config = self.config([home, portrait], players=players, player="echo-mini")
         self.assertEqual(config["preset"], "mini-512-dev")
         self.assertEqual(config["screens"], [
-            {"name": "home", "file": "home.png", "expected_title": "Home", "keys": ["down"], "size": [320, 170]},
+            {**home, "keys": ["down"], "size": [320, 170]},
             {**portrait, "size": [170, 320]},
         ])
         self.assertEqual(self.config([home, portrait], players=players)["screens"], [home, portrait])
@@ -172,12 +172,28 @@ class ScreenshotConfigTests(unittest.TestCase):
         self.assertEqual(shots.clock_options({"clock": 10, "utc_offset": -480}), ["--clock", "10", "--utc-offset", "-480"])
 
     def test_animation_frames_must_fit_the_simulator_capture(self):
-        scene = {"name": "home", "file": "home.png", "expected_title": "Home", "animation_frames": 15}
+        scene = {"name": "home", "file": "home.png", "expected_title": "Home", "animation_interval_ms": 60}
         self.assertEqual(self.config([scene])["screens"], [scene])
-        for invalid in ({"animation_frames": 1}, {"animation_frames": 31},
+        for invalid in ({"animation_interval_ms": 0}, {"animation_interval_ms": 55},
+                        {"animation_interval_ms": 70}, {"animation_interval_ms": 120},
                         {"frames": 19999}, {"native_snapshot": "home-0.ppm"}):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 self.config([{**scene, **invalid}])
+
+    def test_motion_timing_matches_each_screen_and_preserves_volume_gestures(self):
+        for model in ("echo", "echo-mini", "fosi-neo"):
+            cases = {scene["name"]: scene for scene in shots.load_config(shots.DEFAULT_CONFIG, model)["screens"]}
+            for style, interval in (("cassette", 80 if model == "fosi-neo" else 60),
+                                    ("spectrum", 100), ("vu", 100), ("scope", 50), ("disc", 80)):
+                name = f"now-playing-{style}"
+                with self.subTest(model=model, style=style):
+                    self.assertEqual(cases[name]["animation_interval_ms"], interval)
+                    self.assertEqual(shots.animation_end(341, interval),
+                                     341 + (12000 - interval) // 16)
+                    if model != "fosi-neo" and style in ("vu", "spectrum", "scope"):
+                        for suffix in ("", "-portrait"):
+                            self.assertEqual(cases[name + suffix]["keys"][-4:],
+                                             ["down", "down:held", "down", "down:held"])
 
     def test_native_and_theme_sources_cannot_escape_the_capture_inputs(self):
         for field, value in (("native_snapshot", "../outside.ppm"),

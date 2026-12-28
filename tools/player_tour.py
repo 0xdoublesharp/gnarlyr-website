@@ -36,7 +36,7 @@ SECTIONS = {
                         "usb-dac-vu usb-dac-spectrum usb-dac-scope usb-dac-details",
     "Themes": "themes theme-picker-packs theme-neon-noir theme-neon-noir-now-playing " + " ".join(
         f"theme-{theme}{suffix}" for theme in ("pocket-scope", "desktop-98", "vice-86")
-        for suffix in ("", "-now-playing", "-list", "-portrait")),
+        for suffix in ("", "-now-playing", "-list", "-portrait", "-landscape")),
     "Languages": "home-es home-fr home-de home-ru",
     "Portrait": "home-portrait music-portrait cover-flow-portrait now-playing-portrait now-playing-full-portrait "
                 "now-playing-cassette-portrait now-playing-spectrum-portrait now-playing-vu-portrait "
@@ -75,7 +75,7 @@ def scene_title(key, case, model):
     if stem in LABELS:
         return LABELS[stem]
     if theme := case.get("theme_example"):
-        return theme.replace("-", " ").title() + " · " + ("Portrait" if stem != key else case["expected_title"])
+        return theme.replace("-", " ").title() + " · " + (key[len(stem) + 1:].title() if stem != key else case["expected_title"])
     return case.get("view_label") or case["expected_title"]
 
 

@@ -30,9 +30,9 @@ REPEATED_KEY = re.compile(r"(.+)\*([0-9]{1,2})\Z")
 MUSIC_KEY = re.compile(r"(down|cw)@(?:([a-z-]+)>)?([a-z-]+)\Z")
 NATIVE_TESTS = ("test_usb_screen", "test_usb_dac_looks")
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
-ANIMATION_FRAME_STEP = 5
+ANIMATION_DURATION_MS = 12_000
+SIM_FRAME_MS = 16
 LOG_LINES = 20
-ANIMATION_FRAME_MS = ANIMATION_FRAME_STEP * 16
 
 
 def bounded(value, minimum, maximum, label):
@@ -103,7 +103,6 @@ def player_config(config, player):
         case = dict(shared.get(name, {}))
         # A player's size is its default orientation. Turned scenes swap it.
         width, height = case.get("size", [480, 222])
-        case.pop("animation_frames", None)
         screens.append({**case, "name": name, "file": f"{name}.png",
                         "size": size if width >= height else size[::-1], **changes})
     return {**config, "screens": screens, "preset": preset,
@@ -119,9 +118,13 @@ def portrait_view(case, defaults):
         # The last row is the only one whose whole label fits while selected.
         route = route[:2] + route[4:] + ["up"]
     swap = {"down": "up", "up": "down"}
+    # A tap followed by a hold adjusts playback volume. Unlike menu navigation,
+    # the volume rocker keeps its direction in upright portrait.
+    oriented = [key if route[i + 1:i + 2] == [key + ":held"] else swap.get(key, key)
+                for i, key in enumerate(route)]
     name = case["name"] + "-portrait"
     return {"name": name, "file": name + ".png", "expected_title": case["expected_title"],
-            "keys": setup + [swap.get(key, key) for key in route],
+            "keys": setup + oriented,
             "size": case.get("size", [480, 222])[::-1],
             "frames": case.get("portrait_frames", case.get("frames", defaults.get("frames", 900)) + 400)}
 
@@ -175,9 +178,10 @@ def load_config(path, player="echo"):
                 raise ValueError(f"Invalid language code for {name}")
         frames = bounded(case.get("frames", defaults.get("frames", 900)), 100, 20000, "frames")
         bounded(case.get("portrait_frames", frames), 100, 20000, "portrait frames")
-        if "animation_frames" in case:
-            count = bounded(case["animation_frames"], 2, 30, "animation frames")
-            if native is not None or frames + (count - 1) * ANIMATION_FRAME_STEP > 20000:
+        if "animation_interval_ms" in case:
+            interval = bounded(case["animation_interval_ms"], 50, 100, "animation interval")
+            if (native is not None or interval % 10 or ANIMATION_DURATION_MS % interval
+                    or animation_end(frames, interval) > 20000):
                 raise ValueError(f"Invalid animation for {name}")
         if not isinstance(case.get("expected_title"), str) or not case["expected_title"].strip():
             raise ValueError(f"Expected screen title is required for {name}")
@@ -357,6 +361,11 @@ def current_edition(example, folder):
     return folder
 
 
+def animation_end(start, interval):
+    # Round each sample against the same virtual clock. Rounding the stride drifts over time.
+    return start + (ANIMATION_DURATION_MS - interval) // SIM_FRAME_MS
+
+
 def render_case(case, context):
     work, env = context["work"], context["env"]
     if case.get("native_snapshot"):
@@ -387,8 +396,19 @@ def render_case(case, context):
                     work / (case["name"] + "-theme.log"), env)
         theme_id = uuid.UUID(json.loads(built)["id"]).bytes
     bmp = work / (case["name"] + ".bmp")
-    command = [context["simulator"], "--headless", "--frames", str(case.get("frames", context["defaults"].get("frames", 900))),
-               "--battery", str(context["defaults"].get("battery", 80)), *clock_options(context["defaults"]), "--card", card, "--system-dir", system, "--screenshot", bmp]
+    frames = case.get("frames", context["defaults"].get("frames", 900))
+    if interval := case.get("animation_interval_ms"):
+        folder = work / (case["name"] + "-frames")
+        folder.mkdir()
+        env = {**env, "SITE_CAPTURE_DIR": str(folder), "SITE_CAPTURE_START": str(frames),
+               "SITE_CAPTURE_MS": str(interval)}
+        frames = animation_end(frames, interval)
+        # The still and the first animation frame must show the same instant.
+        bmp = folder / "000.bmp"
+    command = [context["simulator"], "--headless", "--frames", str(frames),
+               "--battery", str(context["defaults"].get("battery", 80)), *clock_options(context["defaults"]), "--card", card, "--system-dir", system]
+    if not interval:
+        command += ["--screenshot", bmp]
     if case.get("combined_library") or case.get("language"):
         internal = work / (case["name"] + "-internal")
         internal.mkdir()
@@ -422,22 +442,20 @@ def render_case(case, context):
     return data
 
 
-def render_animation(case, context, first_frame):
+def render_animation(case, context):
     work, env = context["work"], context["env"]
-    name = case["name"]
+    name, interval = case["name"], case["animation_interval_ms"]
     directory = work / (name + "-frames")
-    directory.mkdir()
-    (directory / "00.png").write_bytes(first_frame)
-    start = case.get("frames", context["defaults"].get("frames", 900))
-    for index in range(1, case["animation_frames"]):
-        frame = {**case, "name": f"{name}-{index:02d}",
-                 "frames": start + index * ANIMATION_FRAME_STEP}
-        (directory / f"{index:02d}.png").write_bytes(render_case(frame, context))
+    count = ANIMATION_DURATION_MS // interval
+    if {path.name for path in directory.glob("*.bmp")} != {f"{i:03d}.bmp" for i in range(count)}:
+        raise ValueError(f"Expected {count} consecutive frames for {name}")
     gif = work / (name + ".gif")
-    run(["ffmpeg", "-v", "error", "-framerate", f"1000/{ANIMATION_FRAME_MS}",
-         "-i", directory / "%02d.png", "-filter_complex",
-         "split[frames][colors];[colors]palettegen[palette];[frames][palette]paletteuse",
-         "-loop", "0", gif], work / (name + "-animation.log"), env)
+    # A fixed palette and ordered dither keep stationary pixels steady as the reels move.
+    run(["ffmpeg", "-v", "error", "-framerate", f"1000/{interval}",
+         "-i", directory / "%03d.bmp", "-filter_complex_threads", "1", "-filter_complex",
+         "split[frames][colors];[colors]palettegen[palette];"
+         "[frames][palette]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle",
+         "-loop", "0", "-final_delay", str(interval // 10), gif], work / (name + "-animation.log"), env)
     return gif.read_bytes()
 
 
@@ -496,8 +514,8 @@ def build_simulator(source_root, build, preset, targets, jobs, work, env):
 def render_scene(case, context):
     image = render_case(case, context)
     files = {case["file"]: image}
-    if "animation_frames" in case:
-        files[case["name"] + ".gif"] = render_animation(case, context, image)
+    if "animation_interval_ms" in case:
+        files[case["name"] + ".gif"] = render_animation(case, context)
     return files
 
 

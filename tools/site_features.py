@@ -55,7 +55,7 @@ FEATURES = (
     feature("sleeve", "Sleeve theme", "Now Playing takes its color from the album cover and keeps the text readable.",
             "docs.html#personalize", "now-playing", since="1.1"),
     feature("recap", "Listening Recap", "See which artists, albums, and songs you keep coming back to.",
-            "docs.html#recap", "recap"),
+            "docs.html#recap", "listening"),
     feature("he-aac", "HE-AAC playback", "Play HE-AAC v1 and v2 audio in M4A and M4B files.",
             "docs.html#music-formats", since="1.1"),
     feature("wavpack", "WavPack playback", "Play lossless and hybrid .wv albums with APEv2 tags, covers, and CUE sheets.",

@@ -12,6 +12,7 @@ import site_discovery
 import site_guide
 import site_screenshots as shots
 import site_social
+import site_theme_screens
 from site_source import REDIRECTS
 
 
@@ -54,7 +55,7 @@ def validate_captures(players, images):
                     or png[16:24] != struct.pack(">II", *size)):
                 raise ValueError(f"Missing or wrong-size player capture: {name}")
             expected.add(name)
-            if "animation_frames" in case:
+            if "animation_interval_ms" in case:
                 gif = folder + case["name"] + ".gif"
                 if images.get(gif, b"")[6:10] != struct.pack("<HH", *size):
                     raise ValueError(f"Missing or wrong-size animation: {gif}")
@@ -67,6 +68,15 @@ def image_size(data):
     if data.startswith(b"GIF8"):
         return struct.unpack_from("<HH", data, 6)
     return struct.unpack_from(">II", data, 16)
+
+
+def motion_picture(tag):
+    """Use the very first simulator frame when the visitor prefers less motion."""
+    match = re.search(r'src="/?(assets/screens/[^"]+)\.gif"', tag)
+    if not match:
+        return tag
+    return (f'<picture><source media="(prefers-reduced-motion: reduce)" srcset="/{match[1]}.png">'
+            f'{tag}</picture>')
 
 
 def guide_figures(source, players, images):
@@ -94,7 +104,17 @@ def guide_figures(source, players, images):
 
         source = re.sub(pattern(model), "", source, flags=re.S)
         source = re.sub(pattern(template), additional, source, flags=re.S)
-    return source
+    # Match the animated styles in the main guide, including the full-size links.
+    animated = set(re.findall(r'src="assets/screens/([^/"]+)\.gif"', source))
+
+    def animate(match):
+        path, scene = match.groups()
+        if scene in animated and path + ".gif" in images:
+            return path + ".gif"
+        return match[0]
+
+    source = re.sub(r'(assets/screens/[\w-]+/([\w-]+))\.png', animate, source)
+    return re.sub(r'<img [^>]+>', lambda match: motion_picture(match[0]), source)
 
 
 def player_screens(source, players, images):
@@ -107,7 +127,7 @@ def player_screens(source, players, images):
             model = player["id"]
             file = Path(path).name
             if model != "echo":
-                file = model + "/" + Path(file).with_suffix(".png").name
+                file = model + "/" + file
             name = "assets/screens/" + file
             if name not in images:
                 raise ValueError(f"Missing gallery screen: {name}")
@@ -117,7 +137,7 @@ def player_screens(source, players, images):
             if 'loading=' not in frame:
                 frame = frame.replace("<img ", '<img loading="lazy" ')
             hidden = "" if model == "echo" else " hidden"
-            frames.append(frame.replace("<img ", f'<img data-player-panel="{model}"{hidden} '))
+            frames.append(motion_picture(frame.replace("<img ", f'<img data-player-panel="{model}"{hidden} ')))
         return "".join(frames)
 
     return re.sub(r'<img data-player-screen\b[^>]*>', variants, source)
@@ -130,6 +150,7 @@ def prepare(files, players, images):
             del files[name]
     files.update(images)
     files["docs.html"] = guide_figures(files["docs.html"].decode(), players, images).encode()
+    files["themes.html"] = site_theme_screens.render(files["themes.html"].decode(), players, images).encode()
     site_guide.check_guide(files=files)
     pages = {name: data.decode() for name, data in files.items() if name.endswith(".html")}
     for card, filename, png, page in site_social.render_cards(pages, files.__getitem__):

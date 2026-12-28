@@ -2819,10 +2819,12 @@
         event.preventDefault();
         ensureLightbox();
         lastTrigger = link;
-        dialogImg.src = link.href;
+        // Keep the reduced-motion poster when enlarging a player animation.
+        const fullSize = img.src === link.href && img.currentSrc ? img.currentSrc : link.href;
+        dialogImg.src = fullSize;
         dialogImg.alt = img.alt || '';
         dialogCaption.textContent = img.alt || '';
-        dialogLink.href = link.href;
+        dialogLink.href = fullSize;
         dialogLink.setAttribute('aria-label', img.alt || 'Open image');
         dialog.showModal();
       });

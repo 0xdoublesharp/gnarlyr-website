@@ -13,6 +13,12 @@ The header and footer live once in `site/partials.html`. Pages keep `<!-- site-h
 - Sync the browser language catalog with `python3 -B "${SITE_SOURCE_ROOT:-../gnarlyr}/firmware/tools/lang_pack.py" --export-catalogue site/language-catalog.js`. Append `--check` to verify it.
 - Deploy to DoublePaaS: follow [../docs/deployment.md](../docs/deployment.md).
 
+## Player screenshots
+
+Check the built preview for each player. Every build replaces the source images with captures from that player's simulator. Update the navigation steps in `tools/site_screenshots.json` when a firmware menu changes. Check the selected row and the caption together, since two different selections can share a screen title.
+
+For animated scenes, `frames` selects the first frame and `animation_interval_ms` sets the time between samples. The website simulator records 12 seconds of continuous playback and saves the first frame as the reduced-motion image. Rebuild the simulator after changing `tools/site_simulator.cmake` before reusing it with `--no-build`.
+
 ## Hardware references
 
 Use `/hardware.html` for the comparison and `/<player-slug>/hardware.html` for a specific board. The published paths are `/echo/hardware.html`, `/echo-mini/hardware.html`, and `/fosi-dap-neo/hardware.html`. Link to `#echo-mini-512` or `#echo-mini-8gb` for edition-specific details. The MINI editions share their display, audio hardware, and controls.

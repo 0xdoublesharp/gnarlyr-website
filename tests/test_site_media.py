@@ -60,7 +60,7 @@ class PublicationMediaTests(unittest.TestCase):
             for case in shots.load_config(shots.DEFAULT_CONFIG, model)["screens"]:
                 size = case.get("size", (player["screen"]["width"], player["screen"]["height"]))
                 cls.frames[folder + case["file"]] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">II", *size)
-                if "animation_frames" in case:
+                if "animation_interval_ms" in case:
                     cls.frames[folder + case["name"] + ".gif"] = b"GIF89a" + struct.pack("<HH", *size)
 
     def test_each_display_requires_its_own_complete_capture(self):
@@ -78,7 +78,7 @@ class PublicationMediaTests(unittest.TestCase):
         source = (site.SITE / "docs.html").read_text()
         guide = media.guide_figures(source, self.players, self.frames)
         site_guide.check_guide(files={**self.frames, "docs.html": guide.encode()})
-        self.assertIn('src="assets/screens/fosi-neo/now-playing-cassette.png" width="240" height="320"', guide)
+        self.assertIn('src="assets/screens/fosi-neo/now-playing-cassette.gif" width="240" height="320"', guide)
         self.assertIn("Reel-to-reel on DAP Neo", guide)
         for page in ("index.html", "firmware.html"):
             gallery = media.player_screens((site.SITE / page).read_text(), self.players, self.frames)
@@ -91,7 +91,15 @@ class PublicationMediaTests(unittest.TestCase):
         animated = media.player_screens('<img data-player-screen src="assets/screens/now-playing-vu.gif" width="1" height="1">',
                                         self.players, self.frames)
         self.assertIn('src="assets/screens/now-playing-vu.gif" width="480" height="222"', animated)
-        self.assertIn('src="assets/screens/fosi-neo/now-playing-vu.png" width="240" height="320"', animated)
+        self.assertIn('src="assets/screens/echo-mini/now-playing-vu.gif" width="320" height="170"', animated)
+        self.assertIn('src="assets/screens/fosi-neo/now-playing-vu.gif" width="240" height="320"', animated)
+        for prefix in ("", "echo-mini/", "fosi-neo/"):
+            still = f'/assets/screens/{prefix}now-playing-vu.png'
+            self.assertIn(f'<source media="(prefers-reduced-motion: reduce)" srcset="{still}">', animated)
+            self.assertIn(f'href="{still[1:-4]}.gif"', guide)
+        files = {**self.frames, "index.html": animated.encode()}
+        site.version_links(files, ["index.html"])
+        self.assertEqual(files["index.html"].count(b'.png?v='), 3)
         for name in re.findall(re.escape(site.SITE_ORIGIN) + r"/(assets/screens/[^)]+)", (site.FIRMWARE / "README.md").read_text()):
             self.assertIn(name, self.frames)
 

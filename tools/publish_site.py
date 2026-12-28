@@ -1452,7 +1452,7 @@ def version_links(files, pages):
         return match[1] + (b"/" if absolute else b"") + assets[key] + separator + fragment + match[3]
 
     for name in pages:
-        files[name] = re.sub(rb"""((?:href|src)=["'])([^"']+)(["'])""", version_link, files[name])
+        files[name] = re.sub(rb"""((?:href|src|srcset)=["'])([^"']+)(["'])""", version_link, files[name])
 
 
 def add_player_paths(files):
