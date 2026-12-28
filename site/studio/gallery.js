@@ -271,14 +271,20 @@ function playMotion() {
   draw();
 }
 
-function syncPreviewModeLabel() {
+function syncPreviewPlayer() {
+  const neo = previewPlayer.value === 'fosi-neo';
+  // Start each case in its usual orientation. Keep any manual rotation while browsing themes.
+  if (neo !== (previewStage.dataset.player === 'fosi-neo')) {
+    previewOrientation.value = neo ? 'portrait' : 'landscape';
+  }
+  previewStage.dataset.player = previewPlayer.value;
   const cassette = previewMode.querySelector('option[value="cassette"]');
-  if (cassette) cassette.textContent = previewPlayer.value === 'fosi-neo' ? 'Reel-to-reel' : 'Cassette';
+  if (cassette) cassette.textContent = neo ? 'Reel-to-reel' : 'Cassette';
 }
 
 function paintPreview() {
   stopMotion();
-  syncPreviewModeLabel();
+  syncPreviewPlayer();
   const screen = previewScreen.value;
   const orientation = previewOrientation.value;
   const mode = previewMode.value;
@@ -374,7 +380,7 @@ function openPreview(theme, creator, parent, example, screens, listed) {
   if (currentPreview?.theme !== theme || currentPreview.animated !== animated) currentPreview = { theme, animated };
   previewPlayer.value = player.value || window.gnarlyrPlayer?.get?.() || 'echo';
   if (!previewPlayer.value) previewPlayer.selectedIndex = 0;
-  syncPreviewModeLabel();
+  syncPreviewPlayer();
   changes.textContent = '';
   Object.assign(previewDialog.dataset, themeDataset(theme), { mode: results.dataset.mode });
   previewTitle.textContent = theme.name;

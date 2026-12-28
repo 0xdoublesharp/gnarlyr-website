@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400">
+  <defs>
+    <linearGradient id="edge" x2="0.28" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".17" stop-color="#b1b1b7"/>
+      <stop offset=".44" stop-color="#f7f7fa"/>
+      <stop offset=".76" stop-color="#a3a3aa"/>
+      <stop offset=".9" stop-color="#dedee3"/>
+      <stop offset="1" stop-color="#797981"/>
+    </linearGradient>
+    <linearGradient id="aluminium" x2=".78" y2="1">
+      <stop stop-color="#f5f5f7"/>
+      <stop offset=".38" stop-color="#d2d2d6"/>
+      <stop offset=".73" stop-color="#bdbdc2"/>
+      <stop offset="1" stop-color="#e0e0e4"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".65" y2="1">
+      <stop stop-color="#242429"/>
+      <stop offset=".46" stop-color="#09090c"/>
+      <stop offset="1" stop-color="#121215"/>
+    </linearGradient>
+    <linearGradient id="wheel" x2=".4" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".65" stop-color="#eeeef1"/>
+      <stop offset="1" stop-color="#e2e2e6"/>
+    </linearGradient>
+    <linearGradient id="key">
+      <stop stop-color="#8c8c94"/>
+      <stop offset=".45" stop-color="#f5f5f7"/>
+      <stop offset="1" stop-color="#97979f"/>
+    </linearGradient>
+  </defs>
+  <!-- Side power and volume keys -->
+  <rect x="2" y="48" width="9" height="21" rx="4" fill="#ff920d" stroke="#ad4e08"/>
+  <path d="M4 51v14" stroke="#ffc057" stroke-linecap="round"/>
+  <g fill="url(#key)" stroke="#71717a">
+    <rect x="2.5" y="85" width="9" height="36" rx="4"/>
+    <rect x="2.5" y="128" width="9" height="36" rx="4"/>
+  </g>
+  <rect x="6" y="6" width="188" height="388" rx="29" fill="url(#edge)"/>
+  <rect x="8" y="8" width="184" height="382" rx="27" fill="url(#aluminium)" stroke="#ffffff85"/>
+  <!-- The native 3:4 screen is drawn by the page at (34,28), 132 × 176. -->
+  <rect x="17" y="16" width="166" height="200" rx="19" fill="url(#glass)" stroke="#000" stroke-width="1.5"/>
+  <rect x="33" y="27" width="134" height="178" rx="2" fill="#030305"/>
+  <circle cx="100" cy="301" r="78" fill="#ffffff80"/>
+  <circle cx="100" cy="300" r="78" fill="#505056"/>
+  <circle cx="100" cy="300" r="76.5" fill="url(#wheel)" stroke="#fff"/>
+  <circle cx="100" cy="301" r="32.5" fill="#fff"/>
+  <circle cx="100" cy="300" r="32" fill="url(#aluminium)" stroke="#707076"/>
+</svg>

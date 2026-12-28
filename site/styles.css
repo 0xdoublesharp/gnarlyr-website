@@ -463,11 +463,6 @@ h3 { margin-bottom: 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.0
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 .screen-image.screen-image--portrait { max-width: 244px; margin-inline: auto; padding: 10px 10px 24px; }
-/* DAP Neo captures are upright. The figures and player screens are generated, so match them by image. */
-.screen-image:has(img[src*="/fosi-neo/"]:not([hidden], [src*="-landscape"])) { max-width: 264px; margin-inline: auto; padding: 10px 10px 24px; }
-.hardware-visual[data-player-panel="fosi-neo"] .device-display { max-width: 264px; margin-inline: auto; }
-.hardware-visual[data-player-panel="fosi-neo"] .player-card-screen { padding: 0; }
-.hardware-visual[data-player-panel="fosi-neo"] .player-card-screen img { height: auto; max-height: none; }
 
 /* Sections */
 .format-strip { border-block: 1px solid var(--line); background: var(--surface); }
@@ -2002,7 +1997,62 @@ footer nav a:is(:hover, [aria-current="page"]) { background: none; color: var(--
 .device-key.device-rocker { flex: 2.1; justify-content: space-around; }
 .device-key.device-power { background: linear-gradient(180deg, #a64d74, #6c3350); color: #ffe2ee; border-color: rgba(255, 166, 204, 0.5); }
 .device-caption { text-align: center; font-size: 12px; color: var(--dim); margin-top: 14px; }
-.hardware-visual .deck-tabs { justify-content: center; }
+.hardware-visual .deck-tabs,
+.deck-stage:has(img[src*="/fosi-neo/"]:not([hidden])) + .deck-tabs { justify-content: center; }
+
+/* The shared decks keep all three players in the DOM. Frame the visible capture
+   so mixed galleries, animated pictures and the hardware panel agree. */
+:is(.screen-image, .device-display):has(img[src*="/fosi-neo/"]:not([hidden])),
+.theme-preview-stage[data-player="fosi-neo"] .screen-image {
+  position: relative;
+  max-width: 232px;
+  aspect-ratio: 1 / 2;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 17% / 8.5%;
+  background: none;
+  box-shadow: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: url("assets/players/fosi-neo.svg") center / contain no-repeat;
+    filter: drop-shadow(0 8px 12px #04030c99);
+    pointer-events: none;
+  }
+  &::after { display: none; }
+  & .player-card-screen { display: contents; }
+
+  /* The 200 × 400 drawing leaves a 132 × 176 opening at (34, 28). */
+  & :is(img, canvas) {
+    position: absolute;
+    top: 7%;
+    left: 17%;
+    width: 66%;
+    height: auto;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Turn the case around the native landscape capture, with the wheel on the right. */
+  &:has(img[src*="-landscape"]:not([hidden])),
+  .theme-preview-stage[data-orientation="landscape"] & {
+    max-width: 464px;
+    aspect-ratio: 2 / 1;
+    border-radius: 8.5% / 17%;
+
+    &::before { inset: -50% 25%; width: 50%; height: 200%; transform: rotate(-90deg); }
+    & :is(img, canvas) { top: 17%; left: 7%; width: 44%; }
+  }
+}
 
 .hardware-story > p:not(.eyebrow) { max-width: 57ch; color: var(--muted); line-height: 1.78; margin-top: 18px; }
 .hardware-perks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; margin: 24px 0 0; }
