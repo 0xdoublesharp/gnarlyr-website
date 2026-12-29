@@ -1,6 +1,7 @@
 """Build publication media from this checkout. Never publish stale captured pixels."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -24,15 +25,19 @@ def capture(players):
     folders = {player["id"]: "assets/screens" + ("" if player["id"] == "echo" else "/" + player["id"])
                for player in players}
     files = {}
+    # Each simulator also runs its own parallel build and scene renderer.
+    jobs = max(1, int(os.environ.get("COMPUTE_JOBS", "2")))
+    parallel = min(len(players), jobs)
+    env = {**os.environ, "COMPUTE_JOBS": str(jobs // parallel)}
     with tempfile.TemporaryDirectory(dir=parent, prefix="site-media-") as workspace:
         def render(player):
             print(f"Rendering {player['name']}…", file=sys.stderr, flush=True)
             subprocess.run([sys.executable, "-B", str(shots.ROOT / "tools/site_screenshots.py"),
                             "--player", player["id"], "--output", Path(workspace) / folders[player["id"]]],
-                           check=True, stdout=subprocess.DEVNULL)
+                           check=True, stdout=subprocess.DEVNULL, env=env)
 
         # Each player has its own simulator, work folder and output, so one can render while another builds.
-        with ThreadPoolExecutor(len(players)) as workers:
+        with ThreadPoolExecutor(parallel) as workers:
             list(workers.map(render, players))
         for folder in folders.values():
             for path in (Path(workspace) / folder).iterdir():

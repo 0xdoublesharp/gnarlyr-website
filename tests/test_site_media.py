@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import re
 import struct
@@ -20,11 +21,13 @@ import site_screenshots as shots
 class CaptureTests(unittest.TestCase):
     players = [{"id": "echo", "name": "ECHO"}, {"id": "echo-mini", "name": "MINI"}, {"id": "fosi-neo", "name": "Neo"}]
 
+    @mock.patch.dict(os.environ, COMPUTE_JOBS="6")
     def test_players_render_at_the_same_time_into_their_own_folders(self):
         together = threading.Barrier(len(self.players), timeout=30)
 
         def render(command, **options):
             together.wait()
+            self.assertEqual(options["env"]["COMPUTE_JOBS"], "2")
             output = Path(command[command.index("--output") + 1])
             output.mkdir(parents=True, exist_ok=True)
             (output / "home.png").write_text(command[command.index("--player") + 1])
@@ -33,6 +36,18 @@ class CaptureTests(unittest.TestCase):
             files = media.capture(self.players)
         self.assertEqual(files, {"assets/screens/home.png": b"echo", "assets/screens/echo-mini/home.png": b"echo-mini",
                                  "assets/screens/fosi-neo/home.png": b"fosi-neo"})
+
+    @mock.patch.dict(os.environ, COMPUTE_JOBS="1")
+    def test_single_job_renders_players_sequentially(self):
+        def render(command, **options):
+            Path(command[command.index("--output") + 1]).mkdir(parents=True, exist_ok=True)
+            self.assertEqual(options["env"]["COMPUTE_JOBS"], "1")
+
+        with mock.patch.object(media, "ThreadPoolExecutor", wraps=media.ThreadPoolExecutor) as pool, \
+                mock.patch.object(media.subprocess, "run", side_effect=render) as run, mock.patch("builtins.print"):
+            media.capture(self.players)
+        pool.assert_called_once_with(1)
+        self.assertEqual(run.call_count, len(self.players))
 
     def test_a_player_that_cannot_render_stops_the_build(self):
         def render(command, **options):
