@@ -715,7 +715,7 @@ test('each build names its player in both column headings and carries the 1.1 fe
   }
   assert.match(text('usb-dac', mini), /512 MB MINI.*Charge fully or Don’t charge.*8 GB MINI always charges/);
   assert.doesNotMatch(text('views', echo), /Stereo Wave/);
-  assert.match(text('controls', neo), /double-click Center to go back.*hold Vol± to skip/);
+  assert.match(text('controls', neo), /double-click Center to go back.*tap then briefly hold Vol± to skip/);
   assert.doesNotMatch(text('lyrics', echo), /embedded/);
   assert.doesNotMatch(codec('cue', echo), /APE/);
   assert.match(codec('ape', echo), /Extra High and Insane are unsupported/);

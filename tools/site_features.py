@@ -51,7 +51,7 @@ FEATURES = (
     feature("audio-scope", "Audio Scope", "Watch your music draw glowing loops that swell with the beat.",
             "docs.html#playing-styles", "now-playing-scope", since="1.1"),
     feature("stereo-wave", "Stereo Wave", "Watch the left channel’s waveform above the right one in any theme.",
-            "docs.html#playing-styles", since="1.1"),
+            "docs.html#playing-styles", "now-playing-stereo-wave", since="1.1"),
     feature("sleeve", "Sleeve theme", "Now Playing takes its color from the album cover and keeps the text readable.",
             "docs.html#personalize", "now-playing", since="1.1"),
     feature("recap", "Listening Recap", "See which artists, albums, and songs you keep coming back to.",
@@ -180,8 +180,11 @@ def screen(player, scene, files, prefix=""):
     """The player's own capture of a scene, if this build has it."""
     if not scene:
         return None
-    path = f"assets/screens/{scene}.png" if player["id"] == "echo" else f"assets/screens/{player['id']}/{scene}.png"
-    return prefix + path if path in files else None
+    folder = "assets/screens/" + ("" if player["id"] == "echo" else player["id"] + "/")
+    still, animation = folder + scene + ".png", folder + scene + ".gif"
+    if still not in files:
+        return None
+    return prefix + (animation if animation in files else still)
 
 
 def badge(item):
@@ -194,6 +197,8 @@ def badge(item):
 
 def tiles(catalog, player, files, *, heading, link_prefix="", heading_level="h2", head_id=None):
     """The "What the firmware adds on {player}" block: screenshot tiles, then the rest as a list."""
+    from site_media import motion_picture
+
     adds = catalog.adds(player)
     shown = [(item, screen(player, item["scene"], files, "/" if link_prefix else "")) for item in adds]
     width, height = player["media"]["width"], player["media"]["height"]
@@ -201,8 +206,10 @@ def tiles(catalog, player, files, *, heading, link_prefix="", heading_level="h2"
     for item, image in shown:
         href = escape(link_prefix + item["link"], quote=True)
         if image:
+            preview = motion_picture(f'<img src="{escape(image, quote=True)}" width="{width}" height="{height}" '
+                                     'loading="lazy" decoding="async" alt="">')
             cards.append(f'''<article class="showcase-card feature-tile">
-  <a class="screen-image" href="{href}" aria-labelledby="adds-{player['id']}-{item['id']}"><img src="{escape(image, quote=True)}" width="{width}" height="{height}" loading="lazy" decoding="async" alt=""></a>
+  <a class="screen-image" href="{href}" aria-labelledby="adds-{player['id']}-{item['id']}">{preview}</a>
   <h3 id="adds-{player['id']}-{item['id']}">{escape(item['title'])}{badge(item)}</h3>
   <p>{escape(item['copy'])}</p>
 </article>''')

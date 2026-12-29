@@ -89,6 +89,22 @@ class PublicationMediaTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, name):
             media.validate_captures(self.players, images)
 
+    def test_bundled_media_covers_every_current_player_recipe(self):
+        bundled = {path.relative_to(site.SITE).as_posix(): path.read_bytes()
+                   for path in (site.SITE / "assets/screens").rglob("*") if path.suffix in (".png", ".gif")}
+        media.validate_captures(self.players, bundled)
+
+    def test_feature_previews_use_each_players_animation_and_reduced_motion_still(self):
+        config = site.load_players_config(self.files["players-config.js"])
+        catalog = site.site_features.Catalog(config)
+        for player in self.players:
+            folder = Path(player["media"]["hero"]).parent
+            tiles = site.player_adds(config, catalog, player, self.frames)
+            for style in ("disc", "scope", "stereo-wave"):
+                path = folder / ("now-playing-" + style)
+                self.assertIn(f'<source media="(prefers-reduced-motion: reduce)" srcset="/{path}.png">', tiles)
+                self.assertIn(f'src="{path}.gif"', tiles)
+
     def test_cover_full_is_specific_to_the_neo_hero(self):
         home = media.player_screens((site.SITE / "index.html").read_text(), self.players, self.frames)
         cover = home.split('data-deck-panel="cover"', 1)[1].split("</div>", 1)[0]
@@ -118,6 +134,11 @@ class PublicationMediaTests(unittest.TestCase):
         self.assertIn('src="assets/screens/echo-mini/now-playing-vu.gif" width="320" height="170"', animated)
         self.assertIn('src="assets/screens/fosi-neo/now-playing-vu.gif" width="240" height="320"', animated)
         for prefix in ("", "echo-mini/", "fosi-neo/"):
+            self.assertIn(f'src="assets/screens/{prefix}now-playing-full.png"', guide)
+            for style in ("scope", "stereo-wave"):
+                path = f'assets/screens/{prefix}now-playing-{style}'
+                self.assertIn(f'href="{path}.gif"', guide)
+                self.assertIn(f'srcset="/{path}.png"', guide)
             still = f'/assets/screens/{prefix}now-playing-vu.png'
             self.assertIn(f'<source media="(prefers-reduced-motion: reduce)" srcset="{still}">', animated)
             self.assertIn(f'href="{still[1:-4]}.gif"', guide)

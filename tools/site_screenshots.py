@@ -118,10 +118,8 @@ def portrait_view(case, defaults):
         # The last row is the only one whose whole label fits while selected.
         route = route[:2] + route[4:] + ["up"]
     swap = {"down": "up", "up": "down"}
-    # A tap followed by a hold adjusts playback volume. Unlike menu navigation,
-    # the volume rocker keeps its direction in upright portrait.
-    oriented = [key if route[i + 1:i + 2] == [key + ":held"] else swap.get(key, key)
-                for i, key in enumerate(route)]
+    # Swap menu taps only. Volume holds keep their physical direction in portrait.
+    oriented = [swap.get(key, key) for key in route]
     name = case["name"] + "-portrait"
     return {"name": name, "file": name + ".png", "expected_title": case["expected_title"],
             "keys": setup + oriented,

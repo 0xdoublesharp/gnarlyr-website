@@ -678,9 +678,9 @@
       "translation": "Explorar “Botões” no Gnarlyr Deck"
     },
     "home.a053": {
-      "source": "Button and wheel assignments in Gnarlyr Deck",
-      "source_sha256": "915dc21d280dd92894c4325eba5593e45cfa0443a040f772ffbc8e30328e9c96",
-      "translation": "Funções dos botões e da roda no Gnarlyr Deck"
+      "source": "Gnarlyr Deck previewing a change to open Up Next by holding Center on DAP Neo",
+      "source_sha256": "6404c28139359c38a2b9939012a836db90a034526b1a3990c128076d5aae45e9",
+      "translation": "Gnarlyr Deck mostra uma alteração para abrir “Up Next” ao manter pressionado o botão central do DAP Neo"
     },
     "home.a054": {
       "source": "Gnarlyr Deck views",

@@ -9,14 +9,14 @@ SITE = Path(__file__).resolve().parents[1] / "site"
 BRAND = shots.IDENTITY["name"]
 TOUR = f"{BRAND}-Player-Tour.html"
 SCENES = ("home", "cover-flow", "now-playing", "now-playing-cassette", "now-playing-vu",
-          "now-playing-spectrum", "now-playing-scope", "up-next", "mixtapes", "quick-settings", "controls",
+          "now-playing-spectrum", "now-playing-scope", "now-playing-stereo-wave", "up-next", "mixtapes", "quick-settings", "controls",
           "theme-vice-86", "theme-desktop-98", "theme-pocket-scope")
 
 # The order is editorial. Every capture must belong to a row, even if it isn't a tour stop.
 # A -portrait or -landscape row falls back to the plain capture on a player already turned that way.
 SECTIONS = {
     "Now Playing": "now-playing-cassette now-playing now-playing-full now-playing-vu now-playing-spectrum "
-                   "now-playing-scope now-playing-style lyrics scrub-preview audiobook-chapters",
+                   "now-playing-scope now-playing-stereo-wave now-playing-style lyrics scrub-preview audiobook-chapters",
     "Home & library": "home home-playing music album-list cover-flow artist-albums artists album-artists "
                       "all-songs genres my-tags combined-library favorites playlists smart-lists search search-results "
                       "books book-page",
@@ -40,16 +40,18 @@ SECTIONS = {
     "Languages": "home-es home-fr home-de home-ru",
     "Portrait": "home-portrait music-portrait cover-flow-portrait now-playing-portrait now-playing-full-portrait "
                 "now-playing-cassette-portrait now-playing-spectrum-portrait now-playing-vu-portrait "
-                "now-playing-scope-portrait up-next-portrait mixtapes-portrait search-portrait "
+                "now-playing-scope-portrait now-playing-stereo-wave-portrait up-next-portrait mixtapes-portrait search-portrait "
                 "quick-settings-portrait controls-portrait "
                 "settings-portrait",
-    "Landscape": "home-landscape cover-flow-landscape now-playing-landscape now-playing-cassette-landscape "
+    "Landscape": "home-landscape cover-flow-landscape now-playing-landscape now-playing-full-landscape "
+                 "now-playing-cassette-landscape now-playing-stereo-wave-landscape "
                  "now-playing-vu-landscape now-playing-spectrum-landscape now-playing-scope-landscape "
                  "up-next-landscape quick-settings-landscape",
 }
 LABELS = {
     "now-playing": "Cover", "now-playing-full": "Cover Full", "now-playing-cassette": "Cassette",
     "now-playing-vu": "VU meters", "now-playing-spectrum": "Spectrum", "now-playing-scope": "Audio Scope",
+    "now-playing-stereo-wave": "Stereo Wave", "now-playing-disc": "MixCD",
     "scrub-preview": "Seek preview",
     "artist-albums": "Albums by artist", "track-actions": "Track actions", "track-delete-confirm": "Delete confirmation",
     "audiobook-chapters": "Audiobook chapters", "home-playing": "Home during playback", "power": "Battery options",

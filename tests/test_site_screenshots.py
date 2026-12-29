@@ -184,16 +184,16 @@ class ScreenshotConfigTests(unittest.TestCase):
         for model in ("echo", "echo-mini", "fosi-neo"):
             cases = {scene["name"]: scene for scene in shots.load_config(shots.DEFAULT_CONFIG, model)["screens"]}
             for style, interval in (("cassette", 80 if model == "fosi-neo" else 60),
-                                    ("spectrum", 100), ("vu", 100), ("scope", 50), ("disc", 80)):
+                                    ("spectrum", 100), ("vu", 100), ("scope", 50), ("stereo-wave", 50), ("disc", 80)):
                 name = f"now-playing-{style}"
                 with self.subTest(model=model, style=style):
                     self.assertEqual(cases[name]["animation_interval_ms"], interval)
                     self.assertEqual(shots.animation_end(341, interval),
                                      341 + (12000 - interval) // 16)
-                    if model != "fosi-neo" and style in ("vu", "spectrum", "scope"):
+                    if model != "fosi-neo" and style in ("vu", "spectrum", "scope", "stereo-wave"):
                         for suffix in ("", "-portrait"):
-                            self.assertEqual(cases[name + suffix]["keys"][-4:],
-                                             ["down", "down:held", "down", "down:held"])
+                            # A tap before a hold skips or seeks on 1.1, changing the demo track.
+                            self.assertEqual(cases[name + suffix]["keys"][-3:], ["back", "down:held", "down:held"])
 
     def test_native_and_theme_sources_cannot_escape_the_capture_inputs(self):
         for field, value in (("native_snapshot", "../outside.ppm"),
