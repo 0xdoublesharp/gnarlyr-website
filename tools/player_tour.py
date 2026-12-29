@@ -48,7 +48,7 @@ SECTIONS = {
                  "up-next-landscape quick-settings-landscape",
 }
 LABELS = {
-    "now-playing": "Cover", "now-playing-full": "Full cover", "now-playing-cassette": "Cassette",
+    "now-playing": "Cover", "now-playing-full": "Cover Full", "now-playing-cassette": "Cassette",
     "now-playing-vu": "VU meters", "now-playing-spectrum": "Spectrum", "now-playing-scope": "Audio Scope",
     "scrub-preview": "Seek preview",
     "artist-albums": "Albums by artist", "track-actions": "Track actions", "track-delete-confirm": "Delete confirmation",
@@ -112,6 +112,8 @@ def tour_data(players, files, *, offline=False):
         screens = []
         prefix = "assets/screens/" + ("" if model == "echo" else model + "/")
         stops = {key: i for i, key in enumerate(SCENES)}
+        if model == "fosi-neo":
+            stops["now-playing-full"] = stops.pop("now-playing")
         for key, group in rows:
             case = chosen[key]
             path = prefix + case["file"]

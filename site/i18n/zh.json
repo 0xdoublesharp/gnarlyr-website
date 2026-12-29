@@ -468,14 +468,14 @@
       "translation": "主题"
     },
     "home.a025": {
-      "source": "Gnarlyr Now Playing Cover screen showing album artwork and audio format",
-      "source_sha256": "7ceb18cc763e92ff07eb9b0fe0e01069edcfefe622ac7921e7b9db92581a1464",
-      "translation": "Gnarlyr 的封面播放界面，显示专辑封面和音频格式"
+      "source": "Explore Now Playing styles",
+      "source_sha256": "f63b6fe98fa79abd2364d8550b8bbd38c5645d9bca060ca23f1e654805e99551",
+      "translation": "查看“正在播放”界面样式"
     },
     "home.a026": {
-      "source": "Gnarlyr Now Playing Cover screen showing album artwork and FLAC 24-bit playback",
-      "source_sha256": "38dadfe01a7f489fd6e96506f194f9476d995a81901ae7a783d0176363219dc3",
-      "translation": "Gnarlyr 的封面播放界面，显示专辑封面和正在播放的 24 位 FLAC 音频"
+      "source": "Gnarlyr Now Playing with album art, track title, and artist",
+      "source_sha256": "e7fbff6ea97a4b39c8f3ed6dd60d89dcebcc87091e7fe13d019bd1fffee904f2",
+      "translation": "Gnarlyr 的“正在播放”界面，显示专辑封面、曲名和艺人"
     },
     "home.a027": {
       "source": "Gnarlyr Now Playing VU meters screen",
@@ -503,9 +503,9 @@
       "translation": "“正在播放”界面样式"
     },
     "home.m122": {
-      "source": "Cover",
-      "source_sha256": "fa8d84566676ee2ee6627116304e7eef7c9b06875d230435a4b23264fcc34f98",
-      "translation": "封面"
+      "source": "<span data-player-panel=\"echo echo-mini\">Cover</span><span data-player-panel=\"fosi-neo\" hidden>Cover Full</span>",
+      "source_sha256": "075ffb6d8c78682f304251881013c77b817b0fad1c394c6316695a08846ca7a1",
+      "translation": "<span data-player-panel=\"echo echo-mini\">封面</span><span data-player-panel=\"fosi-neo\" hidden>全屏封面</span>"
     },
     "home.m123": {
       "source": "<span data-player-panel=\"echo echo-mini\">Cassette</span><span data-player-panel=\"fosi-neo\" hidden>Reel-to-reel</span>",

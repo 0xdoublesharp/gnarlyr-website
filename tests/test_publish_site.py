@@ -651,6 +651,18 @@ class StalledToolTests(unittest.TestCase):
 
 
 class StylesheetPublicationTests(unittest.TestCase):
+    def test_player_frame_versions_flow_through_the_stylesheet_to_html(self):
+        files = {"assets/players/neo.svg": b"case", "styles.css": b'.frame{background:url("assets/players/neo.svg")}',
+                 "index.html": b'<link href="styles.css">'}
+        for image in (b"case", b"new case"):
+            files["assets/players/neo.svg"] = image
+            publisher.version_links(files, ["styles.css"])
+            publisher.version_links(files, ["index.html"])
+            artwork = hashlib.sha256(image).hexdigest()[:12].encode()
+            css = hashlib.sha256(files["styles.css"]).hexdigest()[:12].encode()
+            self.assertIn(b'url("assets/players/neo.svg?v=' + artwork + b'")', files["styles.css"])
+            self.assertIn(b'href="styles.css?v=' + css + b'"', files["index.html"])
+
     def test_css_changes_get_new_urls_without_mutating_source_pages(self):
         scratch = Path("/Volumes/Scratch/SnowskyEcho/tmp")
         self.assertTrue(Path("/Volumes/Scratch").is_mount())

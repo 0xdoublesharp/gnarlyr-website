@@ -361,7 +361,7 @@
     const previewControls = new Map([
       ['theme-preview-screen', ['screen', ['home', 'list', 'now_playing', 'settings', 'splash']]],
       ['theme-preview-orientation', ['orientation', ['landscape', 'portrait']]],
-      ['theme-preview-mode', ['mode', ['cover', 'cassette', 'vu', 'spectrum']]],
+      ['theme-preview-mode', ['mode', ['cover', 'cover_full', 'cassette', 'vu', 'spectrum']]],
     ]);
     document.addEventListener('change', ({ target }) => {
       const entry = target?.tagName === 'SELECT' && previewControls.get(target.id);

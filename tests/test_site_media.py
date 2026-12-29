@@ -89,6 +89,15 @@ class PublicationMediaTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, name):
             media.validate_captures(self.players, images)
 
+    def test_cover_full_is_specific_to_the_neo_hero(self):
+        home = media.player_screens((site.SITE / "index.html").read_text(), self.players, self.frames)
+        cover = home.split('data-deck-panel="cover"', 1)[1].split("</div>", 1)[0]
+        self.assertIn('src="assets/screens/now-playing.png"', cover)
+        self.assertIn('src="assets/screens/echo-mini/now-playing.png"', cover)
+        self.assertIn('src="assets/screens/fosi-neo/now-playing-full.png" width="240" height="320"', cover)
+        self.assertNotIn('src="assets/screens/fosi-neo/now-playing.png"', cover)
+        self.assertIn('src="assets/screens/fosi-neo/now-playing.png"', home)
+
     def test_guides_and_gallery_use_native_screens(self):
         source = (site.SITE / "docs.html").read_text()
         guide = media.guide_figures(source, self.players, self.frames)
@@ -130,8 +139,11 @@ class PublicationMediaTests(unittest.TestCase):
             self.assertEqual(re.findall(r'data-scene="([^"]+)"', panel), keys)
             self.assertEqual(panel.count("data:image/png;base64,"), len(keys))
             stops = re.findall(r'data-scene="([^"]+)"[^>]+data-stop="(\d+)"', panel)
+            expected = list(player_tour.SCENES)
+            if player["id"] == "fosi-neo":
+                expected[expected.index("now-playing")] = "now-playing-full"
             self.assertEqual({key: int(n) for key, n in stops},
-                             {key: n for n, key in enumerate(player_tour.SCENES)})
+                             {key: n for n, key in enumerate(expected)})
 
     def test_release_tour_identifies_the_firmware_checkout(self):
         commit = subprocess.check_output(["git", "-C", site.FIRMWARE, "rev-parse", "HEAD"], text=True).strip()

@@ -1272,6 +1272,24 @@ def add_discovery_pages(files):
     bind_shop_links(files, config)
 
 
+def _select_now_playing(hero, selected):
+    """Keep the initial panel, its link and its tab in sync before site.js runs."""
+    def panel(match):
+        tag, space, link = match.groups()
+        active = _attributes(tag)["data-deck-panel"] == selected
+        tag = _set_class(tag, "is-active", active)
+        tag = _set_attribute(tag, "aria-hidden", str(not active).lower())
+        return tag + space + _set_attribute(link, "tabindex", "0" if active else "-1")
+
+    def tab(match):
+        active = _attributes(match[0])["data-deck-tab"] == selected
+        tag = _set_attribute(match[0], "aria-selected", str(active).lower())
+        return _set_attribute(tag, "tabindex", "0" if active else "-1")
+
+    hero = re.sub(r'(<div [^>]*data-deck-panel="[^"]+"[^>]*>)(\s*)(<a [^>]*>)', panel, hero)
+    return re.sub(r'<button [^>]*data-deck-tab="[^"]+"[^>]*>', tab, hero)
+
+
 def player_hub(source, files, config, player):
     """Turn the homepage into the player's hub: keep its hero (h1 and pitch follow below) and the
     shared header and footer, and build the rest from the player's data. Release, shop and track
@@ -1282,7 +1300,7 @@ def player_hub(source, files, config, player):
     hero = re.search(r'<section class="hero"[^>]*>.*?</div></section>', main[0], re.S)
     if not hero:
         raise ValueError("index.html needs a hero inside <main> for the player hubs")
-    hero = hero[0]
+    hero = _select_now_playing(hero[0], "cover" if player["id"] == "fosi-neo" else "cassette")
     for pattern, replacement in ((r'<div class="actions hero-paths">.*?</div>', site_hub.paths(player)),
                                  (r'\n?<div class="player-switcher".*?<div class="player-switcher-tabs">.*?</div>\s*</div>', ""),
                                  (r'\n?<div class="actions hero-next">.*?</div>', ""),
@@ -1466,6 +1484,8 @@ def public_files(*, alpha_preview=False, captures=None):
     bind_release_labels(files)
     files["site.js"] = site_script(files["site.js"], files["players-config.js"])
     version_studio_modules(files)
+    # Hash the root stylesheet after its player artwork has been versioned.
+    version_links(files, ["styles.css"])
     version_links(files, [name for name in files if name.endswith(".html")])
     if sum(map(len, files.values())) > 64 * 1024 * 1024:
         raise SystemExit("Public site exceeds the 64 MiB publication limit")
@@ -1488,7 +1508,9 @@ def version_links(files, pages):
         return match[1] + (b"/" if absolute else b"") + assets[key] + separator + fragment + match[3]
 
     for name in pages:
-        files[name] = re.sub(rb"""((?:href|src|srcset)=["'])([^"']+)(["'])""", version_link, files[name])
+        pattern = (rb"""(url\(["'])(assets/[^"']+)(["']\))""" if name.endswith(".css")
+                   else rb"""((?:href|src|srcset)=["'])([^"']+)(["'])""")
+        files[name] = re.sub(pattern, version_link, files[name])
 
 
 def add_player_paths(files):

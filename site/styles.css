@@ -2003,9 +2003,10 @@ footer nav a:is(:hover, [aria-current="page"]) { background: none; color: var(--
 /* The shared decks keep all three players in the DOM. Frame the visible capture
    so mixed galleries, animated pictures and the hardware panel agree. */
 :is(.screen-image, .device-display):has(img[src*="/fosi-neo/"]:not([hidden])),
-.theme-preview-stage[data-player="fosi-neo"] .screen-image {
+.theme-preview-stage[data-player="fosi-neo"] .screen-image,
+.echo-body[data-player="fosi-neo"] {
   position: relative;
-  max-width: 232px;
+  max-width: var(--neo-width, 232px);
   aspect-ratio: 1 / 2;
   margin-inline: auto;
   padding: 0;
@@ -2044,8 +2045,9 @@ footer nav a:is(:hover, [aria-current="page"]) { background: none; color: var(--
 
   /* Turn the case around the native landscape capture, with the wheel on the right. */
   &:has(img[src*="-landscape"]:not([hidden])),
+  &[data-orientation="landscape"],
   .theme-preview-stage[data-orientation="landscape"] & {
-    max-width: 464px;
+    max-width: calc(2 * var(--neo-width, 232px));
     aspect-ratio: 2 / 1;
     border-radius: 8.5% / 17%;
 
@@ -2670,6 +2672,8 @@ html:is([lang="ja"], [lang="zh"]) .home h2 { line-height: 1.35; letter-spacing: 
 }
 
 @media (max-width: 480px) {
+  .hero-player .deck-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-player .deck-tab { justify-content: center; min-height: 40px; }
   .hardware-perks { grid-template-columns: minmax(0, 1fr); }
   .terminal-body, .verify-copy { padding-inline: 14px; }
   .cmd { padding-left: 3ch; text-indent: -3ch; }

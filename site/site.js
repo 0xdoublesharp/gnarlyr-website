@@ -1767,6 +1767,7 @@
     const playerGuide = document.querySelector('[data-player-guide]');
     const modelGuides = [...document.querySelectorAll('.model-guide[id]')];
     let activePlayer = DEFAULT_PLAYER;
+    let selectNowPlaying;
     let activeTarget = normalizeTarget(DEFAULT_PLAYER) || DEFAULT_PLAYER;
     let activeTrack = defaultTrack(DEFAULT_PLAYER);
 
@@ -2312,6 +2313,7 @@
         || (normalizePlayer(activeTarget) === normalized ? activeTarget : null)
         || (storedTarget && normalizePlayer(storedTarget) === normalized ? storedTarget : null)
         || normalizeTarget(normalized);
+      const playerChanged = activePlayer !== normalized;
       activePlayer = normalized;
       activeTarget = nextTarget || normalizeTarget(normalized);
       if (options.persist !== false) {
@@ -2340,6 +2342,7 @@
         const shouldHide = !matchesPlayerScope(scope, activePlayer, activeTarget);
         if (panel.hidden !== shouldHide) panel.hidden = shouldHide;
       }
+      if (playerChanged) selectNowPlaying?.();
 
       for (const card of playerCards) {
         card.classList.toggle('is-selected', matchesPlayerScope(card.dataset.playerCard, activePlayer, activeTarget));
@@ -2794,6 +2797,10 @@
         const themeHost = deck.closest('.theme-strip');
         if (themeHost) themeHost.dataset.activeTheme = key;
       };
+      if (deck.dataset.deck === 'now-playing') {
+        selectNowPlaying = () => activateLocal(activePlayer === 'fosi-neo' ? 'cover' : 'cassette', false);
+        selectNowPlaying();
+      }
       if (syncGroup) {
         if (!deckActivators.has(syncGroup)) deckActivators.set(syncGroup, []);
         deckActivators.get(syncGroup).push(activateLocal);

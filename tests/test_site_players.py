@@ -771,6 +771,23 @@ class PlayerPathTests(unittest.TestCase):
     def setUpClass(cls):
         cls.files = built_site()
 
+    def test_hub_shows_the_default_playback_view_before_javascript(self):
+        for slug in ("snowsky-echo", "snowsky-echo-mini", "fosi-dap-neo"):
+            with self.subTest(slug=slug):
+                default = "cover" if slug == "fosi-dap-neo" else "cassette"
+                page = self.files[f"{slug}/index.html"].decode()
+                hero = page.split('data-deck="now-playing"', 1)[1].split("</figure>", 1)[0]
+                tags = [publish_site._attributes(tag) for tag in publish_site._OPENING_TAG.findall(hero)]
+                self.assertEqual([t["data-deck-tab"] for t in tags if t.get("aria-selected") == "true"], [default])
+                self.assertEqual([t["data-deck-panel"] for t in tags if "is-active" in t.get("class", "").split()], [default])
+                for i, tag in enumerate(tags):
+                    if "data-deck-panel" in tag:
+                        active = tag["data-deck-panel"] == default
+                        self.assertEqual(tag["aria-hidden"], str(not active).lower())
+                        self.assertEqual(tags[i + 1]["tabindex"], "0" if active else "-1")
+                    if "data-deck-tab" in tag:
+                        self.assertEqual(tag["tabindex"], "0" if tag["data-deck-tab"] == default else "-1")
+
     def test_player_tour_assets_preserve_the_navigation_and_footer_around_each_hub(self):
         files = {**self.files, "players.html": b'<section class="player-tour"></section>'}
         config = publish_site.load_players_config(files["players-config.js"])

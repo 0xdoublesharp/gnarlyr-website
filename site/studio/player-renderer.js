@@ -5,7 +5,7 @@ import { drawText, descents, textRun } from './player-font.js';
 import { ROLES, STYLES } from './gtheme-codec.js';
 
 export const SCREENS = { home: 'Home', list: 'Music', now_playing: 'Now Playing', settings: 'Settings', splash: 'Splash' };
-export const MODES = { cover: 'Cover', cassette: 'Cassette', vu: 'VU', spectrum: 'Spectrum' };
+export const MODES = { cover: 'Cover', cover_full: 'Cover Full', cassette: 'Cassette', vu: 'VU', spectrum: 'Spectrum' };
 export const HOME_ROWS = ['Music', 'My Mixes', 'Recap', 'USB mode', 'Clock', 'Settings'];
 export const LIST_ROWS = ['Albums', 'Artists', 'Album artists', 'Genres', 'Folders', 'Songs', 'Playlists', 'Favorites'];
 export const SETTINGS_ROWS = ['Display & text', 'Playback', 'Audio', 'Storage', 'Bluetooth', 'Language', 'About'];
@@ -153,7 +153,7 @@ export function selectAsset(assets, slot, orientation, textSize, panel) {
   return best;
 }
 
-function cover(surface, theme, x, y, size, { missingCover, albumArt }) {
+function cover(surface, theme, x, y, size, { missingCover, albumArt, mode }) {
   const p = surface.palette;
   for (let row = 0; row < size; row++) {
     surface.fill(x, y + row, size, 1, interpolate(p[roleIndex.backdrop_top], p[roleIndex.backdrop_bottom], row, size), roleIndex.backdrop_top);
@@ -185,12 +185,12 @@ function cover(surface, theme, x, y, size, { missingCover, albumArt }) {
       surface.fill(cx - reach, cy + step, 2 * reach + 1, stripe < 4 ? 1 : 2, p[roleIndex.backdrop_top]);
     }
   }
-  if (theme.base === 'classic') surface.frame(x, y, size, size, p[roleIndex.header_top]);
+  if (theme.base === 'classic' && mode !== 'cover_full') surface.frame(x, y, size, size, p[roleIndex.header_top]);
 }
 
 const sunsetColors = [rgb565(255, 210, 143), rgb565(255, 142, 149), rgb565(239, 85, 189)];
 
-function sunsetDisc(surface, x, y, size) {
+function sunsetDisc(surface, x, y, size, ink) {
   const radius = size * 8;
   const gaps = [118, 129, 154, 167].map((step) => Math.floor((step * size + 96) / 192));
   gaps[1] = Math.max(gaps[0] + 1, gaps[1]);
@@ -204,8 +204,8 @@ function sunsetDisc(surface, x, y, size) {
     const last = Math.floor((size * 16 - inset) / 16);
     if (first >= last) continue;
     const stop = Math.floor((2 * row + 1) * 128 / size);
-    const color = stop < 120 ? interpolate(sunsetColors[0], sunsetColors[1], stop, 120) :
-      interpolate(sunsetColors[1], sunsetColors[2], stop - 120, 136);
+    const color = ink ?? (stop < 120 ? interpolate(sunsetColors[0], sunsetColors[1], stop, 120) :
+      interpolate(sunsetColors[1], sunsetColors[2], stop - 120, 136));
     surface.fill(x + first, y + row, last - first, 1, color);
     surface.pixel(x + first - 1, y + row, color, Math.floor((first * 16 - inset) * 15 / 16));
     surface.pixel(x + last, y + row, color, Math.floor((size * 16 - inset - last * 16) * 15 / 16));
@@ -623,6 +623,106 @@ function playingFrame(width, height, portrait, mode, large) {
   };
 }
 
+function fullCoverLines(value, width, size, bold, limit) {
+  if (limit === 1) return [value];
+  // textRun clamps to the box, so measure one extra pixel to detect overflow.
+  const box = { x: 0, y: 0, width: width + 1, height: size };
+  const lines = [];
+  let line = '';
+  for (const word of value.split(/\s+/)) {
+    const next = line ? line + ' ' + word : word;
+    if (line && lines.length < limit - 1 && textRun(next, box, size, bold, 'left').width > width) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  return [...lines, line];
+}
+
+// The firmware's edge-to-edge frame replaces the normal backdrop and heading.
+// The upright Neo alone reserves its status bar above the square cover.
+function drawFullCover(surface, theme, get, options, size, portrait) {
+  const { width: w, height: h, palette } = surface;
+  const side = portrait ? w : h;
+  const neo = side === 240;
+  const mini = side === 170;
+  const upright = neo && portrait;
+  const pad = neo && !portrait ? 5 : w === 170 ? 4 : neo || mini ? 8 : 12;
+  const x = (portrait ? 0 : side) + pad;
+  const width = w - pad - x;
+  const header = upright ? 22 : 0;
+  cover(surface, theme, 0, header, side, options);
+  for (const [i, role] of ['accent', 'accent_alt'].entries()) {
+    if (portrait) surface.role(0, header + side + i, w, 1, role);
+    else surface.role(side + i, 0, 1, h, role);
+  }
+
+  const strip = upright ? 0 : (portrait ? side : 0) + 3;
+  const gauge = w - pad - 25;
+  if (upright) {
+    surface.role(0, 0, w, header, 'header_background');
+    const logo = get('icon_logo');
+    if (logo) surface.image(logo, x, 4, logo.width, logo.height);
+    else sunsetDisc(surface, x, 4, 14, palette[roleIndex.header_text]);
+    surface.label('11:42', gauge - 58, 0, 54, header, 'header_text', 16,
+      { align: 'right', under: 'header_background' });
+  } else if (options.playing) {
+    for (let i = 0; i < 10; i++) {
+      const half = 5 - (i >> 1);
+      surface.role(x + i, strip + 10 - half, 1, 2 * half, 'accent');
+    }
+  } else {
+    for (const dx of [1, 7]) surface.role(x + dx, strip + 5, 3, 10, 'accent_alt');
+  }
+  const ink = upright ? 'header_text' : 'text';
+  const batteryY = strip + 5;
+  surface.frame(gauge, batteryY, 23, 10, palette[roleIndex[ink]]);
+  surface.role(gauge + 23, batteryY + 3, 2, 4, ink);
+  surface.role(gauge + 2, batteryY + 2, 15, 6, ink);
+
+  const barY = h - (upright ? 10 : 29);
+  const title = options.title || 'Late Night Signals';
+  const narrow = neo && !portrait;
+  const fits = !narrow || title.split(/\s+/).every(word =>
+    textRun(word, { x: 0, y: 0, width: width + 1, height: 23 }, 18, true, 'left').width <= width);
+  const titleSize = neo ? (fits ? 18 : 16) : mini ? { 18: 16, 22: 18, 26: 22 }[size] : size;
+  const bold = fits && (!mini || size === 22);
+  const artistSize = neo ? 16 : titleSize;
+  const titleHeight = titleSize + descents[titleSize];
+  const artistHeight = artistSize + descents[artistSize];
+  const gap = neo ? 2 : mini ? 0 : 3;
+  const top = (portrait ? side : 0) + 26;
+  const titles = fullCoverLines(title, width, titleSize, bold, upright ? 1 : narrow ? 3 : 2);
+  const artistWidth = upright ? width - 76 - pad : width;
+  const artists = fullCoverLines(options.artist || 'The Night Drive', artistWidth, artistSize, false, narrow ? 2 : 1);
+  const linesHeight = titles.length * (titleHeight + gap) + artists.length * (artistHeight + gap) - gap;
+  const titleY = upright ? header + side + 3 :
+    top + Math.max(0, (barY - 5 - top - linesHeight) >> 1);
+  const artistY = upright ? barY - 23 : titleY + titles.length * (titleHeight + gap) + (narrow ? 5 : 0);
+  titles.forEach((line, i) => surface.label(line, x, titleY + i * (titleHeight + gap), width,
+    Math.min(titleHeight, artistY - titleY), 'text', titleSize, { bold, ellipsize: true }));
+  artists.forEach((line, i) => surface.label(line, x, artistY + i * (artistHeight + gap),
+    artistWidth, artistHeight, 'accent', artistSize, { ellipsize: true }));
+
+  const volume = options.volume !== undefined;
+  const timeY = upright ? artistY : barY + 7;
+  const elapsed = options.elapsed || '1:24';
+  if (!neo) surface.label(volume ? 'Volume' : elapsed, x, timeY, width >> 1, 20, 'text', 16);
+  const time = volume ? String(options.volume) : neo ? elapsed : options.remaining || '-2:30';
+  const timeWidth = upright ? 76 : neo ? width : width >> 1;
+  surface.label(time, w - pad - timeWidth, timeY, timeWidth, 20, volume ? 'accent' : 'text', 16,
+    { align: neo && !portrait ? 'center' : 'right' });
+  const progress = volume ? options.volume / 100 : options.progress ?? .36;
+  const filled = Math.max(0, Math.min(width, Math.floor(width * progress)));
+  const thumb = neo ? 3 : 2;
+  const reach = neo ? 3 : 2;
+  const cursor = x + Math.max(0, filled - thumb);
+  surface.role(x, barY + 1, width, 2, 'divider');
+  surface.role(x, barY, filled, 4, volume ? 'accent_alt' : 'accent');
+  if (neo) surface.role(cursor - 1, barY, thumb + 2, 4, 'background');
+  surface.role(cursor, barY - reach, thumb, 4 + 2 * reach, 'text');
+}
+
 function drawPlaying(surface, theme, get, options, size, portrait) {
   const { width: w, height: h, palette: p } = surface;
   const mode = options.mode;
@@ -713,6 +813,8 @@ export function renderPlayer(theme, options = {}) {
     }
     surface.label('Gnarlyr', 8, art ? (height - line) >> 1 : top + mark + 6, width - 16, line,
       'text', size, { bold: true, align: 'center' });
+  } else if (screen === 'now_playing' && mode === 'cover_full') {
+    drawFullCover(surface, theme, get, options, size, portrait);
   } else {
     const cassette = screen === 'now_playing' && mode === 'cassette';
     if (!cassette || portrait) drawHeader(surface, theme, get, cassette ? '' : SCREENS[screen], options.statusSlot);

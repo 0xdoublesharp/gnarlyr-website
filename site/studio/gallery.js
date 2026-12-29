@@ -273,9 +273,10 @@ function playMotion() {
 
 function syncPreviewPlayer() {
   const neo = previewPlayer.value === 'fosi-neo';
-  // Start each case in its usual orientation. Keep any manual rotation while browsing themes.
+  // Keep manual rotation and playback choices while browsing themes on the same player.
   if (neo !== (previewStage.dataset.player === 'fosi-neo')) {
     previewOrientation.value = neo ? 'portrait' : 'landscape';
+    previewMode.value = neo ? 'cover_full' : 'cover';
   }
   previewStage.dataset.player = previewPlayer.value;
   const cassette = previewMode.querySelector('option[value="cassette"]');

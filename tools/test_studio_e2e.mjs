@@ -133,9 +133,17 @@ export async function galleryNavigation(page, url) {
 	assert.equal(await dialog.locator("h2").textContent(), "Last Train");
 	await dialog.locator("canvas").waitFor();
 	assert.match(await dialog.locator("#theme-preview-meta").textContent(), /By Doublesharp .*v\d+\./);
-	for (const [id, size] of [["echo-mini", [320, 170]], ["fosi-neo", [320, 240]], ["echo", [480, 222]]]) {
+	for (const [id, size] of [["echo-mini", [320, 170]], ["fosi-neo", [240, 320]], ["echo", [480, 222]]]) {
 		await dialog.getByLabel("Player", { exact: true }).selectOption(id);
 		assert.deepEqual(await dialog.locator("canvas").evaluate(c => [c.width, c.height]), size);
+		const mode = dialog.getByLabel("Playback view");
+		assert.equal(await mode.inputValue(), id === "fosi-neo" ? "cover_full" : "cover");
+		if (id === "fosi-neo") {
+			await mode.selectOption("vu");
+			await dialog.getByLabel("Orientation", { exact: true }).selectOption("landscape");
+			assert.deepEqual(await dialog.locator("canvas").evaluate(c => [c.width, c.height]), [320, 240]);
+			assert.equal(await mode.inputValue(), "vu");
+		}
 	}
 	assert.match(await dialog.locator("#theme-changes").textContent(), /Colors .*Home wallpaper.*Icons/);
 	await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -296,7 +304,7 @@ export async function studioExports(
 				.click();
 			await page.locator("#run-preflight").click();
 			await page.getByText(/^Pack passed binary validation/).waitFor();
-			assert.equal(await page.locator("#contact-sheet canvas").count(), 8);
+			assert.equal(await page.locator("#contact-sheet canvas").count(), 9);
 			await page.getByRole("button", { name: "Portrait layout" }).click();
 			assert.equal(await page.locator("#orientation").inputValue(), "portrait");
 			assert.equal(await page.locator("#contrast").isChecked(), true);

@@ -62,8 +62,9 @@ export function loadFace(size, bold) {
 }
 
 export function loadTextSize(size) {
+  // Compact Now Playing layouts also use 18px titles and bylines at larger text sizes.
   return Promise.all([loadFace(size, false), loadFace(size, true), loadFace(16, false),
-    loadFace(22, true), ...(size === 26 ? [loadFace(22, false)] : [])]);
+    loadFace(18, false), loadFace(18, true), loadFace(22, true), ...(size === 26 ? [loadFace(22, false)] : [])]);
 }
 
 export function textRun(value, area, size, bold, align, ellipsize = false) {

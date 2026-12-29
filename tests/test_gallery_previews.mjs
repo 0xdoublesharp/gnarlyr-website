@@ -19,7 +19,8 @@ import {
   fetchCatalog,
   filterDeployedThemes,
 } from '../site/studio/catalog.js';
-import { drawText, loadFace, setFaceLoader, textRun } from '../site/studio/player-font.js';
+import { drawText, loadFace, loadTextSize, parseFace, setFaceLoader, textRun } from '../site/studio/player-font.js';
+import { renderPlayer } from '../site/studio/player-renderer.js';
 import { decodePng, encodePng } from '../site/studio/png.js';
 
 const run = promisify(execFile);
@@ -171,6 +172,24 @@ test('render_gallery_previews.mjs --check fails cleanly when a preview is missin
     assert.equal(existsSync(join(outDir, 'dcc.png')), true);
   } finally {
     await rm(work, { recursive: true, force: true });
+  }
+});
+
+test('DAP Neo portrait Now Playing uses real 18px title glyphs from a cold medium or large preview', async (t) => {
+  t.after(() => setFaceLoader(null));
+  const core = await extractCoreFont(firmwareDir);
+  const face = name => name === 'inter_regular_16_core' ? core :
+    readFile(join(firmwareDir, 'firmware/src/fonts/packs', name + '.bin'));
+  const glyphs = parseFace(await face('inter_semibold_18'));
+  const title = 'Wide Mix';
+  const expected = [...title].reduce((width, letter) => width + glyphs.get(letter.codePointAt(0)).advance, 0);
+  for (const [textSize, size] of [['medium', 22], ['large', 26]]) {
+    setFaceLoader(face);
+    await loadTextSize(size);
+    const frame = renderPlayer({ palette: new Uint16Array(20) }, {
+      display: { width: 320, height: 240 }, orientation: 'portrait', screen: 'now_playing', textSize, title,
+    });
+    assert.equal(frame.labels.find(label => label.value === title).width, expected, textSize);
   }
 });
 

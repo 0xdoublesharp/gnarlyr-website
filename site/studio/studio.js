@@ -439,6 +439,7 @@ function syncArt(loadVariant = true) {
 
 function showAsset(target) {
   if (target.slot === 'cassette_label' || isCassetteAsset(target.slot)) setView({ screen: 'now_playing', mode: 'cassette' });
+  else if (target.slot === 'now_playing' && view.mode === 'cover_full') setView({ screen: target.slot, mode: 'cover' });
   else if (!Object.hasOwn(ICONS, target.slot)) setView({ screen: target.slot });
   if (target.orientation !== 'any') setView({ orientation: target.orientation });
 }
@@ -607,7 +608,7 @@ function initStyle() {
       const style = theme.style.filter((entry) => entry.target !== target || entry.kind !== kind);
       if (select.value !== '') style.push({ kind, target, value: Number(select.value) });
       commit({ ...theme, style });
-      const mode = ['cover', 'cassette'].includes(view.mode) && kind === 'scene' ? 'vu' : view.mode;
+      const mode = ['cover', 'cover_full', 'cassette'].includes(view.mode) && kind === 'scene' ? 'vu' : view.mode;
       setView({ screen: 'now_playing', mode });
       showView('preview');
     });
@@ -623,6 +624,7 @@ const cases = [
   ['Portrait layout', { screen: 'home', orientation: 'portrait' }],
   ['Selection highlight', { screen: 'list', selection: 2 }],
   ['Now Playing · Cover', { screen: 'now_playing', mode: 'cover' }],
+  ['Now Playing · Cover Full', { screen: 'now_playing', mode: 'cover_full' }],
   ['Now Playing · Cassette', { screen: 'now_playing', mode: 'cassette' }],
   ['Now Playing · VU', { screen: 'now_playing', mode: 'vu' }],
   ['Now Playing · Spectrum', { screen: 'now_playing', mode: 'spectrum' }],
@@ -641,7 +643,8 @@ async function preflight() {
     if (theme !== checked) return false;
     const model = previewTheme();
     let hotspots = 0;
-    const figures = cases.map(([label, options]) => {
+    const figures = cases.map(([label, overrides]) => {
+      const options = { ...previewDefaults(), ...overrides };
       const captionText = options.mode === 'cassette' && previewProfile.id === 'fosi-neo'
         ? 'Now Playing · Reel-to-reel' : label;
       const output = renderPlayer(model, { ...options, display: previewProfile.screen });
@@ -655,7 +658,7 @@ async function preflight() {
       const caption = create('figcaption');
       const inspect = create('button', captionText, { type: 'button' });
       inspect.addEventListener('click', () => {
-        setView({ screen: 'home', mode: 'cover', orientation: 'landscape', textSize: 'medium', selection: 0, ...options });
+        setView({ screen: 'home', textSize: 'medium', selection: 0, ...options });
         byId('contrast').checked = true;
         showView('preview');
         byId('echo').focus({ preventScroll: true });
@@ -760,7 +763,7 @@ async function useAudio(file) {
   audioArtist = file ? 'Local audio' : 'Synth demo';
   audioFormat = extension ? extension.toUpperCase() : file ? 'Local file' : 'Web Audio';
   audio.volume(volume);
-  setView({ screen: 'now_playing', mode: view.mode === 'cover' ? 'spectrum' : view.mode });
+  setView({ screen: 'now_playing', mode: ['cover', 'cover_full'].includes(view.mode) ? 'spectrum' : view.mode });
   showView('preview');
   updateAudio();
 }
@@ -1109,11 +1112,21 @@ function syncHardwareControls() {
   if (cassette) cassette.textContent = neo ? 'Reel-to-reel' : 'Cassette';
 }
 
+function previewDefaults() {
+  return previewProfile.id === 'fosi-neo'
+    ? { orientation: 'portrait', mode: 'cover_full' }
+    : { orientation: 'landscape', mode: 'cover' };
+}
+
 function setPreviewDevice(player = playerApi?.get?.()) {
   previewProfile = previewProfiles.get(explicitDevice || player) || previewProfiles.get('echo');
+  const body = byId('echo-body');
+  const neo = previewProfile.id === 'fosi-neo';
+  const changeDefaults = neo !== (body.dataset.player === 'fosi-neo');
+  body.dataset.player = previewProfile.id;
   syncHardwareControls();
   syncArt();
-  setView({});
+  setView(changeDefaults ? previewDefaults() : {});
 }
 
 function init() {

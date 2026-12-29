@@ -134,10 +134,16 @@ def player_screens(source, players, images):
             if model != "echo":
                 file = model + "/" + file
             name = "assets/screens/" + file
+            if model == "fosi-neo" and 'data-player-screen="cover"' in tag:
+                name = player["media"]["hero"]
             if name not in images:
                 raise ValueError(f"Missing gallery screen: {name}")
             width, height = image_size(images[name])
             frame = re.sub(r'width="\d+" height="\d+"', f'width="{width}" height="{height}"', tag.replace(path, name))
+            if model == "fosi-neo":
+                frame = frame.replace(' fetchpriority="high"', '')
+                if name == player["media"]["hero"]:
+                    frame = frame.replace('<img ', '<img fetchpriority="high" ')
             # Hidden variants should not download until the visitor selects that player.
             if 'loading=' not in frame:
                 frame = frame.replace("<img ", '<img loading="lazy" ')

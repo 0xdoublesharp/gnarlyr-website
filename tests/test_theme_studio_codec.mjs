@@ -546,6 +546,51 @@ test('preview cover art uses the right-hand artwork crop and retains the missing
   assert.deepEqual(placeholder.pixels, renderPlayer({ ...theme, assets: [] }, { ...options, albumArt: undefined, missingCover: true }).pixels);
 });
 
+test('Cover Full fills the DAP Neo below its status bar and keeps the elapsed time beside the artist', async () => {
+  const { renderPlayer, roleAt, MODES } = await import(new URL('player-renderer.js', studio));
+  assert.equal(MODES.cover_full, 'Cover Full');
+  const albumArt = asset('splash', 4, 2);
+  albumArt.pixels.set([0, 0, 0xf800, 0x07e0, 0, 0, 0x001f, 0xffff]);
+  const options = {
+    screen: 'now_playing', mode: 'cover_full', display: { width: 320, height: 240 }, orientation: 'portrait',
+    albumArt, title: 'A Delicate Dare', artist: 'Pacaya', elapsed: '0:05', progress: 1 / 6,
+  };
+  const wallpaper = asset('now_playing', 240, 320, { orientation: 'portrait' });
+  const model = { ...theme, base: 'classic', assets: [wallpaper] };
+  for (const textSize of ['small', 'medium', 'large']) {
+    const frame = renderPlayer(model, { ...options, textSize });
+    const pixel = (x, y) => frame.pixels[y * frame.width + x];
+    assert.deepEqual([pixel(0, 22), pixel(239, 22), pixel(0, 261), pixel(239, 261)],
+      [0xf800, 0x07e0, 0x001f, 0xffff]);
+    assert.equal(roleAt(frame, 120, 10), 'header_background');
+    assert.equal(roleAt(frame, 0, 262), 'accent');
+    assert.equal(roleAt(frame, 239, 263), 'accent_alt');
+    const labels = frame.labels.filter(label => label.y >= 264);
+    assert.deepEqual(labels.map(label => label.value), [options.title, options.artist, options.elapsed]);
+    const [title, artist, elapsed] = labels;
+    assert.equal(title.y, 265);
+    assert.equal(artist.y, 287);
+    assert.equal(artist.y, elapsed.y);
+    assert.ok(title.y + title.height <= artist.y && artist.x + artist.width < elapsed.x);
+    assert.ok(Number.isFinite(title.contrast));
+    assert.equal(roleAt(frame, 8, 310), 'accent');
+    assert.equal(roleAt(frame, 44, 310), 'text');
+    assert.equal(roleAt(frame, 231, 311), 'divider');
+    assert.equal(pixel(239, 319), theme.palette[0]);
+  }
+  const volume = renderPlayer(model, { ...options, volume: 72 });
+  assert.equal(volume.labels.at(-1).value, '72');
+  assert.equal(roleAt(volume, 100, 311), 'accent_alt');
+  const missing = renderPlayer(model, { ...options, missingCover: true });
+  assert.deepEqual(missing.pixels, renderPlayer(model, { ...options, missingCover: true, albumArt: undefined }).pixels);
+  const landscape = renderPlayer(model, { ...options, orientation: 'landscape' });
+  assert.equal(landscape.pixels[0], 0xf800);
+  assert.equal(landscape.pixels[239 * 320 + 239], 0xffff);
+  assert.ok(landscape.labels.every(label => label.x > 240 && label.x + label.width <= 320));
+  assert.deepEqual(renderPlayer(model, { ...options, mode: undefined }).pixels,
+    renderPlayer(model, { ...options, mode: 'cover' }).pixels);
+});
+
 test('Studio selects native artwork and centers the unscaled power frames on each panel', async () => {
   const { renderPlayer, selectAsset } = await import(new URL('player-renderer.js', studio));
   const panels = [asset('home', 480, 222), asset('home', 320, 170), asset('home', 320, 240)];
@@ -571,7 +616,7 @@ test('Studio renders each device at its native size in both orientations', async
   for (const { id, screen } of config.players) {
     for (const orientation of ['landscape', 'portrait']) {
       const size = orientation === 'portrait' ? [screen.height, screen.width] : [screen.width, screen.height];
-      for (const mode of ['cover', 'cassette', 'vu', 'spectrum']) {
+      for (const mode of ['cover', 'cover_full', 'cassette', 'vu', 'spectrum']) {
         const frame = renderPlayer(theme, { orientation, display: screen, screen: 'now_playing', mode });
         assert.deepEqual([frame.width, frame.height], size, `${id} ${orientation} ${mode}`);
         assert.equal(frame.pixels.length, size[0] * size[1]);
