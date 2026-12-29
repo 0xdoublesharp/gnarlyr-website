@@ -415,8 +415,8 @@ class FosiDapNeoSiteTests(unittest.TestCase):
         targets = self.players_config["targets"]
         self.assertNotIn("^MINIV898\\.IMG$", targets["echo-mini-512"]["assetPatterns"])
         self.assertIn("^MINIV898\\.IMG$", targets["echo-mini-512"]["stockAssetPatterns"])
-        self.assertNotIn("^DP3_V898\\.IMG$", targets["fosi-neo"]["assetPatterns"])
-        self.assertIn("^DP3_V898\\.IMG$", targets["fosi-neo"]["stockAssetPatterns"])
+        self.assertNotIn("^DP3_V598\\.IMG$", targets["fosi-neo"]["assetPatterns"])
+        self.assertIn("^DP3_V598\\.IMG$", targets["fosi-neo"]["stockAssetPatterns"])
 
     def test_install_checksum_hooks_exist_and_avoid_hardcoded_missing_checksums(self):
         install = self.pages["install.html"]

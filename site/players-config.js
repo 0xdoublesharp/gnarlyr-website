@@ -403,7 +403,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "player": "fosi-neo",
       "name": "Fosi Audio DAP Neo",
       "shortName": "DAP Neo",
-      "aliases": ["fosi-neo", "fosi_neo", "neo", "dap-neo", "fosi-dap-neo", "gnrneo", "dp3_v898"],
+      "aliases": ["fosi-neo", "fosi_neo", "neo", "dap-neo", "fosi-dap-neo", "gnrneo", "dp3_v598"],
       "storage": "240 MB internal",
       "build": "DAP Neo only",
       "volumeLabel": "GNR NEO",
@@ -411,7 +411,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "stockReturnRoute": "install.html#fosi-neo-return-to-stock",
       "updateFiles": ["GNRNEO.IMG"],
       "primaryAsset": "GNRNEO.IMG",
-      "stockInstallFile": "DP3_V898.IMG",
+      "stockInstallFile": "DP3_V598.IMG",
       "stockInstallAlpha": true,
       "stockInstallVerified": false,
       "checksumFile": "SHA256SUMS",
@@ -419,7 +419,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
         "^GNRNEO\\.IMG$"
       ],
       "stockAssetPatterns": [
-        "^DP3_V898\\.IMG$"
+        "^DP3_V598\\.IMG$"
       ],
       "releases": {
         "1.1": null

@@ -749,7 +749,7 @@ test('player-scoped routes preserve placements, comparison controls, and per-tar
     [identity.mini_8gb.update_file, 'echo-mini-8gb'],
     [identity.mini_8gb.stock_install_file, 'echo-mini-8gb'],
     [identity.fosi_neo.update_file, 'fosi-neo'],
-    ['DP3_V898.IMG', 'fosi-neo'],
+    ['DP3_V598.IMG', 'fosi-neo'],
   ];
   for (const [file] of imgCases) clickLink(install, link(releases + file));
   expectEvents(install, imgCases.map(([asset, platform]) => [

@@ -133,7 +133,7 @@
       if (/^(?:echoecho|gnarlyr|gnrecho)\.img$/.test(file)) platform = 'echo';
       else if (/^(?:gnrm512|miniv898|gnrechomini(?:[-_]?512)?)\.img$/.test(file)) platform = 'echo-mini-512';
       else if (/^(?:gnrm8gb|hifiec89|gnrechomini[-_]?8gb)\.img$/.test(file)) platform = 'echo-mini-8gb';
-      else if (/^(?:gnrneo|dp3_v898)\.img$/.test(file)) platform = 'fosi-neo';
+      else if (/^(?:gnrneo|dp3_v598)\.img$/.test(file)) platform = 'fosi-neo';
     } else if (file.endsWith('.gtheme')) kind = 'theme';
     else if (/\.fnt(?:\.xz)?$/.test(file) || file === 'cjk.tbl') kind = 'music-font';
     else if (file.endsWith('.pack')) kind = 'language-pack';

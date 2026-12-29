@@ -46,7 +46,7 @@
   const priceOf = player => table.querySelector(`#player-price-row [data-player="${player}"] summary`)?.textContent;
   // First-install wording follows the target's stockInstallVerified and stockInstallAlpha flags.
   const neoTarget = playerApi?.getTargetProfile?.('fosi-neo');
-  const neoStock = neoTarget?.stockInstallFile || 'DP3_V898.IMG';
+  const neoStock = neoTarget?.stockInstallFile || 'DP3_V598.IMG';
   const neoUpdate = neoTarget?.primaryAsset || 'GNRNEO.IMG';
   const neoInstall = neoTarget?.stockInstallVerified
     ? `Use ${neoStock} on Fosi firmware and ${neoUpdate} to update Gnarlyr. Copy the image to internal storage and eject.`

@@ -1908,7 +1908,7 @@ test('stock-only release does not displace an older usable firmware update (and 
     ],
   };
 
-  // Newer stock-only release (MINIV898.IMG & DP3_V898.IMG ONLY, per-asset checksums only)
+  // Newer stock-only release (MINIV898.IMG & DP3_V598.IMG ONLY, per-asset checksums only)
   const newerStockOnly = {
     tag_name: 'v1.1.1',
     prerelease: false,
