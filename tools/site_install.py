@@ -84,9 +84,12 @@ FACTS = {
                  '<span data-release-any-checksum="fosi-neo" hidden>, and verify the image’s SHA-256 before '
                  "copying</span>.",
         "first_install": [
+            ("Remove the microSD card.", "Leave it out until {brand} starts. Connect the player by USB."),
             ("Copy.", "Put {stock_file} at the top level of {stock_drive} as the only update image. Keep the "
                       "original filename."),
-            ("Eject and wait.", "Eject the drives and let the update finish before disconnecting."),
+            ("Eject and restart.", "Safely eject the player drives, then unplug USB. Hold the orange side "
+                                   "button to power off the player. Hold it again to turn it back on. "
+                                   "Wait for the automatic update to finish."),
         ],
         "return_to_stock": [
             ("Download and verify <code>DP3_V162.IMG</code>.",

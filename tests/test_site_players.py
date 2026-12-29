@@ -436,6 +436,16 @@ class FosiDapNeoSiteTests(unittest.TestCase):
         for key in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             self.assertNotIn("SHA256SUMS", install_guide(install, key), key)
 
+    def test_neo_first_install_requires_card_removal_and_a_restart_after_eject(self):
+        guide = install_guide(self.pages["install.html"], "fosi-neo")
+        section = guide.split('id="fosi-neo-first-install"', 1)[1].split("</section>", 1)[0]
+        steps = section.split('<ol class="sequence">', 1)[1].split("</ol>", 1)[0]
+        actions = ("Remove the microSD card", self.neo["stock_install_file"], "Eject",
+                   "unplug USB", "orange side button", "power off", "turn it back on", "Settings → About")
+        positions = [steps.index(action) for action in actions]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("finish before disconnecting", steps)
+
     def test_alpha_install_guides_match_player_files_and_feedback(self):
         install = self.pages["install.html"]
         self.assertNotIn("Emulator only", install)

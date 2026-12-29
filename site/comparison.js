@@ -48,11 +48,9 @@
   const neoTarget = playerApi?.getTargetProfile?.('fosi-neo');
   const neoStock = neoTarget?.stockInstallFile || 'DP3_V598.IMG';
   const neoUpdate = neoTarget?.primaryAsset || 'GNRNEO.IMG';
-  const neoInstall = neoTarget?.stockInstallVerified
-    ? `Use ${neoStock} on Fosi firmware and ${neoUpdate} to update Gnarlyr. Copy the image to internal storage and eject.`
-    : neoTarget?.stockInstallAlpha === false
-      ? `Use ${neoUpdate} to update Gnarlyr over USB.`
-      : `Use ${neoStock} on Fosi firmware and ${neoUpdate} to update Gnarlyr. Copy the image to internal storage and eject.`;
+  const neoInstall = !neoTarget?.stockInstallVerified && neoTarget?.stockInstallAlpha === false
+    ? `Use ${neoUpdate} to update Gnarlyr over USB.`
+    : `On Fosi firmware, remove the microSD card and copy ${neoStock} to DAP Sys. Safely eject the drive and unplug USB. Hold the orange side button to turn the player off, then hold it again to turn it on. For later Gnarlyr updates, use ${neoUpdate}.`;
   const screen = (id, fallback) => playerApi?.getProfile(id)?.screen?.label || fallback;
   const alphaViews = (id, size, deck) => [
     screen(id, size) + ' · ' + deck + ' · 7 player views · Audio Scope · Stereo Wave · Sleeve theme · screen transitions · animated themes',

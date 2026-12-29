@@ -774,7 +774,10 @@ test('each player has independent ratings, setup instructions, audio modes and o
   assert.match(neoUsbDac.querySelector('p').textContent, /single CS43198.*Center.*side Vol±/);
   assert.equal(neoUsbDac.querySelector('a').getAttribute('href'), '/fosi-dap-neo/docs.html#usb-dac-audio');
   assert.match(cell(neo, 'restore').textContent, /Stock DP3_V162\.IMG copy/);
-  assert.match(cell(neo, 'install').textContent, new RegExp(escapeRegExp(identity.fosi_neo.update_file)));
+  const neoInstall = cell(neo, 'install').textContent;
+  assert.match(neoInstall, new RegExp(escapeRegExp(identity.fosi_neo.update_file)));
+  assert.match(neoInstall, new RegExp(escapeRegExp(identity.fosi_neo.stock_install_file)));
+  assert.match(neoInstall, /remove the microSD card.*eject.*unplug USB.*orange side button.*off.*on/i);
   assert.equal(cell(neo, 'bluetooth').dataset.score, cell(echo, 'bluetooth').dataset.score);
   assert.match(cell(neo, 'bluetooth').textContent, /SBC output.*Center to reconnect/);
   assert.equal(cell(neo, 'bluetooth').querySelector('a').getAttribute('href'), '/fosi-dap-neo/docs.html#usb');
