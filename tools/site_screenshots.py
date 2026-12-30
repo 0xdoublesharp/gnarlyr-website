@@ -332,6 +332,36 @@ def clock_options(defaults):
     return ["--clock", str(defaults["clock"]), "--utc-offset", str(defaults.get("utc_offset", 0))]
 
 
+def demo_system(context, name):
+    work = context["work"]
+    system = work / name
+    system.mkdir()
+    shutil.copyfile(context["library"], system / "library.db")
+    if (work / "covers.bin").is_file():
+        shutil.copyfile(work / "covers.bin", system / "covers.bin")
+    return system
+
+
+def idle_home(case):
+    # Playback suppresses the guide. Translated Home screens have localized titles.
+    return case["name"] != "home-playing" and (case["expected_title"] == "Home" or bool(case.get("language")))
+
+
+def home_settings(screens, context):
+    """Let this board's simulator record its first visit to the guide before idle Home shots."""
+    if not any(map(idle_home, screens)) or not (context["source_root"] / "firmware/src/app/welcome_guide.c").is_file():
+        return None
+    work, defaults = context["work"], context["defaults"]
+    system = demo_system(context, "first-boot")
+    log = work / "first-boot.log"
+    result = run([context["simulator"], "--headless", "--frames", "625",
+                  "--battery", str(defaults.get("battery", 80)), *clock_options(defaults),
+                  "--card", context["card"], "--system-dir", system], log, context["env"])
+    if not any(line.startswith("Welcome:") for line in result.splitlines()):
+        raise ValueError(f"First boot did not reach the welcome guide; inspect {log}")
+    return (system / "settings.bin").read_bytes()
+
+
 def saved_theme_id(path):
     if not path.is_file():
         return None
@@ -371,11 +401,9 @@ def render_case(case, context):
         if list(struct.unpack_from(">II", data, 16)) != case.get("size", [480, 222]):
             raise ValueError("Native screenshot dimensions do not match the scene")
         return data
-    system = work / (case["name"] + "-system")
-    system.mkdir()
-    shutil.copyfile(context["library"], system / "library.db")
-    if (work / "covers.bin").is_file():
-        shutil.copyfile(work / "covers.bin", system / "covers.bin")
+    system = demo_system(context, case["name"] + "-system")
+    if context.get("home_settings") and idle_home(case):
+        (system / "settings.bin").write_bytes(context["home_settings"])
     source_root = context.get("source_root", FIRMWARE)
     card = context["card"]
     theme_id = None
@@ -587,6 +615,7 @@ def main():
             raise ValueError("Build the simulator first, or pass --simulator")
         card, library = create_demo(config, work, env, source_root)
         context = {"work": work, "env": env, "source_root": source_root, "simulator": simulator.resolve(), "card": card, "library": library, "defaults": config.get("defaults", {}), "native": native}
+        context["home_settings"] = home_settings(screens, context)
         rendered, failures = render_all(screens, context, jobs)
         if failures:
             raise ValueError("; ".join(failures))

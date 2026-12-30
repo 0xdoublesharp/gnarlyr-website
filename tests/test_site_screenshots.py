@@ -230,6 +230,39 @@ class ScreenshotRenderTests(unittest.TestCase):
 
 
 class ScreenshotBuildTests(unittest.TestCase):
+    def test_idle_home_uses_the_boards_saved_guide_settings(self):
+        for model in ("echo", "echo-mini", "fosi-neo"):
+            scenes = shots.load_config(shots.DEFAULT_CONFIG, model)["screens"]
+            names = {case["name"] for case in scenes if shots.idle_home(case)}
+            orientation = "landscape" if model == "fosi-neo" else "portrait"
+            self.assertTrue({"home", "home-de", "home-es", "home-fr", "home-ru", "theme-pocket-scope",
+                             "home-" + orientation, "theme-pocket-scope-" + orientation} <= names)
+            self.assertFalse({"home-playing", "music", "theme-pocket-scope-list"} & names)
+
+        with tempfile.TemporaryDirectory(dir=SCRATCH) as folder:
+            work = Path(folder)
+            library = work / "library.db"
+            library.touch()
+            context = dict(work=work, source_root=work, library=library, card=work, defaults={}, env={}, simulator="sim")
+            home = {"name": "home", "expected_title": "Home", "size": [2, 2]}
+            self.assertIsNone(shots.home_settings([home], context))  # Older firmware has no guide.
+            guide = work / "firmware/src/app/welcome_guide.c"
+            guide.parent.mkdir(parents=True)
+            guide.touch()
+
+            def simulate(command, log, env):
+                system = command[command.index("--system-dir") + 1]
+                if "--screenshot" not in command:
+                    (system / "settings.bin").write_bytes(b"saved by this board")
+                    return "Welcome: frame stats"
+                self.assertEqual((system / "settings.bin").read_bytes(), b"saved by this board")
+                command[command.index("--screenshot") + 1].write_bytes(bitmap())
+                return "Home: frame stats"
+
+            with mock.patch.object(shots, "run", simulate):
+                context["home_settings"] = shots.home_settings([home], context)
+                self.assertTrue(shots.render_case(home, context).startswith(b"\x89PNG"))
+
     def test_builds_never_use_the_work_folder_that_the_run_deletes(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(shots, "run") as run:
             build, work = Path(folder, "build"), Path(folder, "work")
