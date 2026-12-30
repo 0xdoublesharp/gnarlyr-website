@@ -452,7 +452,7 @@ class FosiDapNeoSiteTests(unittest.TestCase):
         self.assertNotIn("^DP3_V598\\.IMG$", targets["fosi-neo"]["assetPatterns"])
         self.assertIn("^DP3_V598\\.IMG$", targets["fosi-neo"]["stockAssetPatterns"])
 
-    def test_install_checksum_hooks_exist_and_avoid_hardcoded_missing_checksums(self):
+    def test_install_checksum_hooks_and_links_match_the_model_release(self):
         install = self.pages["install.html"]
         for hook in (
             'data-release-first-install-checksum="echo"',
@@ -466,9 +466,12 @@ class FosiDapNeoSiteTests(unittest.TestCase):
             'data-release-update-checksum="fosi-neo"',
         ):
             self.assertIn(hook, install)
-        # site.js names the checksum file once a release publishes one.
+        # Each guide also needs the published checksum link without JavaScript.
         for key in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
-            self.assertNotIn("SHA256SUMS", install_guide(install, key), key)
+            pin = self.players_config["targets"][key]["releases"]["1.1"]
+            expected = f'{self.players_config["releasesUrl"]}/download/{pin["tag"]}/{pin["checksumName"]}'
+            links = re.findall(r'href="([^"]+/SHA256SUMS)"', install_guide(install, key))
+            self.assertEqual(set(links), {expected}, key)
 
     def test_alpha_install_guides_match_player_files(self):
         install = self.pages["install.html"]

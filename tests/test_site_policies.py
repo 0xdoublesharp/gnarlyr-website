@@ -46,7 +46,13 @@ class SitePolicyTests(unittest.TestCase):
     def test_the_current_site_passes_against_its_own_changelog(self):
         import release
         text = (release.ROOT / "CHANGELOG.md").read_text()
-        newest = next("v" + entry[1] for entry in release.CHANGELOG_HEADING.finditer(text) if entry[2] != "Unreleased")
+        # The tagged source can predate the commit that records its publication date.
+        revision = (ROOT / "tools/firmware-revision").read_text().strip()
+        tags = subprocess.check_output(
+            ["git", "tag", "--points-at", revision], cwd=release.ROOT, text=True,
+        ).splitlines()
+        newest = next("v" + entry[1] for entry in release.CHANGELOG_HEADING.finditer(text)
+                      if entry[2] != "Unreleased" or "v" + entry[1] in tags)
         notes, published = release.changelog(newest, release.ROOT / "CHANGELOG.md")
         self.assertTrue(notes)
         hashes = release.check_site(newest, ROOT / "site", published)
