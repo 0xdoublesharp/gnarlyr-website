@@ -85,7 +85,13 @@
     const template = option.dataset.template;
     const release = feed.find(item => item.tag_name === tag);
     const available = disabled ? new Map() : packsFor(tag, feed, base);
-    if (!release && (template === "stable" || tag === stable.tag || (local && disabled))) {
+    if (!release && tag === preview?.tag && !disabled) {
+      for (const code of preview.languagePacks ?? []) {
+        if (!/^[A-Za-z0-9-]{1,5}$/.test(code) || builtIn.test(code)) continue;
+        const url = base + "/download/" + tag + "/" + code + ".pack";
+        available.set(code.toLowerCase(), { code, url, revision: 1 });
+      }
+    } else if (!release && (template === "stable" || tag === stable.tag || (local && disabled))) {
       for (const code of names.keys()) {
         const url = base + "/download/" + tag + "/" + code + ".pack";
         available.set(code.toLowerCase(), { code, url, revision: 1 });

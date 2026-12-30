@@ -80,7 +80,7 @@ test("the revision builder checks the original manifest and builds only reviewed
   assert.throws(() => makeRevision(manifest, template, 2, [{...translation,file:"en.txt"}]), /downloadable/);
 });
 
-async function openLanguages({ tags = [], player = "echo", pinned = "v1.0.1" }) {
+async function openLanguages({ tags = [], player = "echo", pinned = "v1.0.1", preview = null }) {
   const { runInNewContext } = await import("node:vm");
   const source = readFileSync(new URL("../site/language-releases.js", import.meta.url), "utf8");
   const parse = tag => {
@@ -111,12 +111,13 @@ async function openLanguages({ tags = [], player = "echo", pinned = "v1.0.1" }) 
   }
   const nodes = new Map();
   const card = new Node();
+  const extra = new Node();
   card.links = [{textContent: "Polski ↓", getAttribute: () => "packs/pl.pack"}];
   const tools = new Node();
   const document = Object.assign(new EventTarget(), {
     getElementById: id => nodes.get(id) ?? nodes.set(id, new Node()).get(id),
     querySelector: () => tools,
-    querySelectorAll: () => [card],
+    querySelectorAll: () => [card, new Node(), extra],
     createElement: () => new Node(),
   });
   const upcoming = {targetVersion: "1.1.0-alpha"};
@@ -126,13 +127,13 @@ async function openLanguages({ tags = [], player = "echo", pinned = "v1.0.1" }) 
     [identity.name.toLowerCase() + "Releases"]: {parseVersionTag: parse, compareSemver,
       formatReleaseLabel: ({tag, channel}) => tag + (channel === "stable" ? " Stable" : " Preview"),
       assets: () => tags.map(tag => release(tag, "pl")), matchTargetAssets: () => true,
-      config: {releasesUrl: base, targets: {echo: {upcoming, releases: {stable: {tag: pinned}, prerelease: null}}}}},
+      config: {releasesUrl: base, targets: {echo: {upcoming, releases: {stable: {tag: pinned}, prerelease: preview}}}}},
   };
   context.globalThis = context;
   runInNewContext(source, context);
   const firmware = nodes.get("language-firmware");
   return {
-    tools, firmware, grid: card.grid,
+    tools, firmware, grid: card.grid, extra: extra.grid,
     template: tag => firmware.children.find(({value}) => value === tag)?.dataset.template,
     labels: () => firmware.children.map(({textContent}) => textContent),
   };
@@ -171,4 +172,16 @@ test("the upcoming preview is listed until something newer is out", async () => 
   assert.ok(before.labels().includes("Coming soon"));
   const after = await openLanguages({tags: ["v1.1.0", "v1.0.2"]});
   assert.ok(!after.labels().some(label => label.includes("alpha")));
+});
+
+test("offline alpha packs follow the verified preview list and keep ECHO on stable", async () => {
+  const preview = {tag: "v1.1.0-alpha", languagePacks: ["he", "en"]};
+  for (const player of ["echo-mini", "fosi-neo"]) {
+    const page = await openLanguages({player, pinned: "v1.0.2", preview});
+    assert.equal(page.firmware.value, preview.tag);
+    assert.deepEqual(page.extra.children.map(link => link.href), [base + "/download/" + preview.tag + "/he.pack"]);
+  }
+  const echo = await openLanguages({player: "echo", pinned: "v1.0.2", preview});
+  assert.equal(echo.firmware.value, "v1.0.2");
+  assert.equal(echo.grid.children[0].href, base + "/download/v1.0.2/pl.pack");
 });

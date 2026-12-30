@@ -40,9 +40,22 @@ class PublicationTargetTests(unittest.TestCase):
                 self.target(f"- {path}:/site:ro\n")
 
 
+def pending_config():
+    """Exercise first publication independently of the currently pinned 1.1 downloads."""
+    source = (publisher.SITE / "players-config.js").read_text()
+    config = json.loads(source[source.index("= {") + 2:].strip().removesuffix(";"))
+    for target in config["targets"].values():
+        target["releases"]["1.1"] = None
+    return config
+
+
+def pending_manifest():
+    return f"globalThis.{publisher.PLAYERS_CONFIG_GLOBAL} = {json.dumps(pending_config())};\n".encode()
+
+
 class PlayerRoutePublicationTests(unittest.TestCase):
     def test_alpha_preview_keeps_published_stable_and_only_simulates_verified_install_routes(self):
-        config = (publisher.SITE / "players-config.js").read_bytes()
+        config = pending_manifest()
         original = publisher.load_players_config(config)
         files = {"players-config.js": config, "site.js": b""}
         publisher.preview_alpha(files)
@@ -78,13 +91,18 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         for name in ("changelog.html", "themes-catalog.json"):
             self.assertEqual(public[name], files[name], name)
 
-    def test_upcoming_notes_keep_published_history_and_have_no_downloads(self):
+    def test_nightly_notes_keep_published_history_and_stable_defaults(self):
         page = (publisher.SITE / "changelog.html").read_text()
         for entry in ("firmware-1-1-0-alpha", "companion-1-1-0-alpha"):
             self.assertIn(f'href="#{entry}"', page)
             section = page.split(f'id="{entry}"', 1)[1].split("</section>", 1)[0]
-            self.assertIn(">Upcoming</span>", section)
-            self.assertNotIn("releases/", section)
+            if entry.startswith("firmware"):
+                self.assertIn(">Nightly alpha · Preview</span>", section)
+                self.assertIn("releases/tag/v1.1.0-alpha", section)
+                self.assertIn("releases/download/v1.1.0-alpha/SHA256SUMS", section)
+            else:
+                self.assertIn(">Upcoming</span>", section)
+                self.assertNotIn("releases/", section)
         published = page.split('id="firmware-1-0-2"', 1)[1].split("</section>", 1)[0]
         self.assertIn(">Latest</span>", published)
         self.assertIn("releases/tag/v1.0.2", published)
@@ -200,6 +218,7 @@ class PlayerRoutePublicationTests(unittest.TestCase):
     def test_generic_step_links_open_each_players_own_steps(self):
         files = {name: (publisher.SITE / name).read_bytes()
                  for name in ("players-config.js", "install.html", "recovery.html", "deck.html")}
+        files["players-config.js"] = pending_manifest()
         publisher.add_install_guides(files)
         files["docs.html"] = b"""<head></head><body>
             <a href="install.html#update">Update</a> <a href="install.html#usb">USB</a>
@@ -377,7 +396,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
                 if not re.search(r"\shidden\b", attrs)]
 
     def test_badges_and_track_lists_are_written_from_the_manifest(self):
-        pages = self.bind()
+        pages = self.bind(pending_config())
         config = publisher.load_players_config((publisher.SITE / "players-config.js").read_bytes())
         stable = config["targets"]["echo"]["releases"]["1.0"]["tag"] + " Stable"
         releases = config["releasesUrl"].rstrip("/")
@@ -442,7 +461,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
         self.assertIn('data-release-track-option="1.1">Coming soon</option>', pages["languages.html"])
 
     def test_track_badges_and_player_lists_are_written_from_the_manifest(self):
-        pages = self.bind(pages=("docs.html", "build.html", "hardware.html"))
+        pages = self.bind(pending_config(), pages=("docs.html", "build.html", "hardware.html"))
         self.assertIn('<span class="release-badge release-badge--upcoming track-badge" data-track-badge="1.1">'
                       'New in 1.1</span>', pages["docs.html"])
         self.assertIn('<span data-track-players="1.0">ECHO</span>', pages["build.html"])
@@ -459,7 +478,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
         self.assertIn('<span data-track-players="1.0">ECHO and ECHO MINI</span>', pages["build.html"])
 
     def test_a_published_preview_replaces_early_preview_labels(self):
-        config = self.raw_config()
+        config = pending_config()
         config["targets"]["fosi-neo"]["releases"]["1.1"] = {
             "tag": "v1.1.0-alpha.1", "assetName": publisher.IDENTITY["fosi_neo"]["update_file"]}
         pages = self.bind(config)
@@ -497,6 +516,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
 
     def test_local_alpha_preview_labels_the_staged_builds_without_live_links(self):
         files = {name: (publisher.SITE / name).read_bytes() for name in (*self.PAGES, "players-config.js", "site.js", "deck.html")}
+        files["players-config.js"] = pending_manifest()
         publisher.add_install_guides(files)
         publisher.preview_alpha(files)
         publisher.bind_release_labels(files)

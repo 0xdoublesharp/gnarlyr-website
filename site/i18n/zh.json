@@ -1073,9 +1073,9 @@
       "translation": "Gnarlyr 1.1 新功能"
     },
     "home.m194": {
-      "source": "More to play, read, and look at. It’s coming soon to ECHO, ECHO MINI, and DAP Neo.",
-      "source_sha256": "14b6ad577ecd66eb9ba874a6d5829bbf99bd68b7a63ec28df9f22892f5f7bf19",
-      "translation": "更多可听、可读、可看的内容。即将登陆 ECHO、ECHO MINI 和 DAP Neo。"
+      "source": "Try the Nightly alpha on ECHO, either ECHO MINI or DAP Neo.",
+      "source_sha256": "9953e120f902c554858dc33230aec5a5ba7f51bf064caf86a1bf65f7caec1a63",
+      "translation": "在 ECHO、两款 ECHO MINI 或 DAP Neo 上试用 Nightly 通道的 Alpha 版。"
     },
     "home.m195": {
       "source": "Everything in 1.1 →",

@@ -135,17 +135,17 @@ class PublishedLanguageTests(unittest.TestCase):
             self.assertIn(f'<a href="/changelog.html">{messages["home.m184"]["translation"]}</a>', html)
             self.assertIn(f'<a href="/choose-a-player.html">{messages["home.m192"]["translation"]}</a>', html)
             stable = publisher.load_players_config(self.files["players-config.js"])["targets"]["echo"]["releases"]["stable"]
-            for channel, key, tag in (("stable", "home.m185", stable["tag"] + " "), ("alpha", "home.m186", "")):
+            for channel, key, tag in (("stable", "home.m185", stable["tag"] + " "), ("alpha", "home.m187", "v1.1.0-alpha ")):
                 self.assertIn(f'release-badge--{channel}">{tag}{messages[key]["translation"]}</span>', html)
             # The build lists each track's players from players-config.js, by product name, and the
-            # translated releases and "What’s new" links while a track has no release.
+            # download links on each released track.
             self.assertIn('<a href="/snowsky-echo/install.html" data-release-cta="echo" data-release-cta-track="1.0" '
                           'data-release-when="available">ECHO</a>', html)
-            for href, name in (("/snowsky-echo/?track=1.1", "ECHO"), ("/snowsky-echo-mini/", "ECHO MINI"), ("/fosi-dap-neo/", "DAP Neo")):
+            for href, name in (("/snowsky-echo/install.html#echo-alpha", "ECHO"), ("/snowsky-echo-mini/install.html", "ECHO MINI"), ("/fosi-dap-neo/install.html", "DAP Neo")):
                 self.assertRegex(html, rf'<a href="{re.escape(href)}" data-release-cta="[a-z-]+" data-release-cta-track="1.1" '
-                                       rf'data-release-when="upcoming">{name}</a>')
+                                       rf'data-release-when="available">{name}</a>')
             for key in ("home.watch", "home.whats-new"):
-                self.assertRegex(html, r'data-release-when="upcoming">' + re.escape(messages[key]["translation"]) + "</a>")
+                self.assertRegex(html, r'<a hidden [^>]*data-release-when="upcoming">' + re.escape(messages[key]["translation"]) + "</a>")
             self.assertNotIn(english["home.m010"]["source"], html)
 
     def test_canonicals_hreflang_and_social_locales_are_reciprocal(self):

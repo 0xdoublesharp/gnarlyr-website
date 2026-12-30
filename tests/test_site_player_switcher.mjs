@@ -687,6 +687,13 @@ test('ECHO offers two identically named images with their own versions, checksum
   assert.ok(!single.collectText().includes('Try '));
 });
 
+// Tests of a release transition start with the same manifest before its first 1.1 pins.
+function pendingManifest() {
+  const config = runInNewContext(configSource + '; ' + configGlobalName, {});
+  for (const target of Object.values(config.targets)) target.releases['1.1'] = null;
+  return config;
+}
+
 test('per-player release resolver handles independent stable vs 1.1.0-alpha.1 prerelease and asset matching', async () => {
   let echoBadges;
   let mini512Badges;
@@ -755,6 +762,7 @@ test('per-player release resolver handles independent stable vs 1.1.0-alpha.1 pr
   ];
 
   const { window } = bootSite({
+    customConfig: pendingManifest(),
     href: `${siteOrigin}/install.html`,
     buildDom(body) {
       echoBadges = new FakeElement('div', { 'data-player-release-badges': 'echo' });
@@ -898,7 +906,7 @@ test('pinned and cached alpha releases pair first installs with the matching upd
 
 test('alpha first installs require a matching alpha pair on one tag', async () => {
   const guide = new FakeElement('div', { 'data-release-first-install-guide': 'echo-mini-8gb' });
-  const { window } = bootSite({ buildDom(body) { body.append(guide); } });
+  const { window } = bootSite({ customConfig: pendingManifest(), buildDom(body) { body.append(guide); } });
   const api = window[releasesApiName];
   for (const tag of ['v1.1.0', 'v1.1.0-beta', 'v1.1.0-alphabet']) {
     await api.refresh({ releases: [{ tag_name: tag, assets: [mini8gbImage, mini8gbStockImage, neoImage, neoStockImage] }] });
@@ -2346,7 +2354,7 @@ test('the header player menu persists selection, refreshes release labels, and s
   assert.equal(header.children[1], menu);
   assert.equal(menu.querySelector('.player-funnel-trigger').getAttribute('aria-label'), 'Choose your player: Snowsky ECHO');
   assert.equal(menu.querySelector('.player-funnel-current').textContent, 'ECHO');
-  assert.equal(menu.querySelector('.player-funnel-release').textContent, `${stableTag} Stable · Coming soon`);
+  assert.equal(menu.querySelector('.player-funnel-release').textContent, `${stableTag} Stable · v1.1.0-alpha Preview`);
   await window[releasesApiName].refresh({
     releases: [
       {
@@ -2439,6 +2447,7 @@ test('the first 1.1.0 alpha release replaces upcoming placeholders without offer
     'fosi-neo': [neoStockImage, neoImage],
   };
   const { document, window } = bootSite({
+    customConfig: pendingManifest(),
     href: `${siteOrigin}/firmware.html`,
     buildDom(body) {
       for (const target of Object.keys(images)) {
@@ -2865,7 +2874,15 @@ json.dump(load_players_config((SITE / 'players-config.js').read_bytes()), sys.st
     const config = JSON.parse(JSON.stringify(window[releasesApiName].config));
     assert.deepEqual(config, expected);
     assert.equal(config.players.find(player => player.id === 'echo').releaseTrack, 'stable');
-    assert.equal(config.targets['fosi-neo'].upcoming.label, 'Coming soon');
+    for (const id of Object.keys(config.targets)) {
+      const result = window[releasesApiName].get(id);
+      assert.equal(result.upcoming, null);
+      const slot = id === 'echo' ? 'preview' : 'primary';
+      assert.equal(result[slot].tag, 'v1.1.0-alpha');
+      assert.equal(result[slot].channel, 'alpha');
+      assert.equal(result.firstInstall[slot].assetName, config.targets[id].stockInstallFile);
+      assert.equal(result.update[slot].assetName, config.targets[id].primaryAsset);
+    }
   }
 });
 
@@ -2925,7 +2942,7 @@ test('the track follows ?track=, then the saved track, then the player default',
   assert.equal(fresh.added.hidden, false);
   assert.equal(fresh.added.hasAttribute('data-guide-preview'), true);
   assert.equal(fresh.badge.textContent, 'New in 1.1');
-  assert.equal(fresh.badge.classList.contains('release-badge--upcoming'), true);
+  assert.equal(fresh.badge.classList.contains('release-badge--alpha'), true);
   assert.deepEqual([fresh.stable.hidden, fresh.preview.hidden, fresh.echoPreview.hidden], [false, true, true]);
 });
 
@@ -2982,7 +2999,7 @@ test('the header menu offers a track choice only for players with more than one 
   const group = menu.querySelector('.player-funnel-tracks');
   const choices = menu.querySelectorAll('[data-track-choice]');
   assert.deepEqual(choices.map(choice => choice.dataset.trackChoice), ['1.0', '1.1']);
-  assert.deepEqual(choices.map(choice => choice.collectText()), [`${brandName} 1.0 ${stableTag} Stable`, `${brandName} 1.1 Coming soon`]);
+  assert.deepEqual(choices.map(choice => choice.collectText()), [`${brandName} 1.0 ${stableTag} Stable`, `${brandName} 1.1 v1.1.0-alpha Preview`]);
   assert.equal(group.hidden, false);
   assert.deepEqual(choices.map(choice => choice.getAttribute('aria-pressed')), ['true', 'false']);
   // Track choices never join the player options' keyboard cycle.
@@ -3109,7 +3126,7 @@ test('the guide offers an in-page switch to the player\'s other track', () => {
   assert.equal(storage.get(trackStorageKey), '1.1');
   assert.equal(replacedUrls.at(-1), '/snowsky-echo/docs.html?track=1.1');
   assert.equal(current.textContent, `${brandName} 1.1`);
-  assert.equal(badge.textContent, 'Coming soon');
+  assert.equal(badge.textContent, 'v1.1.0-alpha Preview');
   assert.equal(nodes.added.hasAttribute('data-guide-preview'), false);
   assert.deepEqual(buttons().map(btn => btn.textContent), [`Switch to ${brandName} 1.0`]);
   assert.equal(buttons()[0].focused, true);
@@ -3128,7 +3145,7 @@ test('release calls to action swap to the install link once GitHub publishes a b
   const miniWatch = cta('echo-mini', 'upcoming', '1.1');
   const rowWatch = cta('*', 'upcoming', '1.1');
   const stableInstall = cta('echo', 'available', '1.0');
-  const { window } = bootSite({ buildDom(body) { body.append(neoInstall, neoWatch, miniWatch, rowWatch, stableInstall); } });
+  const { window } = bootSite({ customConfig: pendingManifest(), buildDom(body) { body.append(neoInstall, neoWatch, miniWatch, rowWatch, stableInstall); } });
   // The manifest pins ECHO 1.0 only.
   assert.deepEqual([neoInstall, neoWatch, miniWatch, rowWatch, stableInstall].map(el => el.hidden), [true, false, false, false, false]);
   await window[releasesApiName].refresh({ releases: [{ tag_name: 'v1.1.0-alpha.1', assets: [neoImage] }] });

@@ -477,7 +477,8 @@ class FosiDapNeoSiteTests(unittest.TestCase):
             guide = install_guide(install, key)
             board = self.identity[section]
             self.assertIn(f'data-player-release-box="{key}" data-release-mode="card">', guide)
-            self.assertIn(f'data-release-first-install-guide="{key}" hidden', guide)
+            self.assertIn(f'data-release-first-install-guide="{key}">', guide)
+            self.assertIn(f'<p hidden data-release-first-install-pending="{key}"', guide)
             self.assertIn(f'data-release-stock-asset="{key}">{board["stock_install_file"]}', guide)
             self.assertIn(f'data-release-update-asset="{key}">{board["update_file"]}', guide)
             self.assertNotIn(self.identity["mini"]["stock_install_file"], guide)
@@ -916,7 +917,9 @@ class PlayerPathTests(unittest.TestCase):
                 state = stock_install_state(target)
                 first = guide[places[1]:places[2]]
                 self.assertNotRegex(first, r"(?i)unverified|experimental|early preview")
-                self.assertEqual(f'data-release-first-install-guide="{target_id}" hidden' in first, state == "alpha")
+                self.assertNotIn(f'data-release-first-install-guide="{target_id}" hidden', first)
+                if state == "alpha":
+                    self.assertIn(f'data-release-first-install-guide="{target_id}">', first)
                 self.assertIn(f'href="/recovery.html#{target_id}"', guide[places[4]:])
 
     def test_generic_install_steps_open_the_route_players_own_steps_without_javascript(self):
@@ -1333,7 +1336,7 @@ class ReleaseTrackTests(unittest.TestCase):
             with self.subTest(track=key):
                 self.assertIsNone(track["addonAbi"])
                 self.assertRegex(track["knownIssues"], rf"^https://github\.com/{re.escape(self.raw['repository'])}"
-                                 r"/blob/(?:v1\.\d+\.\d+|feat/1\.1)/firmware/docs/known-issues\.md$")
+                                 r"/blob/(?:v1\.\d+\.\d+(?:-alpha)?)/firmware/docs/known-issues\.md$")
         self.assertIn(f"/blob/{self.raw['targets']['echo']['releases']['1.0']['tag']}/", tracks["1.0"]["knownIssues"])
         self.assertEqual(tracks["1.1"]["upcoming"]["label"], "Coming soon")
         players = {player["id"]: player for player in self.raw["players"]}
@@ -1356,7 +1359,7 @@ class ReleaseTrackTests(unittest.TestCase):
         echo = config["targets"]["echo"]
         self.assertIs(echo["releases"]["stable"], echo["releases"]["1.0"])
         self.assertRegex(echo["releases"]["stable"]["tag"], r"^v1\.0\.\d+$")
-        self.assertIsNone(echo["releases"]["prerelease"])
+        self.assertIn("pl", echo["releases"]["prerelease"]["languagePacks"])
         for target_id, target in config["targets"].items():
             with self.subTest(target=target_id):
                 self.assertEqual(target["upcoming"], {
@@ -1364,7 +1367,14 @@ class ReleaseTrackTests(unittest.TestCase):
                     "summary": "Downloads appear here when 1.1 is published.",
                 })
                 if target_id != "echo":
-                    self.assertEqual((target["releases"]["stable"], target["releases"]["prerelease"]), (None, None))
+                    self.assertIsNone(target["releases"]["stable"])
+                pin = target["releases"]["prerelease"]
+                self.assertIs(pin, target["releases"]["1.1"])
+                self.assertEqual((pin["tag"], pin["channel"]), ("v1.1.0-alpha", "alpha"))
+                self.assertEqual(pin["assetName"], target["primaryAsset"])
+                self.assertEqual(pin["stockInstallAssetName"], target["stockInstallFile"])
+                self.assertEqual(pin["checksumName"], "SHA256SUMS")
+                self.assertRegex(pin["sha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(config, release_aliases(json.loads(json.dumps(config))))
         self.assertEqual(config, publish_site.load_players_config((SITE / "players-config.js").read_bytes()))
 

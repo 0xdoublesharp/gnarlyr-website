@@ -1073,9 +1073,9 @@
       "translation": "Gnarlyr 1.1の新機能"
     },
     "home.m194": {
-      "source": "More to play, read, and look at. It’s coming soon to ECHO, ECHO MINI, and DAP Neo.",
-      "source_sha256": "14b6ad577ecd66eb9ba874a6d5829bbf99bd68b7a63ec28df9f22892f5f7bf19",
-      "translation": "聴く、読む、眺める楽しみが増えました。ECHO、ECHO MINI、DAP Neo向けに近日公開。"
+      "source": "Try the Nightly alpha on ECHO, either ECHO MINI or DAP Neo.",
+      "source_sha256": "9953e120f902c554858dc33230aec5a5ba7f51bf064caf86a1bf65f7caec1a63",
+      "translation": "ECHO、ECHO MINI の両モデル、DAP Neo で Nightly のアルファ版をお試しください。"
     },
     "home.m195": {
       "source": "Everything in 1.1 →",
