@@ -85,7 +85,8 @@ class InstallGuideTests(unittest.TestCase):
                     self.assertIn("remove the microSD card before connecting", card)
                     self.assertIn("On Windows and Linux, eject every drive", card)
                     name = "Gnarlyr Deck" if card == preview else "Companion 1.0"
-                    shot = "settings-preview" if card == preview else "library-dark"
+                    deck_shot = "sound" if key == "fosi-neo" else "settings-preview"
+                    shot = deck_shot if card == preview else "library-dark"
                     self.assertIn(f'assets/companion/{shot}.png', card)
                     self.assertIn(f"Install with {name}", card)
                     self.assertIn(f"Download {name} →", card)

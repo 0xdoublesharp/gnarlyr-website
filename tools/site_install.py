@@ -170,7 +170,9 @@ def companion_offered(companion_html):
     return max(releases)[:2]
 
 
-DECK_SHOT = '<img src="assets/companion/settings-preview.png" width="1440" height="900" loading="lazy" decoding="async" alt="">'
+def deck_shot(player_id):
+    shot = {"echo": "settings-preview", "echo-mini": "settings-preview", "fosi-neo": "sound"}[player_id]
+    return f'<img src="assets/companion/{shot}.png" width="1440" height="900" loading="lazy" decoding="async" alt="">'
 
 
 def companion_card(config, target_id, player, facts, offered, *, nightly):
@@ -209,7 +211,7 @@ def companion_card(config, target_id, player, facts, offered, *, nightly):
         {get}
       </div>
     </div>
-    <a class="companion-install-shot" href="deck.html" tabindex="-1" aria-hidden="true">{DECK_SHOT}</a>
+    <a class="companion-install-shot" href="deck.html" tabindex="-1" aria-hidden="true">{deck_shot(player["id"])}</a>
     <p class="companion-install-other"><a class="text-link" href="#{_attr(target_id)}-manual-download" data-cta="manual">Copy the file over USB ↓</a> <a class="text-link" href="#{_attr(target_id)}-get-player" data-cta="shop">{need(player)} ↓</a></p>
   </article>'''
 
@@ -367,7 +369,7 @@ def fill(source, config, companion_html, preview_companion=None):
     # The full-size ECHO card is hand-written. Use the same app name as the generated cards.
     source = re.sub(r'<span data-desktop-name>[^<]+</span>', desktop_name(offered), source)
     if offered >= (1, 1):
-        source = re.sub(r'<img data-desktop-shot [^>]+>', DECK_SHOT, source)
+        source = re.sub(r'<img data-desktop-shot [^>]+>', deck_shot("echo"), source)
     nightly = offered >= (1, 1) and 'id="deck-nightly"' in companion_html
     if nightly:
         source = source.replace('class="button companion-install-button" href="deck.html#get"',
