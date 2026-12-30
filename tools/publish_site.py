@@ -854,21 +854,20 @@ def _news_link(upcoming, prefix=""):
             f'What’s new in {html_escape(".".join(version.split(".")[:2]))} →</a>')
 
 
+def _alpha_feedback(config, release):
+    if release.get("previewOnly") or _release_channel(release) != "alpha":
+        return ""
+    feedback = config["alphaFeedback"]
+    return (f'<p>{html_escape(feedback["message"])} '
+            f'<a class="text-link" href="{html_escape(feedback["url"], quote=True)}">Give feedback ↗</a></p>')
+
+
 def _preview_card(config, target_id):
     """Static content for an install page preview box, as site.js renders it from the manifest."""
     target = config["targets"][target_id]
     info = manifest_releases(config, target_id)
     if info["preview"]:
-        preview = info["preview"]
-        tag = html_escape(preview["tag"], quote=True)
-        # A local preview build pins releases that GitHub does not have yet.
-        notes = (f'aria-disabled="true" data-preview-tag="{tag}" title="Local preview only. Download unavailable."'
-                 if preview.get("previewOnly") else
-                 f'href="{html_escape(config["releasesUrl"].rstrip("/"), quote=True)}/tag/{tag}"')
-        return (f'<div class="release-card-head">{_badge(_release_channel(preview), release_label(config, preview))}'
-                f'<h3>{html_escape(target["shortName"])} preview</h3></div>'
-                f'<p>Use <code>{html_escape(preview["assetName"])}</code>.</p>'
-                f'<a class="text-link" {notes}>{html_escape(preview["tag"])} release notes ↗</a>')
+        return _download_card(config, target, info["preview"])
     if info["primary"] and info["upcoming"]:
         return (f'<div class="release-card-head"><span class="release-badge release-badge--upcoming">'
                 f'{html_escape(info["upcoming"]["label"])}</span><h3>{html_escape(target["shortName"])} preview</h3></div>'
@@ -882,20 +881,26 @@ def _release_card(config, target_id):
     A local preview build pins releases GitHub does not have, so their downloads stay disabled."""
     target = config["targets"][target_id]
     info = manifest_releases(config, target_id)
-    primary = info["primary"]
+    if info["primary"]:
+        return _download_card(config, target, info["primary"])
     short = html_escape(target["shortName"])
     base = config["releasesUrl"].rstrip("/")
-    if not primary:
-        upcoming = info["upcoming"]
-        watch = f'{html_escape(upcoming["label"])} · Watch releases ↗' if upcoming else "Watch releases ↗"
-        summary = (upcoming or {}).get("summary") or "Alpha downloads will appear here when published."
-        return (f'<div class="release-card-head"><span class="release-badge release-badge--upcoming">'
-                f'{html_escape(info["fallback"])}</span><h3>{short} firmware releases</h3></div>'
-                f'<p>{html_escape(summary)}</p><div class="download-meta">'
-                f'<a class="text-link" href="{html_escape(base, quote=True)}">{watch}</a>'
-                f'{_news_link(upcoming)}</div>')
-    tag = primary["tag"]
-    preview_only = primary.get("previewOnly")
+    upcoming = info["upcoming"]
+    watch = f'{html_escape(upcoming["label"])} · Watch releases ↗' if upcoming else "Watch releases ↗"
+    summary = (upcoming or {}).get("summary") or "Alpha downloads will appear here when published."
+    return (f'<div class="release-card-head"><span class="release-badge release-badge--upcoming">'
+            f'{html_escape(info["fallback"])}</span><h3>{short} firmware releases</h3></div>'
+            f'<p>{html_escape(summary)}</p><div class="download-meta">'
+            f'<a class="text-link" href="{html_escape(base, quote=True)}">{watch}</a>'
+            f'{_news_link(upcoming)}</div>')
+
+
+def _download_card(config, target, release):
+    """A pinned download, whether it is the only release or a second card alongside stable."""
+    short = html_escape(target["shortName"])
+    base = config["releasesUrl"].rstrip("/")
+    tag = release["tag"]
+    preview_only = release.get("previewOnly")
 
     def link(cls, path, text):
         if preview_only:
@@ -905,10 +910,10 @@ def _release_card(config, target_id):
     def matches(name, patterns):
         return bool(name) and any(re.search(pattern, name) for pattern in target.get(patterns, []))
 
-    update = primary.get("assetName") if matches(primary.get("assetName"), "assetPatterns") else None
-    first = primary.get("stockInstallAssetName")
+    update = release.get("assetName") if matches(release.get("assetName"), "assetPatterns") else None
+    first = release.get("stockInstallAssetName")
     first = first if matches(first, "stockAssetPatterns") and first != update else None
-    checksum = primary.get("checksumName")
+    checksum = release.get("checksumName")
     download = f"download/{tag}/"
     actions = []
     if first:
@@ -929,16 +934,16 @@ def _release_card(config, target_id):
              if preview_only else
              f'<a class="text-link" href="{html_escape(base, quote=True)}/tag/{html_escape(tag, quote=True)}">'
              f'{html_escape(tag)} release notes ↗</a>')
-    channel = _release_channel(primary)
+    channel = _release_channel(release)
     local = ("" if not preview_only else
              f'<p data-local-preview>Local preview only. {"Stable" if channel == "stable" else "Alpha"} downloads are disabled.</p>')
-    return (f'<div class="release-card-head">{_badge(channel, release_label(config, primary))}'
+    return (f'<div class="release-card-head">{_badge(channel, release_label(config, release))}'
             f'<h3>Download {short}</h3></div>'
             + (f"<p>{html_escape(intro)}</p>" if intro else "")
             + f'<div class="download-actions">{"".join(actions)}</div>'
-            + (f'<p class="release-sha">SHA-256: {html_escape(primary["sha256"])}</p>' if primary.get("sha256") else "")
+            + (f'<p class="release-sha">SHA-256: {html_escape(release["sha256"])}</p>' if release.get("sha256") else "")
             + f'<div class="download-meta">{notes}<a class="text-link" href="{html_escape(base, quote=True)}">'
-              f'All GitHub Releases ↗</a></div>{local}')
+              f'All GitHub Releases ↗</a></div>{local}{_alpha_feedback(config, release)}')
 
 
 def _set_attribute(tag, name, value):

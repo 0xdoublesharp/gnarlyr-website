@@ -2432,10 +2432,16 @@ test('header dropdown selection returns focus to the trigger on the same page', 
 });
 
 test('the first 1.1.0 alpha release replaces upcoming placeholders without offering an emulator build', async () => {
+  const images = {
+    echo: ['ECHOECHO.img'],
+    'echo-mini-512': [mini512StockImage, mini512Image],
+    'echo-mini-8gb': [mini8gbStockImage, mini8gbImage],
+    'fosi-neo': [neoStockImage, neoImage],
+  };
   const { document, window } = bootSite({
     href: `${siteOrigin}/firmware.html`,
     buildDom(body) {
-      for (const target of ['echo', 'echo-mini-512', 'echo-mini-8gb', 'fosi-neo']) {
+      for (const target of Object.keys(images)) {
         body.append(new FakeElement('article', { 'data-player-release-box': target }));
       }
       body.append(new FakeElement('article', { 'data-player-preview-box': 'echo' }));
@@ -2443,29 +2449,37 @@ test('the first 1.1.0 alpha release replaces upcoming placeholders without offer
   });
   const preview = document.querySelector('[data-player-preview-box="echo"]');
   assert.equal(preview.querySelector('.release-badge').textContent, 'Coming soon');
+  assert.doesNotMatch(document.body.collectText(), /Nightly alpha|Give feedback/);
   const tag = 'v1.1.0-alpha';
   await window[releasesApiName].refresh({
     releases: [
       {
-        tag_name: 'v1.0.0',
+        tag_name: stableTag,
         prerelease: false,
-        assets: [{ name: 'ECHOECHO.img', browser_download_url: `${repoReleases}/download/v1.0.0/ECHOECHO.img` }],
+        assets: [{ name: 'ECHOECHO.img', browser_download_url: `${repoReleases}/download/${stableTag}/ECHOECHO.img` }],
       },
       {
         tag_name: tag,
         prerelease: true,
-        assets: ['GNRECHO.IMG', mini512Image, mini8gbImage, neoImage].map(name => ({
+        assets: [...Object.values(images).flat(), 'SHA256SUMS'].map(name => ({
           name,
           browser_download_url: `${repoReleases}/download/${tag}/${name}`,
         })),
       },
     ],
   });
-  for (const target of ['echo', 'echo-mini-512', 'echo-mini-8gb', 'fosi-neo']) {
+  for (const [target, files] of Object.entries(images)) {
     assert.equal(window[releasesApiName].get(target).upcoming, null, target);
-    const box = document.querySelector(`[data-player-release-box="${target}"]`);
+    const box = target === 'echo' ? preview : document.querySelector(`[data-player-release-box="${target}"]`);
     assert.doesNotMatch(box.collectText(), /Coming soon/);
+    assert.match(box.collectText(), /Nightly alpha is experimental/, target);
+    const links = box.querySelectorAll('a').map(a => a.getAttribute('href'));
+    for (const file of [...files, 'SHA256SUMS']) assert.ok(links.includes(`${repoReleases}/download/${tag}/${file}`), file);
+    assert.ok(links.includes('https://github.com/0xdoublesharp/gnarlyr/discussions/new?category=general'), target);
   }
+  const stable = document.querySelector('[data-player-release-box="echo"]');
+  assert.doesNotMatch(stable.collectText(), /Nightly alpha|Give feedback/);
+  assert.equal(stable.querySelector('a').getAttribute('href'), `${repoReleases}/download/${stableTag}/ECHOECHO.img`);
   assert.equal(preview.hidden, false);
   assert.equal(preview.querySelector('.release-badge').textContent, 'v1.1.0-alpha Preview');
 });

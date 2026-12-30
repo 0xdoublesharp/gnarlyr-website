@@ -50,7 +50,7 @@
   const neoUpdate = neoTarget?.primaryAsset || 'GNRNEO.IMG';
   const neoInstall = !neoTarget?.stockInstallVerified && neoTarget?.stockInstallAlpha === false
     ? `Use ${neoUpdate} to update Gnarlyr over USB.`
-    : `On Fosi firmware, remove the microSD card and copy ${neoStock} to DAP Sys. Safely eject the drive and unplug USB. Hold the orange side button to turn the player off, then hold it again to turn it on. For later Gnarlyr updates, use ${neoUpdate}.`;
+    : `On Fosi firmware, remove the microSD card and copy ${neoStock} to DAP Sys. Safely eject the drive and unplug USB. If “Updating” appears, wait. Otherwise use the orange side button to turn the player off and back on. For later Gnarlyr updates, use ${neoUpdate}.`;
   const screen = (id, fallback) => playerApi?.getProfile(id)?.screen?.label || fallback;
   const alphaViews = (id, size, deck) => [
     screen(id, size) + ' · ' + deck + ' · 7 player views · Audio Scope · Stereo Wave · Sleeve theme · screen transitions · animated themes',

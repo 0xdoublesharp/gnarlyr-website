@@ -56,6 +56,10 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
   "repository": "0xdoublesharp/gnarlyr",
   "releasesUrl": "https://github.com/0xdoublesharp/gnarlyr/releases",
   "githubApiReleasesUrl": "https://api.github.com/repos/0xdoublesharp/gnarlyr/releases?per_page=100",
+  "alphaFeedback": {
+    "url": "https://github.com/0xdoublesharp/gnarlyr/discussions/new?category=general",
+    "message": "This Nightly alpha is experimental. Tell us what worked or went wrong. Include your model, internal storage size and firmware version from Settings → About."
+  },
   "defaultPlayer": "echo",
   "sharedHardware": {
     "processor": "Rockchip RKnanoD",

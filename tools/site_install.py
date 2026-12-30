@@ -18,7 +18,6 @@ from html import escape
 import json
 from pathlib import Path
 import re
-from urllib.parse import quote
 
 from site_source import FIRMWARE, IDENTITY, has_release, parse_players_config, stock_install_state
 import site_features
@@ -34,7 +33,7 @@ GENERIC_STEPS = ("get", "manual-download", "get-player", "first-install", "from-
                  "build-help")
 
 # Per target: the firmware maker, the guide's opening line, and the steps from that player's docs.
-# Placeholders: {stock_file}, {stock_drive}, {file}, {drive}, {brand}, {feedback}, {recovery}.
+# Placeholders: {stock_file}, {stock_drive}, {file}, {drive}, {brand}, {recovery}.
 FACTS = {
     "echo-mini-512": {
         "vendor": "FiiO",
@@ -43,8 +42,8 @@ FACTS = {
         "first_install": [
             ("Copy.", "Put {stock_file} at the top of the {stock_drive} internal drive, with no other "
                       "<code>.IMG</code> file there."),
-            ("Eject and restart.", "Eject both drives, unplug USB, and restart the player. FiiO’s updater "
-                                   "installs {brand}."),
+            ("Eject and restart.", "Eject every player drive and unplug USB. If “Updating” appears, wait for it "
+                                   "to finish. Otherwise turn the MINI off and back on with Power."),
         ],
         "return_intro": "FiiO’s download includes two images. Choose the <strong>MINIV</strong> file for the "
                         "512 MB model. Never rename an image or use the 8 GB <code>HIFIEC</code> file.",
@@ -84,12 +83,15 @@ FACTS = {
                  '<span data-release-any-checksum="fosi-neo" hidden>, and verify the image’s SHA-256 before '
                  "copying</span>.",
         "first_install": [
-            ("Remove the microSD card.", "Leave it out until {brand} starts. Connect the player by USB."),
+            ("Remove the microSD card.", "Turn the Neo off before removing the card. Leave it out until "
+                                         "{brand} starts. Connect the player in USB storage mode."),
             ("Copy.", "Put {stock_file} at the top level of {stock_drive} as the only update image. Keep the "
-                      "original filename."),
-            ("Eject and restart.", "Safely eject the player drives, then unplug USB. Hold the orange side "
-                                   "button to power off the player. Hold it again to turn it back on. "
-                                   "Wait for the automatic update to finish."),
+                      "original filename and verify the copy."),
+            ("Eject and restart.", "Safely eject the player drives, then unplug USB. If “Updating” appears, wait. "
+                                   "Otherwise hold the orange side button to power off the Neo. Release it, wait a "
+                                   "few seconds and hold it again to turn it back on."),
+            ("Wait for the update to finish.", "Keep USB unplugged and leave the buttons alone during “Updating”. "
+                                               "If the Neo turns off when the update finishes, start it with Power alone."),
         ],
         "return_to_stock": [
             ("Download and verify <code>DP3_V162.IMG</code>.",
@@ -251,8 +253,7 @@ def guide(config, target_id, offered):
     if state == "none":
         # No guide wording yet for a player without a first install from stock firmware.
         raise ValueError(f"install.html: no first-install wording for {target_id} in the state players-config.js sets")
-    feedback = (f"https://github.com/{config['repository']}/issues/new?template=alpha-feedback.yml"
-                f"&amp;title={quote(target['shortName'] + ' ')}")
+    feedback = _attr(config["alphaFeedback"]["url"])
     recovery_link = f'<a href="recovery.html#{key}">Follow the {short} recovery guide →</a>'
     values = {
         "stock_file": f'<code data-release-stock-asset="{key}">{escape(target["stockInstallFile"])}</code>',
@@ -261,7 +262,6 @@ def guide(config, target_id, offered):
         "file": f'<code data-release-update-asset="{key}">{escape(target["primaryAsset"])}</code>',
         "drive": f'<code>{escape(target["volumeLabel"])}</code>',
         "brand": BRAND,
-        "feedback": feedback,
         "recovery": recovery_link,
     }
     # A first install from an unverified stock route shows once a release carries its file (site.js and
@@ -298,8 +298,8 @@ def guide(config, target_id, offered):
         'the next start with at least 20% battery or USB power <a href="build.html#trial-updates">restores the backup</a>.',
         f"<strong>Won’t start:</strong> {facts['wont_start'].format(**values)}",
         *facts.get("troubleshooting", ()),
-        f'<strong>Report a problem:</strong> <a href="{feedback}">share feedback ↗</a> with the version from '
-        "Settings → About, what you did, and what happened.",
+        f'<a href="{feedback}">Share feedback ↗</a> about your {short}. Include the version from '
+        "Settings → About, what you tried, and what happened.",
     ]
     routes = player["routes"]
     # Everything that needs an image to install waits for the target's first release.

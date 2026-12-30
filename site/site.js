@@ -981,10 +981,17 @@
           createEl('a', { class: 'text-link', href: anchor.releaseUrl }, `${anchor.tag} release notes ↗`),
         );
       }
-      meta.append(newFeatures
-        ? createEl('a', { class: 'text-link', href: `https://github.com/${PLAYERS_CONFIG.repository}/issues/new?template=alpha-feedback.yml` }, 'Give feedback ↗')
-        : createEl('a', { class: 'text-link', href: releasesBaseUrl() }, 'All GitHub Releases ↗'));
+      meta.append(createEl('a', { class: 'text-link', href: releasesBaseUrl() }, 'All GitHub Releases ↗'));
       box.append(head, copy, actions, meta);
+      appendAlphaFeedback(box, anchor);
+    }
+
+    function appendAlphaFeedback(box, release) {
+      const feedback = PLAYERS_CONFIG.alphaFeedback;
+      if (release.channel !== 'alpha' || !feedback) return;
+      const message = createEl('p', {}, feedback.message + ' ');
+      message.append(createEl('a', { class: 'text-link', href: feedback.url }, 'Give feedback ↗'));
+      box.append(message);
     }
 
     function renderReleaseBox(box, targetId, info) {
@@ -1301,6 +1308,7 @@
         }
         meta.append(createEl('a', { class: 'text-link', href: releasesBaseUrl() }, 'All GitHub Releases ↗'));
         box.append(meta);
+        appendAlphaFeedback(box, anchor);
       } else {
         const upcoming = info.upcoming;
         const head = createEl('div', { class: 'release-card-head' });

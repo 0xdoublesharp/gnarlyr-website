@@ -114,6 +114,40 @@ class InstallGuideTests(unittest.TestCase):
                 self.assertIn("three failed attempts", guide)
                 self.assertIn("at least 20% battery or USB power", guide)
 
+    def test_nightly_feedback_on_every_alpha_card(self):
+        url = 'href="https://github.com/0xdoublesharp/gnarlyr/discussions/new?category=general"'
+        config = load_players_config(publish_site.IDENTITY)
+        for key, target in config["targets"].items():
+            with self.subTest(target=key):
+                card = publish_site._preview_card if key == "echo" else publish_site._release_card
+                target["releases"]["prerelease"] = None
+                self.assertNotIn(url, card(config, key))
+                release = publish_site._preview_release(target, "v1.1.0-alpha", "alpha")
+                target["releases"]["prerelease"] = release
+                self.assertNotIn(url, card(config, key))
+                release.pop("previewOnly")
+                release["checksumName"] = "SHA256SUMS"
+                published = card(config, key)
+                self.assertIn(url, published)
+                self.assertIn("Nightly alpha is experimental", published)
+                for file in (target["stockInstallFile"], target["primaryAsset"], "SHA256SUMS"):
+                    self.assertIn(f'/download/v1.1.0-alpha/{file}"', published)
+                if key != "echo":
+                    self.assertIn(url, install_guide(self.install, key))
+        self.assertNotIn(url, publish_site._release_card(config, "echo"))
+        self.assertNotIn("alpha-feedback.yml", self.install)
+
+    def test_neo_first_install_waits_if_updating_starts_after_eject(self):
+        guide = install_guide(self.install, "fosi-neo")
+        section = guide.split('id="fosi-neo-first-install"', 1)[1].split("</section>", 1)[0]
+        steps = section.split('<ol class="sequence">', 1)[1].split("</ol>", 1)[0]
+        actions = ("Remove the microSD card", publish_site.IDENTITY["fosi_neo"]["stock_install_file"], "Eject",
+                   "unplug USB", "If “Updating” appears, wait", "Otherwise", "orange side button", "power off",
+                   "turn it back on", "Power alone", "Settings → About")
+        positions = [steps.index(action) for action in actions]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("finish before disconnecting", steps)
+
     def test_recovery_images_match_their_model_and_checksums(self):
         source = (FIRMWARE / "firmware/docs/device-recovery.md").read_text()
         stock = dict(re.findall(r"`((?:MINIV|HIFIEC)\d+\.IMG)`[^\n]+?`([a-f0-9]{64})`", source))
@@ -436,22 +470,9 @@ class FosiDapNeoSiteTests(unittest.TestCase):
         for key in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             self.assertNotIn("SHA256SUMS", install_guide(install, key), key)
 
-    def test_neo_first_install_requires_card_removal_and_a_restart_after_eject(self):
-        guide = install_guide(self.pages["install.html"], "fosi-neo")
-        section = guide.split('id="fosi-neo-first-install"', 1)[1].split("</section>", 1)[0]
-        steps = section.split('<ol class="sequence">', 1)[1].split("</ol>", 1)[0]
-        actions = ("Remove the microSD card", self.neo["stock_install_file"], "Eject",
-                   "unplug USB", "orange side button", "power off", "turn it back on", "Settings → About")
-        positions = [steps.index(action) for action in actions]
-        self.assertEqual(positions, sorted(positions))
-        self.assertNotIn("finish before disconnecting", steps)
-
-    def test_alpha_install_guides_match_player_files_and_feedback(self):
+    def test_alpha_install_guides_match_player_files(self):
         install = self.pages["install.html"]
         self.assertNotIn("Emulator only", install)
-        for key in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
-            self.assertIn("issues/new?template=alpha-feedback.yml", install_guide(install, key), key)
-        self.assertNotIn("issues/new?template=alpha-feedback.yml", install_guide(install, "echo"))
         for key, section in (("echo-mini-8gb", "mini_8gb"), ("fosi-neo", "fosi_neo")):
             guide = install_guide(install, key)
             board = self.identity[section]
