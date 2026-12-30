@@ -43,6 +43,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
+      # Build the tour with the same host compiler as the firmware release job.
+      CC: clang
       SITE_SOURCE_ROOT: ${{ github.workspace }}
       COMPUTE_JOBS: 2
     steps:
