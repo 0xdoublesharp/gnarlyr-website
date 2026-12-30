@@ -185,7 +185,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
         "panel": "1.99″ IPS",
         "controller": "ST7789",
         "bus": "8-bit GPIO",
-        "backlight": "10 kHz",
+        "backlight": "1.92 kHz",
         "battery": "1,100 mAh",
         "runtime": "15 hours",
         "jacks": "3.5 mm + 4.4 mm balanced",
