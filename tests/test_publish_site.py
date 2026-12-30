@@ -96,13 +96,10 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         for entry in ("firmware-1-1-0-alpha", "companion-1-1-0-alpha"):
             self.assertIn(f'href="#{entry}"', page)
             section = page.split(f'id="{entry}"', 1)[1].split("</section>", 1)[0]
-            if entry.startswith("firmware"):
-                self.assertIn(">Nightly alpha · Preview</span>", section)
-                self.assertIn("releases/tag/v1.1.0-alpha", section)
-                self.assertIn("releases/download/v1.1.0-alpha/SHA256SUMS", section)
-            else:
-                self.assertIn(">Upcoming</span>", section)
-                self.assertNotIn("releases/", section)
+            tag = "v1.1.0-alpha" if entry.startswith("firmware") else "desktop-v1.1.0-alpha"
+            self.assertIn(">Nightly alpha · Preview</span>", section)
+            self.assertIn(f"releases/tag/{tag}", section)
+            self.assertIn(f"releases/download/{tag}/SHA256SUMS", section)
         published = page.split('id="firmware-1-0-2"', 1)[1].split("</section>", 1)[0]
         self.assertIn(">Latest</span>", published)
         self.assertIn("releases/tag/v1.0.2", published)
@@ -130,7 +127,11 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         checks = setup.split('id="desktop-checksums"', 1)[1].split("</details>", 1)[0]
         for command in ("Get-FileHash", "shasum -a 256", "sha256sum"):
             self.assertIn(command, checks)
-        self.assertNotIn('/download/desktop-v1.1', page)
+        for tag in ("desktop-v1.0.2", "desktop-v1.1.0-alpha"):
+            for asset in ("SHA256SUMS", "gnarlyr-desktop-windows-x64.exe",
+                          "gnarlyr-desktop-macos-arm64.dmg", "gnarlyr-desktop-linux-x86_64.AppImage"):
+                self.assertIn(f"/download/{tag}/{asset}", page)
+        self.assertIn("/download/desktop-v1.1.0-alpha/gnarlyr-desktop-macos-universal.dmg", page)
         self.assertIn('href="deck.html#upgrade"', (publisher.SITE / "changelog.html").read_text())
 
     def test_companion_preview_and_release_notes_describe_the_same_workflows(self):
@@ -451,7 +452,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
                     self.assertTrue(found, tag)
                     for opening in found:
                         self.assertRegex(opening, rf'data-release-cta="{target}" data-release-when="available" hidden')
-            self.assertNotRegex(install, rf'<a [^>]*companion-install-button[^>]*data-release-cta="{target}"')
+            self.assertRegex(install, rf'<a hidden [^>]*companion-install-button[^>]*data-release-cta="{target}"')
         self.assertIn('data-player-release-badges="echo"><span class="release-badge release-badge--stable" data-release-channel="stable">'
                       f'{stable}</span><span class="release-badge release-badge--upcoming" data-release-channel="upcoming">'
                       'Coming soon</span></div>', pages["players.html"])
@@ -541,8 +542,8 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
                 # Only the releases page keeps a link.
                 self.assertEqual(re.findall(r'href="([^"]+)"', card), [config["releasesUrl"].rstrip("/")])
                 self.assertIn("<p data-local-preview>Local preview only. Alpha downloads are disabled.</p>", card)
-                # No Companion button while deck.html offers a Companion that doesn't know the player.
-                self.assertNotRegex(install, rf'<a [^>]*companion-install-button[^>]*data-release-cta="{target}"')
+                # The matching Deck installer is already published.
+                self.assertRegex(install, rf'<a [^>]*companion-install-button[^>]*data-release-cta="{target}"')
                 # The preview shows the complete guide.
                 steps = re.findall(rf'<(?:section|li|div|dl)[^>]* data-release-cta="{target}"[^>]*>', install)
                 self.assertGreater(len(steps), 10)

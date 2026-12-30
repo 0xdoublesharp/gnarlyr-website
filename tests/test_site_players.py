@@ -55,13 +55,18 @@ def load_players_config(identity):
     return release_aliases(json.loads(match.group(1)))
 
 
+def companion_only():
+    page = (SITE / "deck.html").read_text()
+    return re.sub(r'<section [^>]*id="deck-nightly".*?</section>', "", page, flags=re.S)
+
+
 class InstallGuideTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import site_install
         cls.config = load_players_config(publish_site.IDENTITY)
         cls.recovery = (SITE / "recovery.html").read_text()
-        cls.install = site_install.page(SITE)
+        cls.install = site_install.fill((SITE / "install.html").read_text(), cls.config, companion_only())
         cls.preview = site_install.fill((SITE / "install.html").read_text(), cls.config,
                                         (SITE / "deck.html").read_text(), publish_site.PREVIEW_COMPANION)
 
@@ -89,7 +94,7 @@ class InstallGuideTests(unittest.TestCase):
 
     def test_preview_downloads_require_the_universal_mac_installer_and_keep_stable_available(self):
         import site_install
-        companion = (SITE / "deck.html").read_text()
+        companion = companion_only()
         preview = re.sub(r"desktop-v1\.0\.\d+/", "desktop-v1.1.0-alpha.1/", companion)
         with self.assertRaisesRegex(ValueError, "macos-universal"):
             site_install.companion_offered(companion + preview)
@@ -907,13 +912,13 @@ class PlayerPathTests(unittest.TestCase):
                 # Companion first, then a card per release track, then the player's own listing.
                 marks = ["companion-install-card", f'id="{target_id}-manual-download"', f'id="{target_id}-get-player"']
                 self.assertEqual([get.index(mark) for mark in marks], sorted(get.index(mark) for mark in marks))
-                self.assertIn(f"<h3>Gnarlyr Deck for {target['shortName']}</h3>", get)
+                self.assertIn("<h3>Install with Gnarlyr Deck</h3>", get)
                 self.assertIn('<h3 class="manual-install-title">Copy the file over USB</h3>', get)
                 self.assertEqual(get.count("data-player-release-box="), len(player["tracks"]))
                 self.assertNotIn("Recommended", guide)
-                # deck.html offers Companion 1.0, which doesn't know these players: no download button.
-                self.assertNotIn('href="/deck.html#get"', get)
-                self.assertIn("support arrives with Gnarlyr Deck 1.1. See the manual USB steps below.</p>", get)
+                self.assertIn('href="/deck.html#deck-nightly"', get)
+                self.assertIn("choose Nightly", get)
+                self.assertNotIn("support arrives", get)
                 shop = re.search(r'<a [^>]*data-shop-for="([^"]+)" href="([^"]+)"[^>]*aria-describedby="([^"]+)"', get)
                 self.assertEqual(shop.group(1, 2), (player["shop"]["target"], player["shop"]["url"]))
                 self.assertIn(f'<p class="affiliate-disclosure" id="{shop[3]}">', get[shop.end():])
@@ -977,18 +982,21 @@ class PlayerPathTests(unittest.TestCase):
         import site_install
         source = (SITE / "install.html").read_text()
         config = publish_site.load_players_config((SITE / "players-config.js").read_bytes())
-        companion = (SITE / "deck.html").read_text()
+        companion = companion_only()
         current = site_install.companion_offered(companion)
         self.assertLess(current, (1, 1))
+        self.assertEqual(site_install.companion_offered((SITE / "deck.html").read_text()), (1, 1))
         later = companion.replace("desktop-v{}.{}.".format(*current), "desktop-v1.1.").replace(
             "macos-arm64.dmg", "macos-universal.dmg")
         html = site_install.fill(source, config, later)
+        self.assertNotIn('href="deck.html#deck-nightly"', html)
         for target_id in ("echo-mini-512", "echo-mini-8gb", "fosi-neo"):
             with self.subTest(target=target_id):
                 get = install_guide(html, target_id)
                 self.assertNotIn("support arrives with Gnarlyr Deck", get)
                 self.assertIn("<h3>Install with Gnarlyr Deck</h3>", get)
                 # Then the button shows with the player's own 1.1 release.
+                self.assertNotIn("choose Nightly", get)
                 self.assertRegex(get, rf'<a class="button companion-install-button" href="deck.html#get" data-release-cta="{target_id}" '
                                       r'data-release-cta-track="1\.1" data-release-when="available">')
         with self.assertRaisesRegex(ValueError, "one stable desktop release"):
@@ -1185,7 +1193,9 @@ class PlayerPathTests(unittest.TestCase):
                     self.assertTrue(f'href="{href}"' in page, href)
                 install = self.files[f"{slug}/install.html"].decode()
                 self.assertIn(f'href="/{slug}/hardware.html#shop"', install)
-                self.assertIn('href="/deck.html#get"', install)
+                self.assertIn('href="/deck.html#deck-nightly"', install)
+                if slug == PLAYER_SLUGS["echo"]:
+                    self.assertIn('href="/deck.html#get"', install)
 
     def test_player_route_metadata_and_analytics_are_specific_to_each_page(self):
         class HeadMetadata(HTMLParser):

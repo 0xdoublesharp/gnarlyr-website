@@ -83,6 +83,11 @@ class FakeElement {
       this.children.push(node);
     }
   }
+  prepend(node) {
+    node.parentElement?.removeChild(node);
+    node.parentElement = this;
+    this.children.unshift(node);
+  }
   after(node) {
     const siblings = this.parentElement.children;
     node.parentElement = this.parentElement;
@@ -204,6 +209,7 @@ function bootSite({
   lang = 'en',
   customConfig = null,
   fetchImpl = undefined,
+  userAgent = '',
   buildDom,
 }) {
   const root = new FakeElement('html');
@@ -291,6 +297,7 @@ function bootSite({
   const env = {
     window,
     document,
+    navigator: { userAgent },
     location,
     history,
     localStorage,
@@ -317,6 +324,27 @@ function bootSite({
   }
   return { env, window, document, storage, session, replacedUrls, redirects, dispatched, navigations, changeHash };
 }
+
+test('the matching installer leads both Stable and Nightly downloads', () => {
+  for (const [userAgent, expected] of [['Macintosh', 'mac'], ['Linux x86_64', 'linux'], ['Windows', 'windows'], ['Linux Android', 'windows']]) {
+    const groups = ['get', 'deck-nightly'].map(id => {
+      const group = new FakeElement('div', { id });
+      for (const os of ['windows', 'mac', 'linux']) {
+        group.append(new FakeElement('a', {
+          'data-companion-os': os,
+          class: os === 'windows' ? 'button' : 'button language-secondary',
+        }));
+      }
+      return group;
+    });
+    bootSite({ href: siteOrigin + '/deck.html', userAgent, buildDom: body => body.append(...groups) });
+    for (const group of groups) {
+      assert.equal(group.firstChild.dataset.companionOs, expected);
+      assert.deepEqual(group.children.filter(link => !link.classList.contains('language-secondary')), [group.firstChild]);
+      assert.equal(group.children.length, 3);
+    }
+  }
+});
 
 test('music fonts link only to published files and disappear again if an asset is removed', async () => {
   const name = identity.id + '.FNT';

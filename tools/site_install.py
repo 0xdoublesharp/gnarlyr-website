@@ -173,7 +173,7 @@ def companion_offered(companion_html):
 DECK_SHOT = '<img src="assets/companion/settings-preview.png" width="1440" height="900" loading="lazy" decoding="async" alt="">'
 
 
-def companion_card(config, target_id, player, facts, offered):
+def companion_card(config, target_id, player, facts, offered, *, nightly):
     """The desktop app installs the firmware from stock, updates it, and
     manages music, themes and language packs. Copying the file over USB follows as the other way."""
     target = config["targets"][target_id]
@@ -186,12 +186,14 @@ def companion_card(config, target_id, player, facts, offered):
         # The download shows with the player's release on that track.
         shown = (f'data-release-cta="{_attr(target_id)}" data-release-cta-track="{_attr(track)}" '
                  'data-release-when="available"')
-        get = (f'<a class="button companion-install-button" href="deck.html#get" {shown}>Download {app} →</a>'
+        section = "deck-nightly" if nightly else "get"
+        get = (f'<a class="button companion-install-button" href="deck.html#{section}" {shown}>Download {app} →</a>'
                f'<span class="companion-install-systems" {shown}>{companion_systems(offered)}</span>')
         eyebrow, title = "Start here", f"Install with {app}"
+        channel = "In <strong>Settings → Updates</strong>, choose Nightly for the preview. " if nightly else ""
         copy = (f"<p>For a first install, remove the microSD card before connecting your {short}. "
                 f"Put it back after {BRAND} starts.</p>"
-                f"<p>{app} downloads the firmware and verifies the copy. On macOS it also remounts the drive, "
+                f"<p>{channel}{app} downloads the firmware and verifies the copy. On macOS it also remounts the drive, "
                 "checks it again, and ejects it. On Windows and Linux, eject every drive yourself when prompted.</p>")
     else:
         # deck.html still offers a Companion that doesn't know this player, so it gets no download button.
@@ -234,7 +236,7 @@ def buy_box(config, target_id, player):
   </aside>'''
 
 
-def guide(config, target_id, offered):
+def guide(config, target_id, offered, *, nightly=False):
     """One target's install guide, as a model-guide section of install.html. offered: companion_offered()."""
     if target_id not in FACTS:
         raise ValueError(f"tools/site_install.py needs install facts for {target_id}")
@@ -314,7 +316,7 @@ def guide(config, target_id, offered):
 <div>
 <section class="doc-section" id="{key}-get" aria-labelledby="{key}-title">
   <h2 id="{key}-title">Firmware for {short}</h2>
-  <div {steps}>{companion_card(config, target_id, player, facts, offered)}
+  <div {steps}>{companion_card(config, target_id, player, facts, offered, nightly=nightly)}
   <h3 class="manual-install-title">Copy the file over USB</h3>
   <p class="intro">{facts["intro"]}</p></div>
   <div class="{grid}">
@@ -366,10 +368,16 @@ def fill(source, config, companion_html, preview_companion=None):
     source = re.sub(r'<span data-desktop-name>[^<]+</span>', desktop_name(offered), source)
     if offered >= (1, 1):
         source = re.sub(r'<img data-desktop-shot [^>]+>', DECK_SHOT, source)
+    nightly = offered >= (1, 1) and 'id="deck-nightly"' in companion_html
+    if nightly:
+        source = source.replace('class="button companion-install-button" href="deck.html#get"',
+                                'class="button companion-install-button" href="deck.html#deck-nightly"')
+    else:
+        source = source.replace('href="deck.html#deck-nightly"', 'href="deck.html#get"')
     source = re.sub(r'<span class="companion-install-systems">[^<]+</span>',
                     f'<span class="companion-install-systems">{companion_systems(offered)}</span>', source)
     written = [target_id for target_id in config["targets"] if f'id="{target_id}"' in source]
-    guides = [guide(config, target_id, offered) for player in config["players"] for target_id in player["targets"]
+    guides = [guide(config, target_id, offered, nightly=nightly) for player in config["players"] for target_id in player["targets"]
               if target_id not in written]
     return source.replace(MARKER, "\n".join(guides))
 

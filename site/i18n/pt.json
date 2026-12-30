@@ -1288,9 +1288,9 @@
       "translation": "Projeto"
     },
     "home.deck-preview": {
-      "source": "Desktop app · Coming in 1.1",
-      "source_sha256": "aedee3a4b06df4b790f05f0f36988d21ec979b59888801c834002ddcecdf18aa",
-      "translation": "App para computador · Em breve na versão 1.1"
+      "source": "Desktop app · Nightly alpha",
+      "source_sha256": "dcef5bdc01c1bccc381895b825ef0c321d183f024f29f3778faf7aada3537e19",
+      "translation": "Aplicativo para computador · Alfa do canal Nightly"
     }
   }
 }

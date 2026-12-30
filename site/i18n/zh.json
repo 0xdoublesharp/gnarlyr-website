@@ -1288,9 +1288,9 @@
       "translation": "项目"
     },
     "home.deck-preview": {
-      "source": "Desktop app · Coming in 1.1",
-      "source_sha256": "aedee3a4b06df4b790f05f0f36988d21ec979b59888801c834002ddcecdf18aa",
-      "translation": "桌面应用 · 即将在 1.1 版推出"
+      "source": "Desktop app · Nightly alpha",
+      "source_sha256": "dcef5bdc01c1bccc381895b825ef0c321d183f024f29f3778faf7aada3537e19",
+      "translation": "桌面应用 · Nightly 通道 Alpha 版"
     }
   }
 }

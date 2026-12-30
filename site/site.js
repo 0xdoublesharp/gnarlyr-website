@@ -2716,10 +2716,10 @@
     if (systemDownloads.length) {
       const visitorOs = /Android|iPhone|iPad/.test(navigator.userAgent) ? null
         : [['Mac', 'mac'], ['Win', 'windows'], ['Linux', 'linux']].find(([name]) => navigator.userAgent.includes(name))?.[1];
-      const ownDownload = systemDownloads.find((link) => link.dataset.companionOs === visitorOs);
-      if (ownDownload) {
-        systemDownloads.forEach((link) => link.classList.toggle('language-secondary', link !== ownDownload));
-        ownDownload.parentElement.prepend(ownDownload);
+      const ownDownloads = systemDownloads.filter((link) => link.dataset.companionOs === visitorOs);
+      if (ownDownloads.length) {
+        systemDownloads.forEach((link) => link.classList.toggle('language-secondary', link.dataset.companionOs !== visitorOs));
+        for (const link of ownDownloads) link.parentElement.prepend(link);
         const guides = [...document.querySelectorAll('[data-desktop-guide]')];
         if (!guides.some((guide) => location.hash === '#' + guide.id)) {
           const ownGuide = guides.find((guide) => guide.dataset.desktopGuide === visitorOs);
