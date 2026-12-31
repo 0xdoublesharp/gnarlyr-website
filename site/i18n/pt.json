@@ -943,9 +943,9 @@
       "translation": "Crie um mix"
     },
     "home.mix-copy": {
-      "source": "Build a two-sided tape for the ride home, or burn a MixCD with Gnarlyr 1.1.",
-      "source_sha256": "0db325c0c6e0d396d90ee2c3d498e323671cb5aef253741ed0bc9ccebbf88306",
-      "translation": "Monte uma fita de dois lados para a volta para casa ou grave um MixCD com o Gnarlyr 1.1."
+      "source": "Save a playlist on your player, make a two-sided tape, or burn a MixCD with Gnarlyr 1.1.",
+      "source_sha256": "1eb0a9d556957597aea35d1e1e4e04ec3c4bb59b1972d0a5591f558530dd733c",
+      "translation": "Salve uma playlist no player, monte uma fita de dois lados ou grave um MixCD com o Gnarlyr 1.1."
     },
     "home.recap": {
       "source": "Listening Recap",
@@ -1238,9 +1238,9 @@
       "translation": "Tela de 320 × 240, vertical ou horizontal"
     },
     "home.m227": {
-      "source": "Browse and scrub with the wheel",
-      "source_sha256": "9de2b93169fb258a471140dd316990e14f8d46d73ee555437b5e9024f3bd9bce",
-      "translation": "Navegue e avance com a roda"
+      "source": "Turn the wheel to open Quick Menu",
+      "source_sha256": "125cb27d73ed1a41f52661d980c40ba0f95afc39e058f6461430e8639ce767af",
+      "translation": "Gire a roda para abrir o Menu rápido"
     },
     "home.m228": {
       "source": "Reel-to-reel in place of the cassette",

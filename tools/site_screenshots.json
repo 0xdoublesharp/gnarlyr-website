@@ -153,7 +153,7 @@
         "combined-library": {"keys": ["play", "cw@folders", "play"], "frames": 340},
         "search": {"keys": ["play", "cw@search", "play"], "frames": 280},
         "now-playing": {"keys": ["ccw", "play", "cw*2", "play", "cw*6", "play", "ccw", "play", "up+ccw*2", "cw", "play", "cw@all-songs", "play*2"], "frames": 853},
-        "scrub-preview": {"keys": ["play", "cw@all-songs", "play", "cw*5", "play", "cw*3"], "frames": 369},
+        "scrub-preview": {"keys": ["play", "cw@all-songs", "play", "cw*5", "play", "ccw*2", "play", "cw*3"], "frames": 483},
         "up-next": {"keys": ["play", "cw@all-songs", "play*2", "up+cw", "play"], "frames": 288},
         "mixtapes": {"keys": ["play", "cw@all-songs", "play*2", "up+ccw*3", "cw*2", "play", "cw*2", "play", "play:long"], "frames": 733},
         "listening": {"keys": ["play", "cw@all-songs", "play*2", "up+ccw*3", "menu:held*30", "cw*4", "play"], "frames": 10016},

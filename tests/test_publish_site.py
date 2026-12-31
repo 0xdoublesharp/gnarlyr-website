@@ -143,7 +143,8 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         self.assertEqual(guide, items("changelog.html", "companion-1-1-0-alpha"))
         workflows = " ".join(guide)
         for phrase in ("Player health", "Confirm this version", "Remove the microSD card", "My Themes",
-                       "Search MusicBrainz", "Create smart playlist", "QOA", "HE-AAC v1/v2", "Export plays", "4,096", "Nightly"):
+                       "Search MusicBrainz", "Create smart playlist", "QOA", "HE-AAC v1/v2", "Export plays", "4,096", "Nightly",
+                       "New playlist", "Replace…", "Export M3U8", "Save rules", "Review remaining"):
             self.assertIn(phrase, workflows)
 
     def test_routes_follow_the_published_players_config(self):

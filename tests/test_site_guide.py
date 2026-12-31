@@ -39,6 +39,21 @@ class GuideCoverageTests(unittest.TestCase):
         self.assertRegex(build, r"APE \(1\.0\).*Extra High and Insane are not supported")
         self.assertRegex(build, r"APE \(1\.1\).*Fast to Insane.*96 kHz stereo or 192 kHz mono")
 
+    def test_quick_menu_and_plain_mix_instructions_follow_the_release_track(self):
+        doc = Document(self.source)
+        quick = next(node for node in doc.nodes if node["attrs"].get("id") == "quick-menu")
+        mix = next(node for node in doc.nodes if node["attrs"].get("id") == "playlists")
+        create = next(node for node in doc.nodes if node["tag"] == "span" and inside(node, mix)
+                      and "New mix… → Plain mix" in self.source[node["inside"]:node["stop"]])
+        direct_seek = next(node for node in doc.nodes if node["tag"] == "p" and inside(node, quick)
+                           and "Wheel → Seek" in self.source[node["inside"]:node["stop"]])
+        for node in (quick, create):
+            self.assertFalse(visible(node, "echo", "echo", "1.0", previews=False))
+            for model in self.config["players"]:
+                self.assertTrue(visible(node, model, "echo", "1.1", previews=False))
+        for model in self.config["players"]:
+            self.assertEqual(visible(direct_seek, model, "echo", "1.1"), model == "fosi-neo")
+
     def test_export_instructions_match_the_players_log_filename(self):
         firmware = (FIRMWARE / "firmware/docs/user-guide.md").read_text()
         self.assertIn("/.scrobbler.log", firmware)

@@ -32,6 +32,10 @@ FEATURES = (
             "docs.html#music", "cover-flow"),
     feature("mixtapes", "Two-sided mixtapes", "Fill Side A and Side B of a C60 or C90, then flip the tape.",
             "docs.html#tapes", "mixtapes"),
+    feature("playlist-export", "Playlists in My Mixes", "Save Up Next as a playlist. Export it as M3U8 if the songs are on one drive.",
+            "docs.html#playlists", since="1.1"),
+    feature("quick-menu", "Quick Menu", "Seek, skip a track, pause, or mark a favorite from Now Playing.",
+            "docs.html#quick-menu", since="1.1"),
     feature("mixcd", "MixCDs", "Burn a 74- or 80-minute CD-R mix with gapless playback or two-second pauses.",
             "docs.html#mixcd", "now-playing-disc", since="1.1"),
     feature("radio", "Offline Radio", "Join a station mid-song or make a schedule from your own playlist.",
@@ -79,6 +83,8 @@ FEATURES = (
 # (None for the file alone). Tests check each is in the working tree and absent at the older
 # tracks' pinned tags.
 EVIDENCE = {
+    "playlist-export": ("firmware/src/app/mixtape_screen.c", "STR_SAVE_M3U8"),
+    "quick-menu": ("firmware/src/app/song_actions.c", "STR_QUICK_MENU"),
     "mixcd": ("firmware/src/app/mixtape_screen.c", "STR_DISC_CD74"),
     "radio": ("firmware/src/app/screens/smart_list_screen.c", "STR_RADIO"),
     "books": ("firmware/src/app/screens/books_screen.c", "books_ui_init"),

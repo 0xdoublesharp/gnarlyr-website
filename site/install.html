@@ -38,6 +38,7 @@
   </nav>
   <div class="callout install-basics" id="install-basics">
     <p><strong>Before you start:</strong> charge the player, back up its files, and use a USB data cable.</p>
+    <p><strong>First install on macOS?</strong> If Deck says a nearly empty player is short on space, use the USB steps for your model. You don’t need to reformat the player or card.</p>
     <p><strong>Copying the file yourself?</strong> Follow the instructions for your exact model. Copy the <code>.IMG</code> to the top of the internal drive as the only <code>.IMG</code> there, eject every drive, and keep USB connected until installation finishes. Then unplug, restart, and check Settings → About. Some first installs run on restart instead; those steps say so.</p>
   </div>
 </div>
@@ -51,7 +52,7 @@
       <p class="eyebrow">Start here</p>
       <h3>Install with <span data-desktop-name>Companion 1.0</span></h3>
       <p>For a first install, remove the microSD card before connecting your ECHO. Put it back after Gnarlyr starts.</p>
-      <p>In <strong>Settings → Updates</strong>, choose Nightly to try 1.1. To stay on Stable, <a href="deck.html#get">download Companion</a>.</p>
+      <p>For firmware 1.1, open <strong>Gnarlyr Deck → Settings → Updates</strong> and choose Nightly. For Stable 1.0, use <a href="deck.html#get">Companion 1.0</a>.</p>
       <p><span data-desktop-name>Companion 1.0</span> downloads the firmware and verifies the copy. On macOS it also remounts the drive, checks it again, and ejects it. On Windows and Linux, eject every drive yourself when prompted.</p>
       <div class="download-actions">
         <a class="button companion-install-button" href="deck.html#get">Download <span data-desktop-name>Companion 1.0</span> →</a><span class="companion-install-systems">Free for Windows x64, macOS (Apple Silicon), and Linux x86_64</span>
@@ -130,7 +131,7 @@
 </ol>
 <p>Player won’t start? <a href="/snowsky-echo/recovery.html#stock">Follow the ECHO recovery guide →</a></p>
 </section>
-<section class="doc-section" id="recovery" aria-labelledby="recovery-title"><h2 id="recovery-title">Troubleshooting</h2><ul class="detail-list"><li><strong>Update not recognized:</strong> check the filename and location, and that it is the only update image.</li><li><strong>“Updating” flashes, then FiiO starts again.</strong> The image may be fragmented. On macOS, retry with <a href="deck.html#first-install">Companion 1.0</a> or the <a href="build.html#stock-copy">first-install helper</a>.</li><li><strong>Hangs during a trial:</strong> hold Power for 10 seconds to restart.</li><li><strong>Won’t start:</strong> follow <a href="recovery.html#echo">the ECHO recovery guide</a>.</li><li><strong>“Isn’t a valid image for this player”:</strong> <a href="#from-custom-firmware">check the switching instructions</a> for your current firmware.</li><li><strong>Report a problem:</strong> <a href="https://github.com/0xdoublesharp/gnarlyr/issues/new?template=firmware-bug.yml&amp;title=ECHO%20">open an issue ↗</a> with the version from Settings → About, what you did, and what happened. Reconnect the player and attach the files from its hidden <code>.gnarlyr/debug</code> folder.</li></ul><p id="build"><span id="developer"></span><span id="build-help"></span><a href="docs.html">Player guide</a> · <a href="hardware.html">ECHO hardware</a> · <a href="build.html">Developer tools</a></p></section>
+<section class="doc-section" id="recovery" aria-labelledby="recovery-title"><h2 id="recovery-title">Troubleshooting</h2><ul class="detail-list"><li><strong>Update not recognized:</strong> check the filename and location, and that it is the only update image.</li><li><strong>“Updating” flashes, then FiiO starts again.</strong> The image may be fragmented. On macOS, use the <a href="build.html#stock-copy">first-install helper</a> for 1.1. For Stable 1.0, you can also retry with <a href="deck.html#first-install">Companion</a>.</li><li><strong>Hangs during a trial:</strong> hold Power for 10 seconds to restart.</li><li><strong>Won’t start:</strong> follow <a href="recovery.html#echo">the ECHO recovery guide</a>.</li><li><strong>“Isn’t a valid image for this player”:</strong> <a href="#from-custom-firmware">check the switching instructions</a> for your current firmware.</li><li><strong>Report a problem:</strong> <a href="https://github.com/0xdoublesharp/gnarlyr/issues/new?template=firmware-bug.yml&amp;title=ECHO%20">open an issue ↗</a> with the version from Settings → About, what you did, and what happened. Reconnect the player and attach the files from its hidden <code>.gnarlyr/debug</code> folder.</li></ul><p id="build"><span id="developer"></span><span id="build-help"></span><a href="docs.html">Player guide</a> · <a href="hardware.html">ECHO hardware</a> · <a href="build.html">Developer tools</a></p></section>
 </div>
 </section>
 <!-- install-guides -->
