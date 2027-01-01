@@ -446,7 +446,7 @@ class ReleaseLabelPublicationTests(unittest.TestCase):
             self.assertIn(f'<span class="release-badge release-badge--upcoming">Coming soon</span><h3>{short} firmware releases</h3>', card)
             self.assertEqual(self.shown_links(card.replace('class="text-link" ', "")),
                              [(releases, "Coming soon · Watch releases ↗"),
-                              ("changelog.html#firmware-1-1-0-alpha-2", "What’s new in 1.1 →")])
+                              ("changelog.html#firmware-1-1-0-alpha", "What’s new in 1.1 →")])
             self.assertNotIn("/download/", card)
             # Nothing to install yet: every step and its Contents link wait for the release.
             for step in ("first-install", "setup", "update", "return-to-stock", "recovery"):

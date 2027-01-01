@@ -1350,7 +1350,7 @@ class ReleaseTrackTests(unittest.TestCase):
             with self.subTest(track=key):
                 self.assertIsNone(track["addonAbi"])
                 self.assertRegex(track["knownIssues"], rf"^https://github\.com/{re.escape(self.raw['repository'])}"
-                                 r"/blob/(?:v1\.\d+\.\d+(?:-alpha)?)/firmware/docs/known-issues\.md$")
+                                 r"/blob/(?:v1\.\d+\.\d+(?:-alpha(?:\.\d+)?)?)/firmware/docs/known-issues\.md$")
         self.assertIn(f"/blob/{self.raw['targets']['echo']['releases']['1.0']['tag']}/", tracks["1.0"]["knownIssues"])
         self.assertEqual(tracks["1.1"]["upcoming"]["label"], "Coming soon")
         players = {player["id"]: player for player in self.raw["players"]}
@@ -1384,7 +1384,7 @@ class ReleaseTrackTests(unittest.TestCase):
                     self.assertIsNone(target["releases"]["stable"])
                 pin = target["releases"]["prerelease"]
                 self.assertIs(pin, target["releases"]["1.1"])
-                self.assertEqual((pin["tag"], pin["channel"]), ("v1.1.0-alpha", "alpha"))
+                self.assertEqual((pin["tag"], pin["channel"]), ("v1.1.0-alpha.2", "alpha"))
                 self.assertEqual(pin["assetName"], target["primaryAsset"])
                 self.assertEqual(pin["stockInstallAssetName"], target["stockInstallFile"])
                 self.assertEqual(pin["checksumName"], "SHA256SUMS")
