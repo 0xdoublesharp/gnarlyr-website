@@ -135,7 +135,7 @@ class PublishedLanguageTests(unittest.TestCase):
             self.assertIn(f'<a href="/changelog.html">{messages["home.m184"]["translation"]}</a>', html)
             self.assertIn(f'<a href="/choose-a-player.html">{messages["home.m192"]["translation"]}</a>', html)
             stable = publisher.load_players_config(self.files["players-config.js"])["targets"]["echo"]["releases"]["stable"]
-            for channel, key, tag in (("stable", "home.m185", stable["tag"] + " "), ("alpha", "home.m187", "v1.1.0-alpha ")):
+            for channel, key, tag in (("stable", "home.m185", stable["tag"] + " "), ("alpha", "home.m187", "v1.1.0-alpha.2 ")):
                 self.assertIn(f'release-badge--{channel}">{tag}{messages[key]["translation"]}</span>', html)
             # The build lists each track's players from players-config.js, by product name, and the
             # download links on each released track.

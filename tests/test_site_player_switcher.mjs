@@ -2382,7 +2382,7 @@ test('the header player menu persists selection, refreshes release labels, and s
   assert.equal(header.children[1], menu);
   assert.equal(menu.querySelector('.player-funnel-trigger').getAttribute('aria-label'), 'Choose your player: Snowsky ECHO');
   assert.equal(menu.querySelector('.player-funnel-current').textContent, 'ECHO');
-  assert.equal(menu.querySelector('.player-funnel-release').textContent, `${stableTag} Stable · v1.1.0-alpha Preview`);
+  assert.equal(menu.querySelector('.player-funnel-release').textContent, `${stableTag} Stable · v1.1.0-alpha.2 Preview`);
   await window[releasesApiName].refresh({
     releases: [
       {
@@ -2906,7 +2906,7 @@ json.dump(load_players_config((SITE / 'players-config.js').read_bytes()), sys.st
       const result = window[releasesApiName].get(id);
       assert.equal(result.upcoming, null);
       const slot = id === 'echo' ? 'preview' : 'primary';
-      assert.equal(result[slot].tag, 'v1.1.0-alpha');
+      assert.equal(result[slot].tag, 'v1.1.0-alpha.2');
       assert.equal(result[slot].channel, 'alpha');
       assert.equal(result.firstInstall[slot].assetName, config.targets[id].stockInstallFile);
       assert.equal(result.update[slot].assetName, config.targets[id].primaryAsset);
@@ -3027,7 +3027,7 @@ test('the header menu offers a track choice only for players with more than one 
   const group = menu.querySelector('.player-funnel-tracks');
   const choices = menu.querySelectorAll('[data-track-choice]');
   assert.deepEqual(choices.map(choice => choice.dataset.trackChoice), ['1.0', '1.1']);
-  assert.deepEqual(choices.map(choice => choice.collectText()), [`${brandName} 1.0 ${stableTag} Stable`, `${brandName} 1.1 v1.1.0-alpha Preview`]);
+  assert.deepEqual(choices.map(choice => choice.collectText()), [`${brandName} 1.0 ${stableTag} Stable`, `${brandName} 1.1 v1.1.0-alpha.2 Preview`]);
   assert.equal(group.hidden, false);
   assert.deepEqual(choices.map(choice => choice.getAttribute('aria-pressed')), ['true', 'false']);
   // Track choices never join the player options' keyboard cycle.
@@ -3154,7 +3154,7 @@ test('the guide offers an in-page switch to the player\'s other track', () => {
   assert.equal(storage.get(trackStorageKey), '1.1');
   assert.equal(replacedUrls.at(-1), '/snowsky-echo/docs.html?track=1.1');
   assert.equal(current.textContent, `${brandName} 1.1`);
-  assert.equal(badge.textContent, 'v1.1.0-alpha Preview');
+  assert.equal(badge.textContent, 'v1.1.0-alpha.2 Preview');
   assert.equal(nodes.added.hasAttribute('data-guide-preview'), false);
   assert.deepEqual(buttons().map(btn => btn.textContent), [`Switch to ${brandName} 1.0`]);
   assert.equal(buttons()[0].focused, true);

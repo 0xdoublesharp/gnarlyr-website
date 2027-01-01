@@ -79,7 +79,7 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "channel": "alpha",
       "label": "Preview",
       "addonAbi": null,
-      "knownIssues": "https://github.com/0xdoublesharp/gnarlyr/blob/v1.1.0-alpha/firmware/docs/known-issues.md",
+      "knownIssues": "https://github.com/0xdoublesharp/gnarlyr/blob/v1.1.0-alpha.2/firmware/docs/known-issues.md",
       "highlights": "MixCDs, Books, WavPack, Sleeve, and animated themes",
       "upcoming": {
         "targetVersion": "1.1.0-alpha",
@@ -345,12 +345,12 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
           "sha256": "a843c3ab2a52af86eb13537ccb3de23e085c8fda646545521654f2bcdaeb6b74"
         },
         "1.1": {
-          "tag": "v1.1.0-alpha",
+          "tag": "v1.1.0-alpha.2",
           "channel": "alpha",
           "assetName": "ECHOECHO.img",
           "stockInstallAssetName": "ECHOECHO.img",
           "checksumName": "SHA256SUMS",
-          "sha256": "a6d9b72be694649a1e67f9e256130673deb0e87792488c00e37f7fc28b7ef97a",
+          "sha256": "b33605590c8857c5f06fb18ea59f9d0d7daf4d51d35b4dfc3b5302de6a183985",
           "languagePacks": [
             "ar",
             "he",
@@ -396,12 +396,12 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       ],
       "releases": {
         "1.1": {
-          "tag": "v1.1.0-alpha",
+          "tag": "v1.1.0-alpha.2",
           "channel": "alpha",
           "assetName": "GNRM512.IMG",
           "stockInstallAssetName": "MINIV898.IMG",
           "checksumName": "SHA256SUMS",
-          "sha256": "d8ef04f6673030fed0674ae3028e220ecc7619f5331b12ea619a98920627a5bb"
+          "sha256": "821571af38a0c03090ba9dcaf8651cb6e4e282eb83d1bb64b05ac2adc928c7ea"
         }
       }
     },
@@ -430,12 +430,12 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       "stockAssetPatterns": ["^HIFIEC89\\.IMG$"],
       "releases": {
         "1.1": {
-          "tag": "v1.1.0-alpha",
+          "tag": "v1.1.0-alpha.2",
           "channel": "alpha",
           "assetName": "GNRM8GB.IMG",
           "stockInstallAssetName": "HIFIEC89.IMG",
           "checksumName": "SHA256SUMS",
-          "sha256": "c62f6eef3a59a4facb290d84728ef078d9adacf2ecd8b18c2813274a5a94502a"
+          "sha256": "85a385bb8d42009a2c87aa46c00cb2e4e154d33b01cea5ad7e9e066311f2ecdb"
         }
       }
     },
@@ -464,12 +464,12 @@ globalThis.GNARLYR_PLAYERS_CONFIG = {
       ],
       "releases": {
         "1.1": {
-          "tag": "v1.1.0-alpha",
+          "tag": "v1.1.0-alpha.2",
           "channel": "alpha",
           "assetName": "GNRNEO.IMG",
           "stockInstallAssetName": "DP3_V598.IMG",
           "checksumName": "SHA256SUMS",
-          "sha256": "60a4da45f138edc1db1326ebffe75dae71187356eb722b1779069a3a5fa76d38"
+          "sha256": "a30d5bfa9bf91a3bbb29a3f3c13b6432610df5f06616075079fd08795afd69e1"
         }
       }
     }
