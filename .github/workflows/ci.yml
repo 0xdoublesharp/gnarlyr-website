@@ -4,6 +4,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Publish the verified feat/1.1 site to gnarlyr.com
+        default: false
 
 permissions:
   contents: read
@@ -42,6 +47,8 @@ jobs:
     if: needs.source.outputs.firmware != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    outputs:
+      release: ${{ steps.preview.outputs.release }}
     env:
       # Build the tour with the same host compiler as the firmware release job.
       CC: clang
@@ -76,4 +83,76 @@ jobs:
         run: |
           python3 -m unittest discover -s tests
           node --test tests/*.mjs
-          python3 tools/publish_site.py --check --tour-output "$TMPDIR/Gnarlyr-Player-Tour.html"
+      - name: Build and rehearse publication without credentials
+        id: preview
+        working-directory: .local/website
+        env:
+          ECHO_BUILD_TAG: alpha.2
+        run: |
+          set -euo pipefail
+          python3 tools/publish_site.py --preview "$TMPDIR/site" --tour-output "$TMPDIR/Gnarlyr-Player-Tour.html" | tee "$TMPDIR/result"
+          release=$(tail -1 "$TMPDIR/result" | jq -er '.release')
+          [[ "$release" =~ ^[0-9a-f]{64}$ ]]
+          python3 tools/prepare_delivery.py "$TMPDIR/site" "$release" "$TMPDIR/check.bundle"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "site=$TMPDIR/site" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/1.1'
+        with:
+          name: website-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.preview.outputs.site }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/feat/1.1'
+    needs: integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment:
+      name: gnarlyr-production
+      url: https://gnarlyr.com
+    concurrency:
+      group: gnarlyr-production
+      cancel-in-progress: false
+    env:
+      RELEASE: ${{ needs.integration.outputs.release }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: website-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/site
+      - name: Verify the exact site and reject stale runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/prepare_delivery.py "$RUNNER_TEMP/site" "$RELEASE" "$RUNNER_TEMP/site.bundle"
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/feat/1.1" --jq .object.sha)
+          test "$current" = "$GITHUB_SHA" || { echo 'Branch advanced. Run Website on the new revision.' >&2; exit 1; }
+      - name: Activate only the verified site
+        env:
+          KEY: ${{ secrets.SITE_DEPLOY_SSH_KEY }}
+          HOST_KEY: ${{ secrets.SITE_DEPLOY_KNOWN_HOSTS }}
+          ORIGIN_IP: ${{ secrets.SITE_DEPLOY_ORIGIN }}
+        run: |
+          set -euo pipefail
+          test -n "$KEY" && test -n "$HOST_KEY" && test -n "$ORIGIN_IP" || { echo 'Missing site deployment configuration.' >&2; exit 1; }
+          umask 077
+          work=$(mktemp -d "$RUNNER_TEMP/gnarlyr.XXXXXX")
+          trap 'rm -f "$work/key" "$work/known_hosts"; rmdir "$work"' EXIT
+          printf '%s\n' "$KEY" > "$work/key"
+          printf '%s\n' "$HOST_KEY" > "$work/known_hosts"
+          unset KEY HOST_KEY
+          timeout 180 ssh -F /dev/null -T -i "$work/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$work/known_hosts" \
+            -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=15 \
+            "gnarlyrdeploy@$ORIGIN_IP" "publish $RELEASE" < "$RUNNER_TEMP/site.bundle"
+      - name: Verify the active release on the origin and public site
+        env:
+          ORIGIN_IP: ${{ secrets.SITE_DEPLOY_ORIGIN }}
+        run: python3 tools/verify_publication.py "$RUNNER_TEMP/site"

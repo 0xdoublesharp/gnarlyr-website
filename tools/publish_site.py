@@ -19,6 +19,7 @@ import tempfile
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from site_source import IDENTITY, FIRMWARE, REDIRECTS, has_release, parse_players_config, stock_install_state
+from site_release import release_id, reviewed_files
 import site_discovery
 import site_features
 import site_hardware
@@ -1577,26 +1578,6 @@ def publication_root():
     return mounts[0]
 
 
-def release_id(files):
-    identity = [[name, hashlib.sha256(data).hexdigest()] for name, data in sorted(files.items())]
-    return hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).hexdigest()
-
-
-def reviewed_files(preview, release):
-    """The files of a --preview directory, only if they are still the ones that were reviewed."""
-    if not preview.is_dir():
-        raise ValueError(f"No preview at {preview}")
-    paths = [path for path in sorted(preview.rglob("*")) if path.is_symlink() or not path.is_dir()]
-    if links := [path for path in paths if path.is_symlink()]:
-        raise ValueError(f"Refusing symlink: {links[0]}")
-    files = {path.relative_to(preview).as_posix(): path.read_bytes() for path in paths}
-    if release_id(files) != release:
-        raise ValueError("The preview changed since its release ID was printed; build and review it again")
-    if any(b"data-local-preview" in data for name, data in files.items() if name.endswith(".html")):
-        raise ValueError("A --preview-alpha build shows unpublished downloads and can't be published")
-    return files
-
-
 def publish(admin, script):
     try:
         subprocess.run(["python3", "-B", str(admin)], input=script.encode(), check=True, timeout=PUBLISH_SECONDS)
@@ -1682,57 +1663,17 @@ def main():
     if not args.admin.is_file():
         parser.error("The DoublePaaS owner admin helper is missing")
     payload = {name: base64.b64encode(data).decode("ascii") for name, data in files.items()}
-    # Local source is encoded as data, never interpolated into shell commands.
-    script = """set -e
-python3 - <<'STATIC_SITE_PUBLISH'
-import base64, fcntl, hashlib, json, os, shutil, uuid
-from pathlib import Path
-files = {name: base64.b64decode(data, validate=True) for name, data in PAYLOAD.items()}
-identity = RELEASE_ID
-root = Path(PUBLICATION_ROOT)
-root.mkdir(parents=True, exist_ok=True, mode=0o755)
-releases = root / 'releases'
-releases.mkdir(exist_ok=True, mode=0o755)
-with (root / '.publish.lock').open('a') as lock:
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    release = releases / identity
-    if release.exists():
-        if release.is_symlink() or not release.is_dir():
-            raise SystemExit('Existing release is not a directory')
-        existing = {p.relative_to(release).as_posix(): p for p in release.rglob('*') if not p.is_dir()}
-        if set(existing) != set(files) or any(p.is_symlink() or p.read_bytes() != files[name] for name, p in existing.items()):
-            raise SystemExit('Existing release differs; preserved without activation')
-    else:
-        stage = releases / ('.incoming-' + uuid.uuid4().hex)
-        stage.mkdir(mode=0o755)
-        try:
-            for name, data in files.items():
-                path = stage / name
-                path.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
-                with path.open('xb') as output:
-                    output.write(data)
-                    output.flush()
-                    os.fsync(output.fileno())
-                path.chmod(0o644)
-                if path.read_bytes() != data:
-                    raise SystemExit('Publication readback differs')
-            os.rename(stage, release)
-        finally:
-            if stage.exists():
-                shutil.rmtree(stage)
-    current = root / 'current'
-    if current.exists() and not current.is_symlink():
-        raise SystemExit('Current is not a symlink; preserved without activation')
-    previous = os.readlink(current) if current.is_symlink() else None
-    temporary = root / ('.current-' + uuid.uuid4().hex)
-    try:
-        temporary.symlink_to('releases/' + identity)
-        os.replace(temporary, current)
-    finally:
-        temporary.unlink(missing_ok=True)
-    print(json.dumps({'release': identity, 'previous': previous, 'files': len(files)}))
+    # Load the same activation code as the restricted CI receiver. Payload
+    # data is encoded separately and never parsed as shell commands.
+    activation = (ROOT / "tools/site_release.py").read_text()
+    script = f"""set -e
+python3 -I - <<'STATIC_SITE_PUBLISH'
+{activation}
+identity = {identity!r}
+files = {{name: base64.b64decode(data, validate=True) for name, data in {payload!r}.items()}}
+activate(Path({destination!r}), identity, files)
 STATIC_SITE_PUBLISH
-""".replace("PUBLICATION_ROOT", repr(destination), 1).replace("identity = RELEASE_ID", "identity = " + repr(identity), 1).replace("PAYLOAD.items()", repr(payload) + ".items()", 1)
+"""
     publish(args.admin, script)
 
 

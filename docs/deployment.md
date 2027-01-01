@@ -1,6 +1,6 @@
 # Gnarlyr website deployment
 
-Manual publication and DoublePaaS runtime reference for `gnarlyr.com`. Firmware and Gnarlyr Deck publish separately on [GitHub Releases](https://github.com/0xdoublesharp/gnarlyr/releases) ([downloads.md](https://github.com/0xdoublesharp/gnarlyr/blob/main/docs/downloads.md)). The site build captures each display from the selected firmware checkout and regenerates the tour and social cards.
+Publication and DoublePaaS runtime reference for `gnarlyr.com`. Firmware and Gnarlyr Deck publish separately on [GitHub Releases](https://github.com/0xdoublesharp/gnarlyr/releases) ([downloads.md](https://github.com/0xdoublesharp/gnarlyr/blob/main/docs/downloads.md)). The site build captures each display from the selected firmware checkout and regenerates the tour and social cards.
 
 ## Production
 
@@ -16,7 +16,21 @@ Uses shared Umami at `https://umami.apps.doublesharp.com`, website **Gnarlyr** (
 - Tracked events: `retailer_click` (retailer, product, placement, offer such as `amazon-echo`), `download` (file, kind, platform, version, placement; theme packs add `theme`, `themeVersion`, `creator`, `host`; music fonts and `cjk.tbl` use kind `music-font` and version `fonts-v1`), `outbound_link`, `lightbox_open`, `language_switch`, `site_cta`, `theme_click`, `theme_remix`, `theme_preview_control`, `theme_search`, `studio_export`, and `theme_share`. Search text, local filenames, and `#p=` palette tokens are never collected.
 - Run `node --test tests/test_site_analytics.mjs` before publishing, and confirm an HTTP 200 browser pageview after publication. Admin reporting uses `GET /api/websites/WEBSITE_ID/metrics?startAt=MS&endAt=MS&type=path` with platform encrypted credentials (`docs/umami.md`).
 
-## Publish content
+## Publish from GitHub Actions
+
+For 1.1, choose **Website → Run workflow → feat/1.1**. Select **Publish the verified feat/1.1 site to gnarlyr.com** to deploy once all checks pass. From a trusted checkout, the equivalent command is
+
+```sh
+gh workflow run ci.yml --ref feat/1.1 -f publish=true
+```
+
+Omit the flag for a rehearsal. Pull requests, pushes and rehearsals cannot deploy through this workflow. Verify the public firmware and Deck downloads before changing their respective pins. Keep the tour label in the preview step aligned with the firmware tag.
+
+The build exports the allowlisted preview, computes its release ID, rehearses activation on disposable storage and uploads the site for seven days. A separate hosted runner checks the downloaded content against that ID and checks the branch head before publishing. Overlapping publications queue behind the active one. If the branch advanced, start another run. After a failed post-publication check, check the active pointer and public responses before retrying. Use the recovery steps below if needed.
+
+The `gnarlyr-production` environment must allow only the `feat/1.1` branch. The owner configures `SITE_DEPLOY_SSH_KEY`, `SITE_DEPLOY_KNOWN_HOSTS` and `SITE_DEPLOY_ORIGIN` there. Use the site's dedicated non-administrative account with a restricted, fixed command. It must run the reviewed `tools/site_release.py` receiver from a host-owned copy on the server with the fixed frontend root. Changes to the receiver require a separate owner update. The receiver accepts only a release ID and regular file data, checks the content identity, and shares the same publication lock, readback and atomic switch as the manual publisher. The production job verifies the origin and public routes. Keep all provisioning tools, keys and admin access outside this repository.
+
+## Publish manually
 
 Run from a reviewed, clean `gnarlyr-website` checkout. Follow the [setup instructions](../README.md) and set `SITE_SOURCE_ROOT` to the trusted firmware checkout for this publication. Confirm both commits and the stable and preview release links. Build a preview, look at it, then publish those files. Only the second command publishes. Keep the owner helper and all credentials outside both repositories.
 
