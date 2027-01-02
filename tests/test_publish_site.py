@@ -93,12 +93,13 @@ class PlayerRoutePublicationTests(unittest.TestCase):
 
     def test_nightly_notes_keep_published_history_and_stable_defaults(self):
         page = (publisher.SITE / "changelog.html").read_text()
-        for entry in ("firmware-1-1-0-alpha", "companion-1-1-0-alpha", "firmware-1-1-0-alpha-2"):
+        for entry in ("firmware-1-1-0-alpha", "companion-1-1-0-alpha",
+                      "firmware-1-1-0-alpha-2", "companion-1-1-0-alpha-2"):
             self.assertIn(f'href="#{entry}"', page)
             section = page.split(f'id="{entry}"', 1)[1].split("</section>", 1)[0]
             tag = "v1.1.0-alpha" if entry.startswith("firmware") else "desktop-v1.1.0-alpha"
-            if entry == "firmware-1-1-0-alpha-2":
-                tag = "v1.1.0-alpha.2"
+            if entry.endswith("-alpha-2"):
+                tag += ".2"
             self.assertIn(">Nightly alpha · Preview</span>", section)
             self.assertIn(f"releases/tag/{tag}", section)
             self.assertIn(f"releases/download/{tag}/SHA256SUMS", section)
@@ -129,11 +130,13 @@ class PlayerRoutePublicationTests(unittest.TestCase):
         checks = setup.split('id="desktop-checksums"', 1)[1].split("</details>", 1)[0]
         for command in ("Get-FileHash", "shasum -a 256", "sha256sum"):
             self.assertIn(command, checks)
-        for tag in ("desktop-v1.0.2", "desktop-v1.1.0-alpha"):
+        self.assertNotIn("desktop-v1.1.0-alpha/", page)
+        self.assertIn('href="changelog.html#companion-1-1-0-alpha-2"', page)
+        for tag in ("desktop-v1.0.2", "desktop-v1.1.0-alpha.2"):
             for asset in ("SHA256SUMS", "gnarlyr-desktop-windows-x64.exe",
                           "gnarlyr-desktop-macos-arm64.dmg", "gnarlyr-desktop-linux-x86_64.AppImage"):
                 self.assertIn(f"/download/{tag}/{asset}", page)
-        self.assertIn("/download/desktop-v1.1.0-alpha/gnarlyr-desktop-macos-universal.dmg", page)
+        self.assertIn("/download/desktop-v1.1.0-alpha.2/gnarlyr-desktop-macos-universal.dmg", page)
         self.assertIn('href="deck.html#upgrade"', (publisher.SITE / "changelog.html").read_text())
 
     def test_companion_preview_and_release_notes_describe_the_same_workflows(self):
